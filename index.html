@@ -163,6 +163,13 @@
     }
     #clinical-drawer-open:active { opacity:1; transform:translateY(-50%) scale(.96); background:rgba(51,65,85,.72) !important; }
     #clinical-drawer-open:focus-visible { outline:2px solid rgba(56,189,248,.9); outline-offset:2px; }
+    #clinical-drawer-open .drawer-toggle-icon { width:20px; height:26px; display:block; color:currentColor; }
+    body.light-mode #clinical-drawer-open { border-color:#0f172a !important; box-shadow:0 0 0 1px rgba(15,23,42,.16) !important; color:#0f172a !important; }
+    body.light-mode #clinical-drawer-open:hover, body.light-mode #clinical-drawer-open:focus-visible { color:#0f172a !important; outline-color:rgba(15,23,42,.45) !important; }
+    .fluid-catalog-edit { background:#0f172a; border:1px solid var(--fluid-edit-border, #f59e0b); color:#fcd34d; }
+    .fluid-catalog-edit:hover { filter:brightness(1.12); }
+    body.light-mode .fluid-catalog-edit { background:#fff !important; border:1px solid var(--fluid-edit-border, #d97706) !important; color:#334155 !important; box-shadow:0 1px 2px rgba(15,23,42,.10) !important; }
+    body.light-mode .fluid-catalog-edit svg { color:#334155 !important; }
     #clinical-drawer .drawer-drag-handle { touch-action:pan-y; cursor:grab; }
     #clinical-drawer-close {
       min-height:0 !important; width:24px; height:28px; padding:0 !important;
@@ -395,6 +402,7 @@
     body.light-mode .bg-slate-900\/60, body.light-mode .bg-slate-800, body.light-mode .bg-slate-800\/90,
     body.light-mode .bg-slate-800\/80, body.light-mode .bg-slate-700 { background-color:#ffffff !important; }
     body.light-mode .bg-slate-950\/95 { background-color:rgba(248,250,252,.98) !important; }
+    body.light-mode .airway-note-option { background-color:#ffffff !important; border-color:#cbd5e1 !important; }
     body.light-mode .text-white, body.light-mode .text-slate-50, body.light-mode .text-slate-100,
     body.light-mode .text-slate-200, body.light-mode .text-slate-300, body.light-mode .text-slate-400,
     body.light-mode .text-slate-500, body.light-mode .text-gray-100, body.light-mode .text-gray-200,
@@ -688,6 +696,17 @@
     body.light-mode #app-workspace button[class*="bg-purple-"]:hover,
     body.light-mode #app-workspace button[class*="bg-violet-"]:hover { background:#f8fafc !important; }
 
+
+    /* Universal input/confirm modal */
+    #universal-input-modal { z-index: 120; }
+    #universal-input-modal .universal-panel { max-height: min(88dvh, 760px); overflow:auto; }
+    #universal-input-modal .universal-field { width:100%; min-height:42px; border:1px solid #475569; border-radius:10px; padding:9px 11px; background:#0f172a; color:#f8fafc; outline:none; }
+    #universal-input-modal .universal-field:focus { border-color:#38bdf8; box-shadow:0 0 0 2px rgba(56,189,248,.18); }
+    #universal-input-modal .universal-quick { border:1px solid #475569; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; background:#1e293b; color:#cbd5e1; }
+    body.light-mode #universal-input-modal .universal-panel { background:#fff !important; border-color:#cbd5e1 !important; color:#0f172a !important; }
+    body.light-mode #universal-input-modal .universal-field { background:#fff !important; color:#0f172a !important; border-color:#cbd5e1 !important; }
+    body.light-mode #universal-input-modal .universal-quick { background:#fff !important; color:#334155 !important; border-color:#cbd5e1 !important; }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -697,14 +716,14 @@
   <!-- ===================================================================== -->
 
   <button id="clinical-drawer-open" type="button" aria-label="Mở phương pháp vô cảm" aria-expanded="false"
-    class="no-print fixed left-0 top-1/2 -translate-y-1/2 z-40">&gt;</button>
+    class="no-print fixed left-0 top-1/2 -translate-y-1/2 z-40"><svg class="drawer-toggle-icon" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="17" height="27" rx="2.5"/><path d="M9 3v26M12.5 16h4m-2-2 2 2-2 2"/></svg></button>
   <div id="clinical-drawer-backdrop" class="no-print fixed inset-0 z-40 bg-black/60" onclick="toggleClinicalDrawer(false)"></div>
   <aside id="clinical-drawer" class="no-print fixed left-0 top-0 bottom-0 z-50 w-[min(88vw,390px)] overflow-y-auto bg-or-panel border-r border-slate-600 shadow-2xl p-3">
     <div class="drawer-drag-handle flex items-center justify-between gap-2 mb-3 sticky top-0 bg-or-panel py-1 z-10">
       <h2 class="font-bold text-sm text-sky-300 inline-flex items-center gap-2"><svg class="svg-ui-icon method-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6m0-3H8a3 3 0 0 0-3 3v2a4 4 0 0 0 4 4h3m0-6h4a3 3 0 0 1 3 3v2a4 4 0 0 1-4 4h-3m0-7v10"/><path d="M9 21h6"/></svg>Phương pháp vô cảm</h2>
       <div class="flex items-center gap-1">
         <button type="button" id="clinical-drawer-side-toggle" aria-label="Chuyển ngăn kéo sang cạnh đối diện" title="Đổi bên trái/phải" class="rounded-lg bg-slate-700 px-2 py-1 text-sm text-white">⇄</button>
-        <button type="button" onclick="toggleClinicalDrawer(false)" id="clinical-drawer-close" aria-label="Đóng ngăn kéo" class="rounded-lg bg-slate-700 px-3 py-1 text-xl text-white">&lt;</button>
+        <button type="button" onclick="toggleClinicalDrawer(false)" id="clinical-drawer-close" aria-label="Đóng ngăn kéo" class="rounded-lg bg-slate-700 px-3 py-1 text-xl text-white"><svg class="drawer-toggle-icon" width="16" height="18" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="27" rx="2.5"/><path d="M9 3v26M12.5 16h4m-2-2 2 2-2 2"/></svg></button>
       </div>
     </div>
     <div class="space-y-3">
@@ -1338,9 +1357,9 @@
             <!-- Render động bằng JS -->
           </div>
 
-          <!-- Thông số Máy thở & Diễn biến / Lưu ý -->
-          <div class="mb-2 grid grid-cols-1 sm:grid-cols-[1fr_1fr] gap-2 rounded-xl border border-teal-500/30 bg-slate-900/60 p-2">
-            <div>
+          <!-- Thông số máy thở cùng hàng với tên máy; 4 lựa chọn bàn giao nằm trên một hàng ở màn hình rộng -->
+          <div class="mb-2 grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl border border-teal-500/30 bg-slate-900/60 p-2">
+            <div class="md:col-span-3 min-w-0">
               <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Tên máy gây mê / máy thở</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
@@ -1349,48 +1368,74 @@
                 <option value="Mindray">Mindray</option>
                 <option value="Khác">Khác</option>
               </select>
+              <div id="vent-machine-other-wrap" class="hidden mt-1.5">
+                <label for="vent-machine-other" class="block text-[10px] font-semibold text-slate-400 mb-1">Nhập tên máy khác</label>
+                <input id="vent-machine-other" type="text" placeholder="Tên máy gây mê"
+                  onchange="saveVentAndNotes()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" />
+              </div>
             </div>
-            <div id="vent-machine-other-wrap" class="hidden">
-              <label for="vent-machine-other" class="block text-[10px] font-semibold text-slate-400 mb-1">Nhập tên máy khác</label>
-              <input id="vent-machine-other" type="text" placeholder="Tên máy gây mê"
-                onchange="saveVentAndNotes()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2.5 border-t border-slate-800">
-            <div class="md:col-span-5 grid grid-cols-5 gap-1.5 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+
+            <div class="md:col-span-9 grid grid-cols-5 gap-1.5 bg-slate-900/80 p-2 rounded-xl border border-slate-800 min-w-0">
               <div>
                 <label class="block text-[10px] text-slate-400">Vt (mL)</label>
                 <input id="vent-vt" type="number" placeholder="450" onchange="saveVentAndNotes()"
-                  class="w-full bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
+                  class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
               </div>
               <div>
                 <label class="block text-[10px] text-slate-400">Tần số (f)</label>
                 <input id="vent-rr" type="number" placeholder="14" onchange="saveVentAndNotes()"
-                  class="w-full bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
+                  class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
               </div>
               <div>
                 <label class="block text-[10px] text-slate-400">Pi (cmH₂O)</label>
                 <input id="vent-pi" type="number" placeholder="14" onchange="saveVentAndNotes()"
-                  class="w-full bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
+                  class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
               </div>
               <div>
                 <label class="block text-[10px] text-slate-400">PEEP</label>
                 <input id="vent-peep" type="number" placeholder="5" onchange="saveVentAndNotes()"
-                  class="w-full bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
+                  class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
               </div>
               <div>
                 <label class="block text-[10px] text-slate-400">FiO₂ (%)</label>
                 <input id="vent-fio2" type="number" placeholder="50" onchange="saveVentAndNotes()"
-                  class="w-full bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
+                  class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded px-1 py-1 text-xs font-mono text-white" />
               </div>
             </div>
+          </div>
 
-            <div class="md:col-span-7 flex gap-2">
-              <div class="flex-1">
-                <input id="airway-notes" type="text" onchange="saveVentAndNotes()"
-                  placeholder="Diễn biến & Lưu ý (thủ thuật, đường thở, diễn biến trong mổ...)"
-                  class="w-full h-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
-              </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                <input id="airway-check-peripheral" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                <span>Vị trí đặt tĩnh mạch ngoại biên</span>
+              </label>
+              <input id="airway-note-peripheral" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                <input id="airway-check-central" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                <span>Vị trí đặt tĩnh mạch trung tâm</span>
+              </label>
+              <input id="airway-note-central" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                <input id="airway-check-arterial" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                <span>Vị trí đặt động mạch xâm lấn</span>
+              </label>
+              <input id="airway-note-arterial" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                <input id="airway-check-other" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                <span>Diễn biến và lưu ý khác</span>
+              </label>
+              <input id="airway-notes" type="text" placeholder="Nhập diễn biến / lưu ý khác..." onchange="saveVentAndNotes()"
+                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
             </div>
           </div>
         </div>
@@ -2069,7 +2114,77 @@
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT LOGIC: STATE, BIỂU ĐỒ CANVAS, TÍNH TOÁN & LƯU TRỮ          -->
   <!-- ===================================================================== -->
-  <script>
+  
+<div id="universal-input-modal" class="no-print hidden fixed inset-0 bg-black/70 backdrop-blur-sm items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="universal-modal-title">
+  <div class="universal-panel bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-xl p-4">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-700 pb-3 mb-3">
+      <h2 id="universal-modal-title" class="font-extrabold text-base text-white">Nhập thông tin</h2>
+      <button type="button" onclick="closeUniversalModal(null)" class="text-slate-400 hover:text-white text-2xl leading-none px-2" aria-label="Đóng">×</button>
+    </div>
+    <p id="universal-modal-message" class="text-sm text-slate-400 mb-3 whitespace-pre-line"></p>
+    <div id="universal-modal-fields" class="space-y-3"></div>
+    <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-slate-700">
+      <button type="button" onclick="closeUniversalModal(null)" class="rounded-xl px-4 py-2.5 bg-slate-700 text-slate-200 font-bold">Hủy</button>
+      <button id="universal-modal-submit" type="button" onclick="submitUniversalModal()" class="rounded-xl px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-extrabold">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script>
+    let universalModalResolver = null;
+    function closeUniversalModal(result = null) {
+      const modal = document.getElementById('universal-input-modal');
+      if (!modal) return;
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      const resolve = universalModalResolver; universalModalResolver = null;
+      if (resolve) resolve(result);
+    }
+    function submitUniversalModal() {
+      const fields = [...document.querySelectorAll('#universal-modal-fields [data-modal-field]')];
+      const result = {};
+      for (const el of fields) {
+        if (el.required && !String(el.value).trim()) { el.focus(); el.reportValidity?.(); return; }
+        result[el.dataset.modalField] = el.value;
+      }
+      closeUniversalModal(result);
+    }
+    function openUniversalModal({title='Nhập thông tin', message='', fields=[], confirmText='Lưu', size='normal'}={}) {
+      if (universalModalResolver) closeUniversalModal(null);
+      const modal=document.getElementById('universal-input-modal');
+      document.getElementById('universal-modal-title').textContent=title;
+      document.getElementById('universal-modal-message').textContent=message;
+      document.getElementById('universal-modal-submit').textContent=confirmText;
+      const host=document.getElementById('universal-modal-fields'); host.innerHTML='';
+      fields.forEach((f,i)=>{
+        const wrap=document.createElement('div');
+        const label=document.createElement('label'); label.className='block text-xs font-bold text-slate-300 mb-1'; label.textContent=f.label||f.name; label.htmlFor='universal-field-'+i; wrap.append(label);
+        const el=document.createElement(f.type==='textarea'?'textarea':'input');
+        if(f.type!=='textarea') el.type=['text','number','time'].includes(f.type)?f.type:'text';
+        else el.rows=f.rows||4;
+        el.id='universal-field-'+i; el.dataset.modalField=f.name; el.className='universal-field';
+        el.value=f.value==null?'':String(f.value); el.placeholder=f.placeholder||''; el.required=!!f.required;
+        if(f.type==='number'){if(f.step!=null)el.step=f.step;if(f.min!=null)el.min=f.min;if(f.max!=null)el.max=f.max;}
+        wrap.append(el);
+        if(f.quick?.length){const row=document.createElement('div');row.className='flex flex-wrap gap-1.5 mt-2';f.quick.forEach(q=>{const b=document.createElement('button');b.type='button';b.className='universal-quick';b.textContent=String(q.label??q.value);b.addEventListener('click',()=>{el.value=String(q.value);el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();});row.append(b);});wrap.append(row);}
+        host.append(wrap);
+      });
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      return new Promise(resolve=>{
+        universalModalResolver=resolve;
+        const first=host.querySelector('[data-modal-field]'); setTimeout(()=>first?.focus(),30);
+      });
+    }
+    async function openUniversalConfirm(message,{title='Xác nhận thao tác',confirmText='Đồng ý',danger=false}={}) {
+      const result=await openUniversalModal({title,message,confirmText,fields:[]});
+      return result!==null;
+    }
+    document.addEventListener('keydown',e=>{
+      const modal=document.getElementById('universal-input-modal');
+      if(!modal||modal.classList.contains('hidden'))return;
+      if(e.key==='Escape'){e.preventDefault();closeUniversalModal(null);}
+      else if(e.key==='Enter' && e.target.tagName!=='TEXTAREA' && !e.isComposing){e.preventDefault();submitUniversalModal();}
+    });
+
 
     // SVG đơn sắc: nét vector dùng currentColor, tương thích cả giao diện sáng/tối và in PDF.
     function svgIcon(name, size = 18) {
@@ -2408,7 +2523,9 @@
           peep: '',
           fio2: ''
         },
-        airwayNotes: ''
+        airwayNotes: '',
+        airwayNoteChecks: { peripheral: false, central: false, arterial: false, other: false },
+        airwayAccessNotes: { peripheral: '', central: '', arterial: '' }
       };
     }
 
@@ -2449,6 +2566,10 @@
           merged.clinicalNotes = { allergy: '', relatedFindings: '', relatedHistory: '', ...(parsed.clinicalNotes || {}) };
           if (!parsed.startDateTime) merged.startDateTime = getRoundedCurrentDateTime();
           merged.outputs = { blood: 0, urine: 0, custom: {}, ...(parsed.outputs || {}) };
+          merged.airwayNoteChecks = { peripheral: false, central: false, arterial: false, other: false, ...(parsed.airwayNoteChecks || {}) };
+          merged.airwayAccessNotes = { peripheral: '', central: '', arterial: '', ...(parsed.airwayAccessNotes || {}) };
+          // Tương thích dữ liệu cũ: ghi chú tự do trước đây được chuyển thành mục 'Diễn biến và lưu ý khác'.
+          if (!parsed.airwayNoteChecks && String(merged.airwayNotes || '').trim()) merged.airwayNoteChecks.other = true;
           return merged;
         }
       } catch (e) {
@@ -2530,9 +2651,9 @@
         </div>`;
       }).join('');
     }
-    function deletePatientRecord(patientId) {
+    async function deletePatientRecord(patientId) {
       const id = String(patientId);
-      if (!confirm(`Xóa hồ sơ Mã BN ${id} khỏi bộ nhớ trình duyệt này? Thao tác không thể hoàn tác nếu chưa sao lưu.`)) return;
+      if (!(await openUniversalConfirm(`Xóa hồ sơ Mã BN ${id} khỏi bộ nhớ trình duyệt này? Thao tác không thể hoàn tác nếu chưa sao lưu.`,{confirmText:'Xóa'}))) return;
       try {
         const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
         if (!Object.prototype.hasOwnProperty.call(archive, id)) { showToast('Không tìm thấy hồ sơ để xóa'); return; }
@@ -2543,12 +2664,12 @@
         showToast(`Đã xóa hồ sơ ${id} khỏi trình duyệt này`);
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
     }
-    function deleteAllPatientRecords() {
+    async function deleteAllPatientRecords() {
       let archive = {};
       try { archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}'); } catch (_) {}
       const count = Object.keys(archive).length;
       if (!count) { showToast('Không có hồ sơ lưu để xóa'); return; }
-      if (!confirm(`Bạn chắc chắn muốn xóa toàn bộ ${count} hồ sơ đã lưu trên trình duyệt/máy này? Nên sao lưu trước. Thao tác không thể hoàn tác.`)) return;
+      if (!(await openUniversalConfirm(`Bạn chắc chắn muốn xóa toàn bộ ${count} hồ sơ đã lưu trên trình duyệt/máy này? Nên sao lưu trước. Thao tác không thể hoàn tác.`,{confirmText:'Xóa tất cả'}))) return;
       try {
         localStorage.setItem(PATIENT_ARCHIVE_KEY, '{}');
         activeArchiveId = null;
@@ -2557,12 +2678,12 @@
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
     }
 
-    function openArchivedRecord(patientId) {
+    async function openArchivedRecord(patientId) {
       try {
         const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
         const item = archive[String(patientId)];
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
-        if (!confirm(`Mở hồ sơ Mã BN ${patientId}? Dữ liệu hiện tại đã được tự lưu nếu có Mã BN.`)) return;
+        if (!(await openUniversalConfirm(`Mở hồ sơ Mã BN ${patientId}? Dữ liệu hiện tại đã được tự lưu nếu có Mã BN.`))) return;
         state = { ...getInitialState(), ...item.state, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
         activeArchiveId = String(patientId);
         state.patient = { ...getInitialState().patient, ...(item.state.patient || {}) };
@@ -2661,7 +2782,7 @@
         );
         if (!validEntries.length) throw new Error('File không chứa hồ sơ hợp lệ');
         const count = validEntries.length;
-        if (!confirm(`Nhập ${count} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file. Phiếu đang mở không bị thay đổi.`)) return;
+        if (!(await openUniversalConfirm(`Nhập ${count} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file. Phiếu đang mở không bị thay đổi.`))) return;
         const existing = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
         validEntries.forEach(([id, item]) => { existing[String(id)] = item; });
         localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(existing));
@@ -2806,7 +2927,7 @@
     function importStaffDirectory(input) {
       const file = input.files && input.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           let entries;
           if (/\.json$/i.test(file.name)) {
@@ -2815,7 +2936,7 @@
             entries = entries.map(x => ({ code: String(x.code || x.ma_nv || x.manv || x.employee_id || x.id || '').trim(), name: String(x.name || x.ho_ten || x.hoten || x.full_name || '').trim(), role: String(x.role || x.chuc_danh || x.position || '').trim() })).filter(x => x.code && x.name);
           } else entries = parseStaffCsv(String(reader.result || '').replace(/^\uFEFF/, ''));
           if (!entries.length) throw new Error('Không tìm thấy dòng nhân viên hợp lệ');
-          const replaceAll = confirm('Bạn muốn thay thế toàn bộ danh bạ hiện tại bằng file mới? Chọn Hủy để ghép/cập nhật thêm nhân viên vào danh bạ cũ.');
+          const replaceAll = await openUniversalConfirm('Bạn muốn thay thế toàn bộ danh bạ hiện tại bằng file mới? Chọn Hủy để ghép/cập nhật thêm nhân viên vào danh bạ cũ.');
           const directory = replaceAll ? {} : getStaffDirectory();
           entries.forEach(x => directory[x.code.toUpperCase()] = { name: x.name, role: x.role });
           localStorage.setItem(STAFF_DIRECTORY_KEY, JSON.stringify(directory));
@@ -3022,16 +3143,16 @@
       return;
     }
 
-    function manageClinicalOptions(kind) {
+    async function manageClinicalOptions(kind) {
       const title = kind === 'diagnosis' ? 'chẩn đoán' : 'phương pháp phẫu thuật / thủ thuật';
       const current = getClinicalOptions(kind).join('\n');
-      const edited = prompt(`Quản lý danh mục ${title}. Mỗi dòng là một lựa chọn:`, current);
-      if (edited === null) return;
-      const allOptions = [...new Set(edited.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
-      const options = allOptions.slice(0, 100);
-      localStorage.setItem(kind === 'diagnosis' ? DIAGNOSIS_OPTIONS_KEY : PROCEDURE_OPTIONS_KEY, JSON.stringify(options));
+      const result = await openUniversalModal({title:`Quản lý danh mục ${title}`,message:'Mỗi dòng là một lựa chọn (tối đa 100 mục).',fields:[{name:'items',label:'Danh sách lựa chọn',type:'textarea',rows:10,value:current}]});
+      if (result===null) return;
+      const allOptions=[...new Set(result.items.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+      const options=allOptions.slice(0,100);
+      localStorage.setItem(kind==='diagnosis'?DIAGNOSIS_OPTIONS_KEY:PROCEDURE_OPTIONS_KEY,JSON.stringify(options));
       renderClinicalOptionLists();
-      showToast(allOptions.length > 100 ? `Đã lưu 100 mục đầu tiên trong danh mục ${title}` : `Đã cập nhật danh mục ${title}`);
+      showToast(allOptions.length>100?`Đã lưu 100 mục đầu tiên trong danh mục ${title}`:`Đã cập nhật danh mục ${title}`);
     }
 
     function parseClinicalCsvRows(raw) {
@@ -3242,6 +3363,7 @@
         showToast('Đã nạp mẫu: Gây tê tủy sống');
       }
 
+      if (String(state.airwayNotes || '').trim()) state.airwayNoteChecks = { ...(state.airwayNoteChecks || {}), other: true };
       syncInputsFromState();
       drawVitalsChart();
       saveState();
@@ -4359,11 +4481,11 @@
     }
 
     // Xóa riêng nhóm dữ liệu tại cột đang chọn; không ảnh hưởng nhóm còn lại.
-    function clearCurrentSlotVitals() {
+    async function clearCurrentSlotVitals() {
       if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
-      if (!confirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`)) return;
+      if (!(await openUniversalConfirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
       state.slots[idx] = {
         ...state.slots[idx],
         sbp: null, dbp: null, hr: null, spo2: null, etco2: null,
@@ -4375,11 +4497,11 @@
       closeChartQuickActions();
     }
 
-    function clearCurrentSlotVent() {
+    async function clearCurrentSlotVent() {
       if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
-      if (!confirm(`Xóa toàn bộ thông số máy thở tại mốc ${getSlotTimeLabel(idx)}?`)) return;
+      if (!(await openUniversalConfirm(`Xóa toàn bộ thông số máy thở tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
       state.slots[idx] = {
         ...state.slots[idx], vt: null, rr: null, pi: null, peep: null, fio2: null
       };
@@ -4389,7 +4511,7 @@
       closeChartQuickActions();
     }
 
-    function clearChartSlotVitals(slotIndex, askConfirmation = true) {
+    async function clearChartSlotVitals(slotIndex, askConfirmation = true) {
       if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
@@ -4399,7 +4521,7 @@
         showToast('Mốc này không có dấu hiệu sinh tồn để xóa', 'error');
         return false;
       }
-      if (askConfirmation && !window.confirm(`Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?\n\nChọn OK để xóa hoặc Hủy để giữ lại.`)) return false;
+      if (askConfirmation && !(await openUniversalConfirm(`Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return false;
       state.slots[idx] = { ...slot, sbp:null, dbp:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null };
       if (state.activeSlotIndex === idx) updateActiveSlotUI();
       drawVitalsChart();
@@ -4480,11 +4602,11 @@
         const ev = vitalIdx === null ? getEventFromEvent(e) : null;
         if (vitalIdx === null && !ev) return;
         longPressTarget = vitalIdx !== null ? { type:'vitals', index:vitalIdx } : { type:'event', id:ev.id };
-        longPressTimer = window.setTimeout(() => {
-          if (longPressTarget?.type === 'vitals') clearChartSlotVitals(longPressTarget.index, true);
+        longPressTimer = window.setTimeout(async () => {
+          if (longPressTarget?.type === 'vitals') await clearChartSlotVitals(longPressTarget.index, true);
           else if (longPressTarget?.type === 'event') {
             const target = state.events.find(item => String(item.id) === String(longPressTarget.id));
-            if (target && window.confirm(`Xóa marker “${target.label}” lúc ${target.time}?\n\nChọn OK để xóa hoặc Hủy để giữ lại.`)) removeEvent(target.id);
+            if (target && await openUniversalConfirm(`Xóa marker “${target.label}” lúc ${target.time}?`,{confirmText:'Xóa'})) removeEvent(target.id);
           }
           longPressTarget = null;
           longPressTimer = null;
@@ -4615,37 +4737,17 @@
       stampEvent(label, icon, useCustomTime);
     }
 
-    function editEventTime(eventId) {
-      const ev = state.events.find(item => String(item.id) === String(eventId));
-      if (!ev || state.isLocked) return;
-
-      // Cho phép nhập giờ theo định dạng 24 giờ; giữ nguyên phút người dùng nhập.
-      const nextTime = prompt('Nhập giờ mới cho mốc sự kiện (HH:mm):', ev.time || '');
-      if (nextTime === null) return;
-
-      const normalizedTime = nextTime.trim();
-      // Lưu ý: regex trong JavaScript phải dùng \\d (một dấu gạch chéo trong mã nguồn).
-      if (!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(normalizedTime)) {
-        showToast('Giờ không hợp lệ. Vui lòng nhập HH:mm (00:00–23:59)', 'error');
-        return;
-      }
-
-      const [hours, minutes] = normalizedTime.split(':').map(Number);
-      ev.time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-
-      // Tính lại vị trí X của marker theo giờ mới, độc lập với bước cột sinh hiệu.
-      let offset = timeToMinutes(ev.time) - timeToMinutes(state.startTime || '08:00');
-      if (offset < -720) offset += 1440;
-      if (offset > 720) offset -= 1440;
-      ev.minuteOffset = Math.max(0, offset);
-      ev.slotIndex = findClosestSlotIndexForTime(ev.time, false);
-      ev.customTime = true;
-
-      renderEvents();
-      calculateDurations();
-      drawVitalsChart();
-      saveState();
-      showToast(`Đã đổi giờ mốc "${ev.label}" thành ${ev.time}`);
+    async function editEventTime(eventId) {
+      const ev=state.events.find(item=>String(item.id)===String(eventId));if(!ev||state.isLocked)return;
+      const result=await openUniversalModal({title:'Sửa giờ mốc sự kiện',fields:[{name:'time',label:'Giờ mới (HH:MM)',type:'time',value:ev.time||''}]});
+      if(result===null)return;
+      const normalizedTime=result.time.trim();
+      if(!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(normalizedTime)){showToast('Giờ không hợp lệ. Vui lòng nhập HH:mm (00:00–23:59)','error');return;}
+      const [hours,minutes]=normalizedTime.split(':').map(Number);
+      ev.time=`${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`;
+      let offset=timeToMinutes(ev.time)-timeToMinutes(state.startTime||'08:00');if(offset < -720)offset+=1440;if(offset>720)offset-=1440;
+      ev.minuteOffset=Math.max(0,offset);ev.slotIndex=findClosestSlotIndexForTime(ev.time,false);ev.customTime=true;
+      renderEvents();calculateDurations();drawVitalsChart();saveState();showToast('Đã cập nhật giờ mốc sự kiện');
     }
 
     function removeEvent(id) {
@@ -4741,6 +4843,17 @@
         fio2: document.getElementById('vent-fio2').value
       };
       state.airwayNotes = document.getElementById('airway-notes').value;
+      state.airwayNoteChecks = {
+        peripheral: !!document.getElementById('airway-check-peripheral').checked,
+        central: !!document.getElementById('airway-check-central').checked,
+        arterial: !!document.getElementById('airway-check-arterial').checked,
+        other: !!document.getElementById('airway-check-other').checked
+      };
+      state.airwayAccessNotes = {
+        peripheral: document.getElementById('airway-note-peripheral').value,
+        central: document.getElementById('airway-note-central').value,
+        arterial: document.getElementById('airway-note-arterial').value
+      };
       state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Drager';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
       saveState();
@@ -4791,24 +4904,36 @@
       renderDrugGrid();
     }
 
-    function editDrugCatalog(id, event) {
-      if (event) event.stopPropagation();
-      const d = [...getAllBolusDrugs(), ...getAllInfusionDrugs()].find(x=>x.id===id); if(!d) return;
-      const name = prompt('Tên thuốc:', d.name); if(name===null) return;
-      const unit = prompt('Đơn vị:', d.unit); if(unit===null) return;
-      const group = prompt('Nhóm thuốc:', d.group || ''); if(group===null) return;
-      const overrides = JSON.parse(localStorage.getItem(DRUG_OVERRIDES_KEY)||'{}');
-      const patch = {name:name.trim()||d.name, unit:unit.trim()||d.unit, group:group.trim()||d.group};
-      if(d.route==='bolus' || d.presets) {
-        const pr = prompt('Các mức liều gợi ý, cách nhau dấu phẩy:', (d.presets||[]).join(', ')); if(pr===null) return;
-        const vals=pr.split(',').map(x=>Number(x.trim())).filter(x=>Number.isFinite(x)&&x>0); if(!vals.length){showToast('Cần ít nhất một mức liều hợp lệ','error');return;} patch.presets=vals;
-        const pk=prompt('Liều/kg (để trống nếu không dùng):', d.dosePerKg==null?'':String(d.dosePerKg)); if(pk===null)return; patch.dosePerKg=pk.trim()===''?null:Number(pk);
-      } else {
-        const rt=prompt('Tốc độ truyền gợi ý mặc định:', d.defaultRate==null?'':String(d.defaultRate)); if(rt===null)return; patch.defaultRate=rt.trim()===''?null:Number(rt);
+    async function editDrugCatalog(id, event) {
+      if(event)event.stopPropagation();
+      const d=[...getAllBolusDrugs(),...getAllInfusionDrugs()].find(x=>x.id===id); if(!d)return;
+      const isBolus=d.route==='bolus'||d.presets;
+      const fields=[
+        {name:'name',label:'Tên thuốc',type:'text',value:d.name,required:true},
+        {name:'unit',label:'Đơn vị',type:'text',value:d.unit,required:true},
+        {name:'group',label:'Nhóm thuốc',type:'text',value:d.group||''}
+      ];
+      if(isBolus){
+        fields.push({name:'presets',label:'Các mức liều gợi ý (cách nhau dấu phẩy)',type:'text',value:(d.presets||[]).join(', '),placeholder:'Ví dụ: 50, 100, 150'});
+        fields.push({name:'dosePerKg',label:'Liều/kg (để trống nếu không dùng)',type:'number',step:'any',value:d.dosePerKg??''});
+      } else fields.push({name:'defaultRate',label:'Tốc độ truyền gợi ý mặc định',type:'number',step:'any',value:d.defaultRate??''});
+      const result=await openUniversalModal({title:`Sửa thuốc · ${d.name}`,message:'Cập nhật toàn bộ thông tin trong một lần.',fields});
+      if(result===null)return;
+      const overrides=JSON.parse(localStorage.getItem(DRUG_OVERRIDES_KEY)||'{}');
+      const patch={name:result.name.trim()||d.name,unit:result.unit.trim()||d.unit,group:result.group.trim()||d.group};
+      if(isBolus){
+        const vals=result.presets.split(',').map(x=>Number(x.trim())).filter(x=>Number.isFinite(x)&&x>0);
+        if(!vals.length){showToast('Cần ít nhất một mức liều hợp lệ','error');return;}
+        patch.presets=vals;
+        patch.dosePerKg=result.dosePerKg.trim()===''?null:Number(result.dosePerKg);
+        if(patch.dosePerKg!==null&&(!Number.isFinite(patch.dosePerKg)||patch.dosePerKg<=0)){showToast('Liều/kg không hợp lệ','error');return;}
+      }else{
+        patch.defaultRate=result.defaultRate.trim()===''?null:Number(result.defaultRate);
+        if(patch.defaultRate!==null&&(!Number.isFinite(patch.defaultRate)||patch.defaultRate<=0)){showToast('Tốc độ truyền không hợp lệ','error');return;}
       }
-      if(d.isCustom){const ix=customDrugs.findIndex(x=>x.id===id); if(ix>=0) customDrugs[ix]={...customDrugs[ix],...patch}; saveCustomDrugs();}
-      else {overrides[id]={...(overrides[id]||{}),...patch};localStorage.setItem(DRUG_OVERRIDES_KEY,JSON.stringify(overrides));}
-      renderDrugGrid(); renderInfusionDrugOptions(); showToast('Đã cập nhật danh mục thuốc');
+      if(d.isCustom){const ix=customDrugs.findIndex(x=>x.id===id);if(ix>=0)customDrugs[ix]={...customDrugs[ix],...patch};saveCustomDrugs();}
+      else{overrides[id]={...(overrides[id]||{}),...patch};localStorage.setItem(DRUG_OVERRIDES_KEY,JSON.stringify(overrides));}
+      renderDrugGrid();renderInfusionDrugOptions();showToast('Đã cập nhật danh mục thuốc');
     }
 
     function renderDrugGrid() {
@@ -4970,34 +5095,29 @@
       showToast(`Đã chuyển đến cột theo dõi gần ${time}`);
     }
 
-    function editBolusLogDose(id) {
-      const log=state.bolusLogs.find(x=>x.id===id); if(!log)return;
-      const raw=prompt(`Sửa liều ${log.name} (${log.unit}):`,String(log.amount)); if(raw===null)return;
-      const value=Number(raw); if(!Number.isFinite(value)||value<=0){showToast('Liều nhập không hợp lệ','error');return;}
-      log.amount=value; renderBolusSummary(); saveState(); showToast('Đã cập nhật liều thuốc trong phiếu');
+    async function editBolusLogDose(id) {
+      const log=state.bolusLogs.find(x=>x.id===id);if(!log)return;
+      const result=await openUniversalModal({title:`Sửa liều ${log.name}`,fields:[{name:'amount',label:`Liều (${log.unit})`,type:'number',step:'any',min:'0.000001',value:log.amount,quick:[{label:'×0.5',value:log.amount*.5},{label:'×2',value:log.amount*2}]}]});
+      if(result===null)return;const value=Number(result.amount);
+      if(!Number.isFinite(value)||value<=0){showToast('Liều nhập không hợp lệ','error');return;}
+      log.amount=value;renderBolusSummary();saveState();showToast('Đã cập nhật liều thuốc trong phiếu');
     }
 
-    function editBolusLogTime(id) {
-      const log = state.bolusLogs.find(item => item.id === id);
-      if (!log) return;
-      const value = prompt('Nhập giờ tiêm mới (HH:MM):', log.time || '');
-      if (value === null) return;
-      const time = value.trim();
-      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) { showToast('Giờ không hợp lệ. Dùng định dạng HH:MM', 'error'); return; }
-      log.time = time.padStart(5, '0');
-      renderBolusSummary(); saveState(); jumpToMedicationTime(log.time);
+    async function editBolusLogTime(id) {
+      const log=state.bolusLogs.find(item=>item.id===id);if(!log)return;
+      const result=await openUniversalModal({title:'Sửa giờ tiêm',fields:[{name:'time',label:'Giờ tiêm',type:'time',value:log.time||''}]});
+      if(result===null)return;const time=result.time.trim();
+      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)){showToast('Giờ không hợp lệ. Dùng định dạng HH:MM','error');return;}
+      log.time=time.padStart(5,'0');renderBolusSummary();saveState();jumpToMedicationTime(log.time);
     }
 
-    function editInfusionTime(id, which) {
-      const inf = state.infusions.find(item => item.id === id);
-      if (!inf) return;
-      const key = which === 'end' ? 'endTime' : 'startTime';
-      const value = prompt(which === 'end' ? 'Nhập giờ dừng mới (HH:MM):' : 'Nhập giờ bắt đầu mới (HH:MM):', inf[key] || '');
-      if (value === null) return;
-      const time = value.trim();
-      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)) { showToast('Giờ không hợp lệ. Dùng định dạng HH:MM', 'error'); return; }
-      inf[key] = time.padStart(5, '0');
-      renderInfusions(); saveState(); jumpToMedicationTime(inf[key]);
+    async function editInfusionTime(id,which) {
+      const inf=state.infusions.find(item=>item.id===id);if(!inf)return;
+      const key=which==='end'?'endTime':'startTime';
+      const result=await openUniversalModal({title:which==='end'?'Sửa giờ dừng truyền':'Sửa giờ bắt đầu truyền',fields:[{name:'time',label:'Giờ (HH:MM)',type:'time',value:inf[key]||''}]});
+      if(result===null)return;const time=result.time.trim();
+      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)){showToast('Giờ không hợp lệ. Dùng định dạng HH:MM','error');return;}
+      inf[key]=time.padStart(5,'0');renderInfusions();saveState();jumpToMedicationTime(inf[key]);
     }
 
     function removeBolusLog(id) {
@@ -5355,14 +5475,17 @@
     // =========================================================================
     // 5. QUẢN LÝ DỊCH TRUYỀN VÀO / RA & MODAL THÊM DỊCH MỚI
     // =========================================================================
-    function editFluidCatalog(id, event) {
-      if(event) event.stopPropagation();
-      const f=[...getAllFluidsIn(),...getCustomFluidsOut()].find(x=>x.id===id); if(!f)return;
-      const name=prompt('Tên loại dịch:',f.name); if(name===null)return;
-      const ov=JSON.parse(localStorage.getItem(FLUID_OVERRIDES_KEY)||'{}'); const patch={name:name.trim()||f.name};
-      if(f.direction==='in'){const v=prompt('Thể tích chai mặc định (mL):',String(f.defaultVolume||500));if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<=0){showToast('Thể tích không hợp lệ','error');return;}patch.defaultVolume=n;}
+    async function editFluidCatalog(id,event) {
+      if(event)event.stopPropagation();
+      const f=[...getAllFluidsIn(),...getCustomFluidsOut()].find(x=>x.id===id);if(!f)return;
+      const fields=[{name:'name',label:'Tên loại dịch',type:'text',value:f.name,required:true}];
+      if(f.direction==='in')fields.push({name:'defaultVolume',label:'Thể tích chai mặc định (mL)',type:'number',step:'1',min:'1',value:f.defaultVolume||500,quick:[{label:'100 mL',value:100},{label:'250 mL',value:250},{label:'500 mL',value:500},{label:'1000 mL',value:1000}]});
+      const result=await openUniversalModal({title:`Sửa danh mục dịch · ${f.name}`,message:'Cập nhật thông tin trong một lần.',fields});
+      if(result===null)return;
+      const ov=JSON.parse(localStorage.getItem(FLUID_OVERRIDES_KEY)||'{}');const patch={name:result.name.trim()||f.name};
+      if(f.direction==='in'){const n=Number(result.defaultVolume);if(!Number.isFinite(n)||n<=0){showToast('Thể tích không hợp lệ','error');return;}patch.defaultVolume=n;}
       if(f.isCustom){const i=customFluids.findIndex(x=>x.id===id);if(i>=0)customFluids[i]={...customFluids[i],...patch};saveCustomFluids();}
-      else {ov[id]={...(ov[id]||{}),...patch};localStorage.setItem(FLUID_OVERRIDES_KEY,JSON.stringify(ov));}
+      else{ov[id]={...(ov[id]||{}),...patch};localStorage.setItem(FLUID_OVERRIDES_KEY,JSON.stringify(ov));}
       renderFluidButtonsGrid();renderFluids();showToast('Đã cập nhật danh mục dịch');
     }
 
@@ -5379,7 +5502,7 @@
               <span class="font-bold text-xs leading-tight pr-3 truncate">${fl.name}</span>
               <span class="text-[10px] font-mono opacity-80 mt-0.5 pr-6">Chai ${fl.defaultVolume} mL</span>
             </button>
-            <button onclick="editFluidCatalog('${fl.id}', event)" title="Sửa loại dịch" class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-slate-950/90 text-amber-300 text-[10px] flex items-center justify-center shadow-sm"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+            <button onclick="editFluidCatalog('${fl.id}', event)" title="Sửa loại dịch" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[fl.colorKey] || '#38bdf8')}" class="fluid-catalog-edit absolute bottom-1 right-1 w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-sm"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
             ${fl.isCustom ? `
               <button onclick="deleteCustomFluid('${fl.id}', event)" title="Xóa dịch tùy chỉnh"
                 class="absolute top-1 right-1 w-4 h-4 rounded-full bg-slate-950/80 hover:bg-rose-600 text-slate-300 hover:text-white text-[10px] font-bold flex items-center justify-center">
@@ -5448,11 +5571,12 @@
       showToast(`+${volume}mL ${name}`);
     }
 
-    function editFluidInVolume(id) {
-      const item=state.fluidsIn.find(x=>x.id===id); if(!item)return;
-      const raw=prompt(`Sửa thể tích ${item.name} (mL):`,String(item.volume)); if(raw===null)return;
-      const value=Number(raw); if(!Number.isFinite(value)||value<=0){showToast('Thể tích nhập không hợp lệ','error');return;}
-      item.volume=value; renderFluids(); saveState(); showToast('Đã cập nhật thể tích dịch');
+    async function editFluidInVolume(id) {
+      const item=state.fluidsIn.find(x=>x.id===id);if(!item)return;
+      const result=await openUniversalModal({title:`Sửa thể tích ${item.name}`,fields:[{name:'volume',label:'Thể tích (mL)',type:'number',step:'1',min:'1',value:item.volume,quick:[{label:'100 mL',value:100},{label:'250 mL',value:250},{label:'500 mL',value:500},{label:'1000 mL',value:1000}]}]});
+      if(result===null)return;const value=Number(result.volume);
+      if(!Number.isFinite(value)||value<=0){showToast('Thể tích nhập không hợp lệ','error');return;}
+      item.volume=value;renderFluids();saveState();showToast('Đã cập nhật thể tích dịch');
     }
 
     function removeFluidIn(id) {
@@ -5514,7 +5638,7 @@
               <span class="text-xs font-bold text-purple-300 truncate"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> ${item.name}</span>
               <strong class="font-mono text-xs font-bold text-white">${currentVal} mL</strong>
             </div>
-            <button onclick="editFluidCatalog('${item.id}', event)" title="Sửa loại dịch ra" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-slate-900 text-amber-300 text-[10px]"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+            <button onclick="editFluidCatalog('${item.id}', event)" title="Sửa loại dịch ra" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[item.colorKey] || '#a855f7')}" class="fluid-catalog-edit absolute top-1 left-1 w-4 h-4 rounded-full text-[10px]"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
             <button onclick="deleteCustomFluid('${item.id}', event)" title="Xóa loại dịch ra"
               class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-slate-900 hover:bg-rose-600 text-slate-400 hover:text-white text-[10px] font-bold flex items-center justify-center">
               ×
@@ -6183,10 +6307,22 @@
         ? sortedPrintEvents.map(e => `<div><strong>${escapeHtmlAttr(e.time)}</strong>: ${escapeHtmlAttr(e.label)}</div>`).join('')
         : '<div class="italic text-slate-500">Không có mốc sự kiện</div>';
 
+      const handoverChecks = state.airwayNoteChecks || {};
+      const accessNotes = state.airwayAccessNotes || {};
+      const handoverItems = [];
+      if (handoverChecks.peripheral) handoverItems.push(`<div>• <strong>Vị trí đặt tĩnh mạch ngoại biên:</strong> ${escapeHtmlAttr(String(accessNotes.peripheral || '').trim())}</div>`);
+      if (handoverChecks.central) handoverItems.push(`<div>• <strong>Vị trí đặt tĩnh mạch trung tâm:</strong> ${escapeHtmlAttr(String(accessNotes.central || '').trim())}</div>`);
+      if (handoverChecks.arterial) handoverItems.push(`<div>• <strong>Vị trí đặt động mạch xâm lấn:</strong> ${escapeHtmlAttr(String(accessNotes.arterial || '').trim())}</div>`);
+      // Mục 'khác' chỉ in khi vừa được tick vừa có nội dung thực tế.
+      if (handoverChecks.other && String(state.airwayNotes || '').trim()) {
+        handoverItems.push(`<div>• <strong>Diễn biến và lưu ý khác:</strong> ${escapeHtmlAttr(String(state.airwayNotes).trim())}</div>`);
+      }
+      const handoverHtml = handoverItems.length ? handoverItems.join('') : '---';
+
       document.getElementById('print-events-summary').innerHTML = `
         <div class="mb-1"><strong>Máy gây mê:</strong> ${escapeHtmlAttr((state.ventilatorMachine === 'Khác' ? state.ventilatorMachineOther : state.ventilatorMachine) || '---')}</div>
         <div class="mb-1"><strong>Thông số máy thở:</strong> ${ventStr}</div>
-        <div class="mb-1"><strong>Lưu ý bàn giao:</strong> ${escapeHtmlAttr(state.airwayNotes || '---')}</div>
+        <div class="mb-1"><strong>Lưu ý bàn giao:</strong><div class="pl-2">${handoverHtml}</div></div>
         <div class="pt-1 border-t border-slate-300"><strong>Mốc giờ:</strong>${eventsHtml}</div>
       `;
 
@@ -6307,6 +6443,15 @@
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
       document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Drager') !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
+      const airwayChecks = state.airwayNoteChecks || {};
+      document.getElementById('airway-check-peripheral').checked = !!airwayChecks.peripheral;
+      document.getElementById('airway-check-central').checked = !!airwayChecks.central;
+      document.getElementById('airway-check-arterial').checked = !!airwayChecks.arterial;
+      document.getElementById('airway-check-other').checked = !!airwayChecks.other;
+      const airwayAccess = state.airwayAccessNotes || {};
+      document.getElementById('airway-note-peripheral').value = airwayAccess.peripheral || '';
+      document.getElementById('airway-note-central').value = airwayAccess.central || '';
+      document.getElementById('airway-note-arterial').value = airwayAccess.arterial || '';
       syncAnesthesiaDetails();
 
       calculateWeightDoses();
@@ -6472,8 +6617,10 @@
         opener.classList.toggle('drawer-opener-left', !right);
         opener.style.setProperty('--drawer-opener-radius', openerRadius);
         opener.style.setProperty('border-radius', openerRadius, 'important');
-        opener.textContent = right ? '<' : '>';
-        if (closeButton) closeButton.textContent = right ? '>' : '<';
+        // Giữ biểu tượng ngăn kéo dạng SVG đơn sắc; không dùng ký tự >/<.
+        const drawerIcon = '<svg class="drawer-toggle-icon" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="17" height="27" rx="2.5"/><path d="M9 3v26M12.5 16h4m-2-2 2 2-2 2"/></svg>';
+        opener.innerHTML = drawerIcon;
+        if (closeButton) closeButton.innerHTML = drawerIcon;
         if (drawerY !== null) applyDrawerY(drawerY);
       };
       const applyDrawerY = y => {
@@ -6505,7 +6652,10 @@
         element.style.touchAction = 'none';
         element.addEventListener('pointerdown', event => {
           if (event.button !== undefined && event.button !== 0) return;
-          if (event.target.closest(interactiveSelector) && event.target !== opener) return;
+          // Nút mở ngăn kéo phải nhận pointer ở mọi điểm, kể cả khi chạm
+          // trực tiếp vào svg/path bên trong. Chỉ bỏ qua phần tử tương tác
+          // con đối với tay nắm kéo nằm bên trong ngăn kéo.
+          if (element !== opener && event.target.closest(interactiveSelector)) return;
           startY = lastY = event.clientY;
           moved = false; pointerId = event.pointerId;
           element.setPointerCapture?.(pointerId);
