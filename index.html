@@ -38,6 +38,20 @@
     }
   </script>
   <style>
+    .vital-quick-select{position:absolute;left:3px;top:50%;transform:translateY(-25%);z-index:30;font-size:9px}
+    .vital-quick-select > summary{display:flex;align-items:center;justify-content:center;width:16px;height:18px;min-height:0;padding:0;border:1px solid #475569;border-radius:5px;color:#cbd5e1;background:rgba(15,23,42,.88);font-weight:800;cursor:pointer;list-style:none;touch-action:manipulation}
+    .vital-quick-select > summary::-webkit-details-marker{display:none}
+    .vital-quick-select > summary svg{width:10px;height:10px;transition:transform .15s ease}
+    .vital-quick-select[open] > summary{border-color:#38bdf8;color:#7dd3fc}
+    .vital-quick-select[open] > summary svg{transform:rotate(180deg)}
+    .vital-quick-options{position:absolute;left:0;top:calc(100% + 5px);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;width:max-content;max-width:min(250px,80vw);padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
+    .vital-quick-options button{min-width:31px;min-height:28px;padding:4px 6px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#f8fafc;font:700 11px/1.1 'Inter',sans-serif;touch-action:manipulation}
+    .vital-quick-options button:active{background:#075985;border-color:#38bdf8;transform:scale(.96)}
+    body.light-mode .vital-quick-select > summary{background:#f8fafc;color:#334155;border-color:#cbd5e1}
+    body.light-mode .vital-quick-options{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 8px 24px #0f172a22}
+    body.light-mode .vital-quick-select[open] > summary{color:#0369a1;border-color:#0284c7}
+    body.light-mode .vital-quick-options button{background:#fff;color:#0f172a;border-color:#94a3b8}
+    @media print{.vital-quick-select{display:none!important}}
     .svg-ui-icon{display:inline-block;vertical-align:middle;flex:none;stroke:currentColor}
     .method-icon{color:#7dd3fc}
     #regional-toggle + .method-icon{color:#6ee7b7}
@@ -592,6 +606,15 @@
     .record-lock-button.is-unlocked:hover { background: rgba(6,78,59,.42); }
     .record-lock-button.is-locked { color: #fb7185; border-color: rgba(251,113,133,.55); background: rgba(136,19,55,.22); }
     .record-lock-button.is-locked:hover { background: rgba(136,19,55,.4); }
+    /* Chế độ sáng: nền nút biểu tượng ổ khóa luôn màu trắng, giữ màu biểu tượng xanh/đỏ. */
+    body.light-mode .record-lock-button,
+    body.light-mode .record-lock-button.is-unlocked,
+    body.light-mode .record-lock-button.is-locked {
+      background: #ffffff !important;
+    }
+    body.light-mode .record-lock-button:hover {
+      background: #f8fafc !important;
+    }
     .record-lock-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* iPhone portrait: align the record lock with the title row, not in a separate top row. */
@@ -1242,34 +1265,54 @@
 
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATT (mmHg)</label>
                 <input id="in-sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="120" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-sbp','90')" aria-label="Chọn HATT 90">90</button><button type="button" onclick="setQuickVitalValue('in-sbp','100')" aria-label="Chọn HATT 100">100</button><button type="button" onclick="setQuickVitalValue('in-sbp','110')" aria-label="Chọn HATT 110">110</button><button type="button" onclick="setQuickVitalValue('in-sbp','120')" aria-label="Chọn HATT 120">120</button><button type="button" onclick="setQuickVitalValue('in-sbp','130')" aria-label="Chọn HATT 130">130</button><button type="button" onclick="setQuickVitalValue('in-sbp','140')" aria-label="Chọn HATT 140">140</button><button type="button" onclick="setQuickVitalValue('in-sbp','150')" aria-label="Chọn HATT 150">150</button><button type="button" onclick="setQuickVitalValue('in-sbp','160')" aria-label="Chọn HATT 160">160</button></div>
+                </details>
               </div>
 
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATTr (mmHg)</label>
                 <input id="in-dbp" type="number" inputmode="numeric" min="15" max="180" placeholder="75" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-dbp','50')" aria-label="Chọn HATTr 50">50</button><button type="button" onclick="setQuickVitalValue('in-dbp','60')" aria-label="Chọn HATTr 60">60</button><button type="button" onclick="setQuickVitalValue('in-dbp','70')" aria-label="Chọn HATTr 70">70</button><button type="button" onclick="setQuickVitalValue('in-dbp','80')" aria-label="Chọn HATTr 80">80</button><button type="button" onclick="setQuickVitalValue('in-dbp','90')" aria-label="Chọn HATTr 90">90</button><button type="button" onclick="setQuickVitalValue('in-dbp','100')" aria-label="Chọn HATTr 100">100</button><button type="button" onclick="setQuickVitalValue('in-dbp','110')" aria-label="Chọn HATTr 110">110</button></div>
+                </details>
               </div>
 
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-emerald-400 font-bold text-center">Mạch (l/p)</label>
                 <input id="in-hr" type="number" inputmode="numeric" min="20" max="240" placeholder="78" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-emerald-300 focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-hr','50')" aria-label="Chọn Mạch 50">50</button><button type="button" onclick="setQuickVitalValue('in-hr','60')" aria-label="Chọn Mạch 60">60</button><button type="button" onclick="setQuickVitalValue('in-hr','70')" aria-label="Chọn Mạch 70">70</button><button type="button" onclick="setQuickVitalValue('in-hr','80')" aria-label="Chọn Mạch 80">80</button><button type="button" onclick="setQuickVitalValue('in-hr','90')" aria-label="Chọn Mạch 90">90</button><button type="button" onclick="setQuickVitalValue('in-hr','100')" aria-label="Chọn Mạch 100">100</button><button type="button" onclick="setQuickVitalValue('in-hr','110')" aria-label="Chọn Mạch 110">110</button><button type="button" onclick="setQuickVitalValue('in-hr','120')" aria-label="Chọn Mạch 120">120</button></div>
+                </details>
               </div>
 
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-cyan-400 font-bold text-center">SpO₂ (%)</label>
                 <input id="in-spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="99" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-cyan-300 focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-spo2','90')" aria-label="Chọn SpO₂ 90">90</button><button type="button" onclick="setQuickVitalValue('in-spo2','92')" aria-label="Chọn SpO₂ 92">92</button><button type="button" onclick="setQuickVitalValue('in-spo2','94')" aria-label="Chọn SpO₂ 94">94</button><button type="button" onclick="setQuickVitalValue('in-spo2','95')" aria-label="Chọn SpO₂ 95">95</button><button type="button" onclick="setQuickVitalValue('in-spo2','96')" aria-label="Chọn SpO₂ 96">96</button><button type="button" onclick="setQuickVitalValue('in-spo2','97')" aria-label="Chọn SpO₂ 97">97</button><button type="button" onclick="setQuickVitalValue('in-spo2','98')" aria-label="Chọn SpO₂ 98">98</button><button type="button" onclick="setQuickVitalValue('in-spo2','99')" aria-label="Chọn SpO₂ 99">99</button><button type="button" onclick="setQuickVitalValue('in-spo2','100')" aria-label="Chọn SpO₂ 100">100</button></div>
+                </details>
               </div>
 
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-purple-400 font-bold text-center">EtCO₂ (mmHg)</label>
                 <input id="in-etco2" type="number" inputmode="numeric" min="10" max="90" placeholder="35" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-purple-300 focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-etco2','20')" aria-label="Chọn EtCO₂ 20">20</button><button type="button" onclick="setQuickVitalValue('in-etco2','25')" aria-label="Chọn EtCO₂ 25">25</button><button type="button" onclick="setQuickVitalValue('in-etco2','30')" aria-label="Chọn EtCO₂ 30">30</button><button type="button" onclick="setQuickVitalValue('in-etco2','35')" aria-label="Chọn EtCO₂ 35">35</button><button type="button" onclick="setQuickVitalValue('in-etco2','40')" aria-label="Chọn EtCO₂ 40">40</button><button type="button" onclick="setQuickVitalValue('in-etco2','45')" aria-label="Chọn EtCO₂ 45">45</button><button type="button" onclick="setQuickVitalValue('in-etco2','50')" aria-label="Chọn EtCO₂ 50">50</button><button type="button" onclick="setQuickVitalValue('in-etco2','55')" aria-label="Chọn EtCO₂ 55">55</button><button type="button" onclick="setQuickVitalValue('in-etco2','60')" aria-label="Chọn EtCO₂ 60">60</button></div>
+                </details>
               </div>
 
               <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700 flex flex-col justify-between">
@@ -1314,10 +1357,14 @@
                 <input id="in-cvp" type="number" inputmode="decimal" min="-10" max="40" placeholder="8" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base font-bold text-white focus:outline-none" />
               </div>
-              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-300 font-bold text-center">Nhiệt độ (°C)</label>
                 <input id="in-temperature" type="number" inputmode="decimal" min="25" max="45" step="0.1" placeholder="36.5" onchange="saveCurrentSlotVitals()"
                   class="w-full bg-transparent text-center font-mono text-base font-bold text-white focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-temperature','35')" aria-label="Chọn Nhiệt độ 35">35</button><button type="button" onclick="setQuickVitalValue('in-temperature','35.5')" aria-label="Chọn Nhiệt độ 35.5">35.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','36')" aria-label="Chọn Nhiệt độ 36">36</button><button type="button" onclick="setQuickVitalValue('in-temperature','36.5')" aria-label="Chọn Nhiệt độ 36.5">36.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','37')" aria-label="Chọn Nhiệt độ 37">37</button><button type="button" onclick="setQuickVitalValue('in-temperature','37.5')" aria-label="Chọn Nhiệt độ 37.5">37.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','38')" aria-label="Chọn Nhiệt độ 38">38</button><button type="button" onclick="setQuickVitalValue('in-temperature','38.5')" aria-label="Chọn Nhiệt độ 38.5">38.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','39')" aria-label="Chọn Nhiệt độ 39">39</button></div>
+                </details>
               </div>
             </div>
 
@@ -3973,6 +4020,16 @@
       saveState();
     }
 
+    function setQuickVitalValue(inputId, value) {
+      if (state.isLocked) return;
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.value = String(value);
+      const details = input.parentElement.querySelector('.vital-quick-select');
+      if (details) details.open = false;
+      saveCurrentSlotVitals();
+    }
+
     function saveCurrentSlotVitals() {
       const idx = state.activeSlotIndex;
       const sbp = parseFloat(document.getElementById('in-sbp').value);
@@ -6612,32 +6669,67 @@
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-      // 1) Điều hướng hộp thao tác nhanh bằng phím mũi tên; Space xác nhận ngay.
-      const quickModal = $('#chart-quick-actions');
+      // 1) Điều hướng bằng phím mũi tên trong mọi Modal / Popup Dialog.
+      // Dialog có z-index cao nhất được xem là lớp đang hoạt động (hỗ trợ dialog lồng nhau).
       document.addEventListener('keydown', event => {
-        if (!quickModal || quickModal.classList.contains('hidden')) return;
-        const activeButtons = $$('#chart-quick-actions button:not([disabled]):not([aria-hidden="true"])')
-          .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
-        if (!activeButtons.length) return;
+        const overlays = $$('.fixed.inset-0:not(.hidden), [role="dialog"]:not(.hidden), .popup-dialog:not(.hidden)')
+          .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+          .filter(el => el.id === 'chart-quick-actions' || el.matches('[role="dialog"], .popup-dialog') ||
+            (el.classList.contains('fixed') && el.classList.contains('inset-0') &&
+             el.querySelector('[role="dialog"], .universal-panel, .bg-slate-900, .max-w-5xl')));
+        if (!overlays.length) return;
+        const topDialog = overlays.sort((a,b) => {
+          const za = parseInt(getComputedStyle(a).zIndex,10) || 0;
+          const zb = parseInt(getComputedStyle(b).zIndex,10) || 0;
+          if (za !== zb) return za-zb;
+          return overlays.indexOf(a)-overlays.indexOf(b);
+        }).at(-1);
+        if (!topDialog) return;
+
+        const controls = $$('button:not([disabled]):not([aria-hidden="true"]), [role="button"]:not([aria-disabled="true"]), a[href], input[type="button"], input[type="submit"]', topDialog)
+          .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' &&
+            !el.closest('.hidden, [hidden]'));
+        if (!controls.length) return;
+
+        // Space chỉ xác nhận nút đang được focus; không chặn Space khi đang nhập văn bản.
         if (event.key === ' ' || event.code === 'Space') {
-          if (!activeButtons.includes(document.activeElement)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          document.activeElement.click();
+          const active = document.activeElement;
+          if (controls.includes(active) && (active.tagName === 'BUTTON' || active.getAttribute('role') === 'button' ||
+              active.type === 'button' || active.type === 'submit')) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+            active.click();
+          }
           return;
         }
+
         const directions = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
         const vector = directions[event.key];
         if (!vector) return;
+        const focused = document.activeElement;
+        const isTextEntry = focused && (['INPUT','TEXTAREA','SELECT'].includes(focused.tagName) || focused.isContentEditable);
+        // Giữ thao tác trái/phải để di chuyển con trỏ trong ô nhập; mũi tên lên/xuống
+        // vẫn có thể đưa focus từ ô nhập sang các nút trong hộp thoại.
+        if (isTextEntry && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
+        if (isTextEntry && event.key === 'ArrowUp' && focused.tagName === 'TEXTAREA') return;
+
         event.preventDefault();
         event.stopPropagation();
-        const current = activeButtons.includes(document.activeElement) ? document.activeElement : activeButtons[0];
-        const a = current.getBoundingClientRect(), ac = { x:a.left+a.width/2, y:a.top+a.height/2 };
+        event.stopImmediatePropagation();
+        const current = controls.includes(focused) ? focused : null;
+        if (!current) {
+          const first = controls[0];
+          first?.focus({ preventScroll:true });
+          return;
+        }
+        const a = current.getBoundingClientRect();
+        const cx = a.left+a.width/2, cy = a.top+a.height/2;
         let best = null, bestScore = Infinity;
-        activeButtons.forEach(candidate => {
+        controls.forEach(candidate => {
           if (candidate === current) return;
           const r = candidate.getBoundingClientRect();
-          const dx = r.left+r.width/2-ac.x, dy = r.top+r.height/2-ac.y;
+          const dx = r.left+r.width/2-cx, dy = r.top+r.height/2-cy;
           const primary = dx*vector[0] + dy*vector[1];
           if (primary <= 2) return;
           const cross = Math.abs(dx*vector[1] - dy*vector[0]);
@@ -6645,12 +6737,12 @@
           if (score < bestScore) { bestScore = score; best = candidate; }
         });
         if (!best) {
-          const index = activeButtons.indexOf(current);
-          best = activeButtons[Math.max(0, Math.min(activeButtons.length-1,
+          const index = controls.indexOf(current);
+          best = controls[Math.max(0, Math.min(controls.length-1,
             index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1)))];
         }
         best?.focus({ preventScroll:true });
-      });
+      }, true);
 
       // 3) Drawer: kéo dọc, tap để mở, đổi cạnh, nhớ trạng thái và đóng khi tap vùng trống.
       const drawer = $('#clinical-drawer');
@@ -6778,6 +6870,57 @@
         if (drawerY !== null) { applyDrawerY(drawerY); persistY(); }
       }, { passive:true });
     })();
+
+    // Chỉ cho phép một menu chọn nhanh dấu hiệu sinh tồn mở tại một thời điểm.
+    // Khi mở menu mới, tự động đóng tất cả menu còn lại.
+    document.addEventListener('toggle', (event) => {
+      const openedMenu = event.target;
+      if (!(openedMenu instanceof HTMLDetailsElement) ||
+          !openedMenu.classList.contains('vital-quick-select') ||
+          !openedMenu.open) return;
+      document.querySelectorAll('details.vital-quick-select[open]').forEach(menu => {
+        if (menu !== openedMenu) menu.open = false;
+      });
+    }, true);
+
+    // Đóng menu chọn nhanh khi chạm/click ra ngoài menu đang mở.
+    // Dùng pointerdown để phản hồi đồng nhất trên chuột, cảm ứng và bút.
+    document.addEventListener('pointerdown', (event) => {
+      const openedMenus = document.querySelectorAll('details.vital-quick-select[open]');
+      openedMenus.forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    }, true);
+
+    // Đóng mọi Modal Dialog / Popup Dialog dạng lớp phủ khi chạm vùng nền bên ngoài panel.
+    // Chỉ xử lý khi click đúng nền overlay; click bên trong nội dung không làm đóng hộp thoại.
+    document.addEventListener('click', (event) => {
+      const overlay = event.target;
+      if (!(overlay instanceof HTMLElement) || !overlay.classList.contains('fixed') ||
+          !overlay.classList.contains('inset-0') || overlay.classList.contains('hidden') ||
+          overlay.id === 'clinical-drawer-backdrop') return;
+      // Chỉ nhận các lớp phủ có panel/dialog bên trong.
+      if (!overlay.querySelector('[role="dialog"], .universal-panel, .bg-slate-900, .max-w-5xl')) return;
+      if (event.target !== overlay) return;
+
+      const closeActions = {
+        'chart-quick-actions': () => closeChartQuickActions(),
+        'custom-event-modal': () => closeCustomEventModal(),
+        'dose-modal': () => closeDoseModal(),
+        'medication-reminder-modal': () => closeMedicationReminderModal(),
+        'medication-reminder-alert': () => dismissMedicationReminderAlert(),
+        'add-drug-modal': () => closeAddDrugModal(),
+        'add-fluid-modal': () => closeAddFluidModal(),
+        'fluid-volume-modal': () => closeFluidVolumeModal(),
+        'archive-modal': () => closeArchiveModal(),
+        'reset-modal': () => closeResetModal(),
+        'print-preview-modal': () => closePrintPreview(),
+        'universal-input-modal': () => closeUniversalModal(null)
+      };
+      const close = closeActions[overlay.id];
+      if (close) close();
+      else overlay.classList.add('hidden');
+    }, true);
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
