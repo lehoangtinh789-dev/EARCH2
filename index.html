@@ -65,6 +65,10 @@
     body.light-mode .vital-quick-select[open] > summary{color:#0369a1;border-color:#0284c7}
     body.light-mode .vital-quick-options button{background:#fff;color:#0f172a;border-color:#94a3b8}
     @media print{.vital-quick-select{display:none!important}}
+    /* Khi mở phần hành chính: tạm ẩn chọn nhanh và khóa các trường nhập bên ngoài. */
+    body.admin-details-open .vital-quick-select,
+    body.admin-details-open .patient-choice-btn,
+    body.admin-details-open #chart-quick-actions { display:none !important; }
     .svg-ui-icon{display:inline-block;vertical-align:middle;flex:none;stroke:currentColor}
     .method-icon{color:#7dd3fc}
     #regional-toggle + .method-icon{color:#6ee7b7}
@@ -3528,7 +3532,42 @@
       if (txt) txt.textContent = willOpen ? 'Thu gọn' : 'Mở hành chính';
       if (icon) icon.innerHTML = willOpen ? '<span class="inline-block" style="transform:rotate(180deg)">⌃</span>' : svgIcon('clipboard', 16);
       if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+
+      // Chỉ cho phép nhập/chọn trong khối hành chính khi khối này đang mở.
+      document.body.classList.toggle('admin-details-open', willOpen);
+      if (willOpen) {
+        document.querySelectorAll('details.vital-quick-select[open]').forEach(menu => menu.open = false);
+        const quickActions = document.getElementById('chart-quick-actions');
+        if (quickActions && !quickActions.classList.contains('hidden')) closeChartQuickActions(false);
+      }
     }
+
+    // Chặn thao tác nhập liệu và mở dropdown bên ngoài phần hành chính trong thời gian tạm mở.
+    (function installAdminDetailsInteractionGuard() {
+      const outsideAdmin = target => !target.closest('#header-collapsible-body, #toggle-header-btn');
+      const blockedTarget = target => target?.closest?.(
+        'input, textarea, select, details > summary, [role="combobox"], .vital-quick-select, .patient-choice-btn'
+      );
+      ['pointerdown', 'click', 'focusin'].forEach(type => {
+        document.addEventListener(type, event => {
+          if (!document.body.classList.contains('admin-details-open') ||
+              !outsideAdmin(event.target) || !blockedTarget(event.target)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          if (event.target.closest('details')) event.target.closest('details').open = false;
+        }, true);
+      });
+      ['keydown', 'beforeinput', 'input', 'change'].forEach(type => {
+        document.addEventListener(type, event => {
+          if (!document.body.classList.contains('admin-details-open') ||
+              !outsideAdmin(event.target) || !blockedTarget(event.target)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+        }, true);
+      });
+    })();
 
     function mobileJumpTo(target) {
       if (target === 'monitoring') {
@@ -5424,16 +5463,50 @@
       saveState();
     }
 
+    // Chuẩn hóa thứ tự thuốc theo thời điểm thực hiện (HH:mm).
+    // Giữ thứ tự gốc nếu hai lần tiêm trùng giờ hoặc giờ không hợp lệ.
+    function getBolusTimeMinutes(log) {
+      const match = String(log?.time || '').match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return Number.POSITIVE_INFINITY;
+      const hours = Number(match[1]), minutes = Number(match[2]);
+      return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : Number.POSITIVE_INFINITY;
+    }
+
+    function getChronologicalBolusLogs(logs = state.bolusLogs) {
+      return (Array.isArray(logs) ? logs : []).map((log, index) => ({ log, index }))
+        .sort((a, b) => getBolusTimeMinutes(a.log) - getBolusTimeMinutes(b.log) || a.index - b.index)
+        .map(item => item.log);
+    }
+
+    // Một nguồn sắp xếp thống nhất cho cả Tổng hợp thuốc đã tiêm và phiếu in:
+    // nhóm thuốc được xếp theo lần thực hiện đầu tiên; các lần tiêm trong nhóm
+    // cũng theo giờ tăng dần. Khi sửa giờ/liều hoặc thêm/xóa log, thứ tự tự cập nhật.
+    function getChronologicalBolusGroups(logs = state.bolusLogs) {
+      const groups = new Map();
+      getChronologicalBolusLogs(logs).forEach((log, order) => {
+        const key = String(log.name || '');
+        if (!groups.has(key)) {
+          groups.set(key, {
+            name: log.name,
+            unit: log.unit,
+            total: 0,
+            entries: [],
+            firstTime: getBolusTimeMinutes(log),
+            firstOrder: order
+          });
+        }
+        const group = groups.get(key);
+        group.total = Math.round((group.total + Number(log.amount || 0)) * 100) / 100;
+        group.entries.push(log);
+      });
+      return Array.from(groups.values())
+        .sort((a, b) => a.firstTime - b.firstTime || a.firstOrder - b.firstOrder);
+    }
+
     function renderBolusSummary() {
       const container = document.getElementById('bolus-summary-list');
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
-      const grouped = {};
-      state.bolusLogs.forEach(log => {
-        if (!grouped[log.name]) grouped[log.name] = {name:log.name,unit:log.unit,total:0,entries:[]};
-        grouped[log.name].total = Math.round((grouped[log.name].total + log.amount)*100)/100;
-        grouped[log.name].entries.push(log);
-      });
-      const actual = Object.values(grouped).map(g => `<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+      const actual = getChronologicalBolusGroups().map(g => `<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
         <div class="flex items-center gap-2"><strong class="text-white">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
         <div class="text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap gap-1.5">${g.entries.map(e=>`<span class="inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
@@ -6309,6 +6382,17 @@
         }
       });
 
+      // Trong cùng một cột thời gian, sắp xếp thuốc/dịch/sự kiện theo giờ thực hiện.
+      allSlotItems.forEach(items => {
+        items.sort((a, b) => {
+          const toMinutes = value => {
+            const match = String(value || '').match(/^(\d{1,2}):(\d{2})$/);
+            return match ? Number(match[1]) * 60 + Number(match[2]) : Number.POSITIVE_INFINITY;
+          };
+          return toMinutes(a.time) - toMinutes(b.time);
+        });
+      });
+
       // Chia phiếu theo từng khoảng thời gian liên tục, tối đa 4 giờ/trang.
       // Mốc cuối của trang trước đồng thời là mốc đầu của trang sau để không
       // mất dữ liệu tại ranh giới (biểu đồ, rSO₂/CVP/T, máy thở và thuốc/dịch).
@@ -6483,28 +6567,19 @@
       }).join('');
 
       // 3. Cột 1: Thuốc đã sử dụng (Kèm chi tiết mốc giờ từng lần tiêm & tổng liều)
-      const groupedDrugs = {};
-      state.bolusLogs.forEach(log => {
-        if (!groupedDrugs[log.name]) {
-          groupedDrugs[log.name] = { total: 0, unit: log.unit, entries: [] };
-        }
-        groupedDrugs[log.name].total = Math.round((groupedDrugs[log.name].total + log.amount) * 100) / 100;
-        groupedDrugs[log.name].entries.push(`${log.time}: ${log.amount}${log.unit}`);
-      });
-
-      let drugsHtml = Object.entries(groupedDrugs)
-        .map(([name, info]) => `
+      // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
+      // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
+      let drugsHtml = getChronologicalBolusGroups().map(info => `
           <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
             <div class="flex justify-between">
-              <span>• <strong>${escapeHtmlAttr(name)}</strong>:</span>
+              <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
             <div class="pl-2.5 text-[10px] font-mono text-slate-700">
-              ${info.entries.map(e => escapeHtmlAttr(e)).join(' • ')}
+              ${info.entries.map(log => escapeHtmlAttr(`${log.time}: ${log.amount}${log.unit}`)).join(' • ')}
             </div>
           </div>
-        `)
-        .join('');
+        `).join('');
 
       if (state.infusions.length > 0) {
         drugsHtml += '<div class="mt-1 pt-1 border-t border-slate-300 font-semibold">Truyền liên tục (TCI / BTĐ):</div>';
