@@ -87,6 +87,51 @@
       .airway-notes-dropdown > div { display:grid !important; }
     }
 
+
+    /* Hai chế độ màu chỉ tác động nội dung phiếu, không can thiệp giao diện ứng dụng. */
+    #printable-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #printable-sheet.print-mode-color {
+      color:#000 !important;
+      print-color-adjust:exact;
+      -webkit-print-color-adjust:exact;
+    }
+    #printable-sheet.print-mode-color .text-slate-400,
+    #printable-sheet.print-mode-color .text-slate-500,
+    #printable-sheet.print-mode-color .text-slate-600,
+    #printable-sheet.print-mode-color .text-slate-700 { color:#334155 !important; }
+    #printable-sheet.print-mode-color .border-slate-300 { border-color:#94a3b8 !important; }
+    #printable-sheet.print-mode-bw,
+    #printable-sheet.print-mode-bw * {
+      color:#000 !important;
+      background-color:#fff !important;
+      border-color:#000 !important;
+      box-shadow:none !important;
+      text-shadow:none !important;
+      print-color-adjust:exact;
+      -webkit-print-color-adjust:exact;
+    }
+    #printable-sheet.print-mode-bw { border:1.5px solid #000 !important; }
+    #printable-sheet.print-mode-bw .border-dotted { border-bottom-style:dashed !important; }
+    #printable-sheet.print-mode-bw img { filter:grayscale(1) contrast(1.18); }
+    #printable-sheet.print-mode-bw svg { color:#000 !important; }
+    #printable-sheet.print-mode-bw .print-monitoring-page,
+    #printable-sheet.print-mode-bw .print-monitoring-page * { background:#fff !important; }
+    @media print {
+      #print-preview-modal[data-print-mode="bw"] #printable-sheet,
+      #print-preview-modal[data-print-mode="bw"] #printable-sheet * {
+        color:#000 !important;
+        background-color:#fff !important;
+        border-color:#000 !important;
+        box-shadow:none !important;
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+      }
+      #print-preview-modal[data-print-mode="color"] #printable-sheet {
+        print-color-adjust:exact;
+        -webkit-print-color-adjust:exact;
+      }
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -2044,7 +2089,11 @@
         <h2 class="text-sm sm:text-base font-bold text-white">Bản xem trước Phiếu Theo Dõi Gây Mê (Khổ A4 Ngang)</h2>
         <p id="print-platform-hint" class="text-xs text-slate-400">Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div class="inline-flex items-center gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1" role="group" aria-label="Chế độ in">
+          <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="rounded-lg px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
+          <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
+        </div>
         <button id="print-action-button" onclick="handlePrintAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow">
           <svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg> In / Lưu file PDF
         </button>
@@ -4078,6 +4127,9 @@
       drawVitalsChart();
     }
 
+    // Mặc định phiếu được xem trước và in ở chế độ màu.
+    let printColorMode = 'color';
+
     function drawVitalsChart(targetCanvas = null, isPrintMode = false, slotRange = null) {
       const canvas = targetCanvas || document.getElementById('vitals-canvas');
       if (!canvas) return;
@@ -4112,7 +4164,7 @@
       const endIdx = slotRange ? Math.min(state.slots.length - 1, slotRange.endIdx) : (state.slots.length - 1);
       const visibleSlots = state.slots.slice(startIdx, endIdx + 1);
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = isPrintMode ? 3 : (window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       const width = isPrintMode ? 960 : (rect.width || 650);
       // Dành thêm chiều cao cho các nhãn Sevo/Des khi nhiều mốc nằm sát nhau.
@@ -4122,18 +4174,15 @@
       canvas.height = height * dpr;
       ctx.scale(dpr, dpr);
 
-      const colors = isPrintMode ? {
-        bg: '#ffffff',
-        grid: '#e2e8f0',
-        gridStrong: '#94a3b8',
-        text: '#1e293b',
-        activeCol: 'rgba(14, 165, 233, 0.12)',
-        bp: '#991B1B',
-        hr: '#059669',
-        spo2: '#0284c7',
-        etco2: '#7c3aed',
-        vent: '#0f766e'
-      } : (document.body.classList.contains('light-mode') ? {
+      const colors = isPrintMode ? (printColorMode === 'bw' ? {
+        bg: '#ffffff', grid: '#b8b8b8', gridStrong: '#555555', text: '#000000',
+        activeCol: 'rgba(0,0,0,0.06)', bp: '#000000', hr: '#000000',
+        spo2: '#000000', etco2: '#000000', vent: '#000000'
+      } : {
+        bg: '#ffffff', grid: '#cbd5e1', gridStrong: '#64748b', text: '#0f172a',
+        activeCol: 'rgba(14,165,233,0.12)', bp: '#7f1d1d', hr: '#047857',
+        spo2: '#075985', etco2: '#6b21a8', vent: '#115e59'
+      }) : (document.body.classList.contains('light-mode') ? {
         bg: '#ffffff',
         grid: '#e2e8f0',
         gridStrong: '#94a3b8',
@@ -4245,7 +4294,7 @@
         if (slot.mac) {
           const isDesLabel = slot.mac.trim().toLowerCase().startsWith('des');
           // Sevo + MAC luôn hiển thị vàng cam; Des giữ màu xanh như trước.
-          ctx.fillStyle = isDesLabel ? colors.spo2 : '#f59e0b';
+          ctx.fillStyle = (isPrintMode && printColorMode === 'bw') ? '#000000' : (isDesLabel ? colors.spo2 : '#b45309');
           ctx.font = 'bold 9px "Inter", sans-serif';
 
           let labelY = padTop + plotH + 20;
@@ -4265,7 +4314,7 @@
         ctx.save();
         ctx.strokeStyle = strokeColor;
         ctx.lineWidth = 2;
-        if (dashed) ctx.setLineDash([4, 3]);
+        if (dashed) ctx.setLineDash(Array.isArray(dashed) ? dashed : [4, 3]);
         ctx.beginPath();
         let started = false;
         visibleSlots.forEach((slot, localIdx) => {
@@ -4285,9 +4334,10 @@
         ctx.restore();
       }
 
-      drawLineSeries(s => s.hr, colors.hr);
-      drawLineSeries(s => s.spo2, colors.spo2);
-      drawLineSeries(s => s.etco2, colors.etco2);
+      const monoPrint = isPrintMode && printColorMode === 'bw';
+      drawLineSeries(s => s.hr, colors.hr, monoPrint ? false : false);
+      drawLineSeries(s => s.spo2, colors.spo2, monoPrint);
+      drawLineSeries(s => s.etco2, colors.etco2, monoPrint ? [1.5, 2.5] : false);
       // rSO₂, CVP và Nhiệt độ chỉ hiển thị ở bảng giá trị theo mốc thời gian,
       // không vẽ điểm/đường trên biểu đồ sinh hiệu (cả màn hình và bản in).
 
@@ -4302,7 +4352,7 @@
           const cap = 5;
           const bpIsRed = slot.bpRed !== false; // Tương thích hồ sơ cũ: mặc định đỏ.
           ctx.save();
-          ctx.strokeStyle = '#991B1B'; // IBP và NIBP cùng màu đỏ; phân biệt bằng kiểu nét
+          ctx.strokeStyle = colors.bp; // IBP và NIBP cùng màu; phân biệt bằng kiểu nét
           ctx.lineWidth = 1.8;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
@@ -4376,7 +4426,9 @@
       visibleEvents.forEach(ev => {
         const x = xForOffset(Number(ev.minuteOffset ?? state.slots[ev.slotIndex]?.minuteOffset ?? ev.slotIndex * stepMinutes));
         const theme = getEventColorTheme(ev);
-        const barColor = isPrintMode ? theme.print : theme.dark;
+        const barColor = isPrintMode
+          ? (printColorMode === 'bw' ? '#000000' : theme.print)
+          : theme.dark;
 
         const rawLabel = String(ev.label || 'Sự kiện');
         const measuredWidth = ctx.measureText(rawLabel).width;
@@ -4431,14 +4483,14 @@
 
         ctx.globalAlpha = 0.96;
         const lightLabelMode = !isPrintMode && document.body.classList.contains('light-mode');
-        ctx.fillStyle = lightLabelMode ? '#ffffff' : 'rgba(15, 23, 42, 0.88)';
+        ctx.fillStyle = (isPrintMode && printColorMode === 'bw') ? '#ffffff' : (lightLabelMode ? '#ffffff' : 'rgba(15, 23, 42, 0.88)');
         ctx.fillRect(left, labelY, boxWidth, labelHeight);
         ctx.globalAlpha = 1;
         ctx.strokeStyle = barColor;
         ctx.lineWidth = 0.7;
         ctx.strokeRect(left, labelY, boxWidth, labelHeight);
 
-        ctx.fillStyle = lightLabelMode ? barColor : '#ffffff';
+        ctx.fillStyle = (isPrintMode && printColorMode === 'bw') ? '#000000' : (lightLabelMode ? barColor : '#ffffff');
         ctx.font = labelFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -5906,7 +5958,36 @@
       }
     }, true);
 
+    function setPrintColorMode(mode) {
+      printColorMode = mode === 'bw' ? 'bw' : 'color';
+      const sheet = document.getElementById('printable-sheet');
+      const modal = document.getElementById('print-preview-modal');
+      if (sheet) {
+        sheet.classList.toggle('print-mode-bw', printColorMode === 'bw');
+        sheet.classList.toggle('print-mode-color', printColorMode === 'color');
+      }
+      if (modal) modal.dataset.printMode = printColorMode;
+      const colorBtn = document.getElementById('print-mode-color');
+      const bwBtn = document.getElementById('print-mode-bw');
+      [[colorBtn, 'color'], [bwBtn, 'bw']].forEach(([button, modeName]) => {
+        if (!button) return;
+        const active = printColorMode === modeName;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('bg-sky-600', active);
+        button.classList.toggle('text-white', active);
+        button.classList.toggle('text-slate-300', !active);
+        button.classList.toggle('hover:bg-slate-800', !active);
+      });
+      // Dựng lại biểu đồ raster theo chế độ đã chọn; dữ liệu và cột thời gian giữ nguyên.
+      if (modal && !modal.classList.contains('hidden')) openPrintPreview();
+    }
+
     function openPrintPreview() {
+      const sheetMode = document.getElementById('printable-sheet');
+      if (sheetMode) {
+        sheetMode.classList.toggle('print-mode-bw', printColorMode === 'bw');
+        sheetMode.classList.toggle('print-mode-color', printColorMode === 'color');
+      }
       const p = state.patient;
       const formStartDate = String(state.startDateTime || '').slice(0, 10);
       const printDateObj = formStartDate ? new Date(formStartDate + 'T00:00:00') : new Date();
@@ -6052,7 +6133,9 @@
         const offscreenCanvas = document.createElement('canvas');
         drawVitalsChart(offscreenCanvas, true, range);
         const chartDataUrl = offscreenCanvas.toDataURL('image/png');
-        const chartLegend = ['đỏ liền = IBP, đỏ nét đứt = NIBP', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
+        const chartLegend = printColorMode === 'bw'
+          ? ['IBP: nét liền / NIBP: nét đứt', 'Mạch: nét liền + ●', 'SpO₂: nét đứt + ■', 'EtCO₂: chấm + ×'].join(' | ')
+          : ['IBP: đỏ liền / NIBP: đỏ nét đứt', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
 
         const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
         const startLabel = getSlotTimeLabel(range.startIdx);
@@ -6105,7 +6188,7 @@
             const globalIdx = range.startIdx + localIdx;
             const timeLbl = getSlotTimeLabel(globalIdx);
             return `
-              <div class="med-col flex flex-col items-stretch border-r border-slate-300 last:border-r-0 px-0.5 min-w-[44px] flex-1 text-[8.5px] leading-tight">
+              <div class="med-col flex flex-col items-stretch border-r border-slate-300 last:border-r-0 px-0.5 min-w-0 flex-1 text-[8.5px] leading-tight">
                 ${items.length > 0
                   ? items.map(it => {
                       const exactNote = it.time && it.time !== timeLbl ? ` (${it.time})` : '';
@@ -6129,7 +6212,11 @@
               <div class="text-[9.5px] font-bold text-slate-800 uppercase mb-1">
                 Chi tiết Thuốc & Dịch theo mốc thời gian (Thuốc tiêm | ▶/⏹ Truyền BTĐ/TCI | Dịch truyền):
               </div>
-              <div class="flex items-stretch w-full">${medColsHtml}</div>
+              <div class="flex items-stretch w-full">
+                <div aria-hidden="true" style="flex:0 0 42px;min-width:42px;"></div>
+                ${medColsHtml}
+                <div aria-hidden="true" style="flex:0 0 16px;min-width:16px;"></div>
+              </div>
             </div>
           `;
         }
@@ -6299,7 +6386,23 @@
         printHint.textContent = 'Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.';
         printButton.innerHTML = `${svgIcon('printer',17)} In / Lưu file PDF`;
       }
-      document.getElementById('print-preview-modal').classList.remove('hidden');
+      const previewModal = document.getElementById('print-preview-modal');
+      const printableSheet = document.getElementById('printable-sheet');
+      previewModal.dataset.printMode = printColorMode;
+      printableSheet.classList.toggle('print-mode-bw', printColorMode === 'bw');
+      printableSheet.classList.toggle('print-mode-color', printColorMode === 'color');
+      const colorBtn = document.getElementById('print-mode-color');
+      const bwBtn = document.getElementById('print-mode-bw');
+      [[colorBtn, 'color'], [bwBtn, 'bw']].forEach(([button, modeName]) => {
+        if (!button) return;
+        const active = printColorMode === modeName;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('bg-sky-600', active);
+        button.classList.toggle('text-white', active);
+        button.classList.toggle('text-slate-300', !active);
+        button.classList.toggle('hover:bg-slate-800', !active);
+      });
+      previewModal.classList.remove('hidden');
     }
 
     // iOS không mở hộp thoại in ổn định khi ứng dụng được thêm vào Màn hình chính
