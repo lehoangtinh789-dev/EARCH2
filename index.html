@@ -74,6 +74,19 @@
       background: #475569;
     }
 
+    .airway-notes-dropdown > summary::-webkit-details-marker { display:none; }
+    .airway-notes-dropdown[open] > summary .airway-dropdown-chevron { transform:rotate(180deg); }
+    .airway-notes-dropdown > summary:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+    body.light-mode .airway-notes-dropdown { background:#fff !important; border-color:#cbd5e1 !important; }
+    body.light-mode .airway-notes-dropdown > summary { color:#1e293b !important; }
+    body.light-mode .airway-notes-dropdown > summary > svg { color:#475569 !important; }
+    body.light-mode .airway-notes-dropdown > div { border-color:#cbd5e1 !important; }
+    @media print {
+      .airway-notes-dropdown { display:block !important; }
+      .airway-notes-dropdown > summary { display:none !important; }
+      .airway-notes-dropdown > div { display:grid !important; }
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -1404,40 +1417,48 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-peripheral" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt tĩnh mạch ngoại biên</span>
-              </label>
-              <input id="airway-note-peripheral" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          <details id="airway-notes-dropdown" class="airway-notes-dropdown mt-2 rounded-xl border border-slate-700 bg-slate-900/50">
+            <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm font-bold text-slate-200">
+              <span class="flex items-center gap-2">
+                <span>Đường truyền & lưu ý khác</span>
+              </span>
+              <svg class="airway-dropdown-chevron h-4 w-4 shrink-0 transition-transform" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 border-t border-slate-700 p-2">
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-peripheral" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt tĩnh mạch ngoại biên</span>
+                </label>
+                <input id="airway-note-peripheral" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-central" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt tĩnh mạch trung tâm</span>
+                </label>
+                <input id="airway-note-central" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-arterial" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt động mạch xâm lấn</span>
+                </label>
+                <input id="airway-note-arterial" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-other" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Diễn biến và lưu ý khác</span>
+                </label>
+                <input id="airway-notes" type="text" placeholder="Nhập diễn biến / lưu ý khác..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
             </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-central" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt tĩnh mạch trung tâm</span>
-              </label>
-              <input id="airway-note-central" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-arterial" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt động mạch xâm lấn</span>
-              </label>
-              <input id="airway-note-arterial" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-other" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Diễn biến và lưu ý khác</span>
-              </label>
-              <input id="airway-notes" type="text" placeholder="Nhập diễn biến / lưu ý khác..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-          </div>
+          </details>
         </div>
       </section>
 
