@@ -126,23 +126,14 @@
         padding-right: 1px !important;
         font-size: 7.5px !important;
       }
-      /* Ưu tiên gom toàn bộ phiếu trên một trang; tỷ lệ được tính trước khi in. */
-      #printable-sheet {
-        zoom: var(--print-zoom, 1);
-        transform-origin: top left;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+      .print-chart-page-break {
+        break-before: page !important;
+        page-break-before: always !important;
       }
-      .print-chart-page-break, .print-summary-page {
-        break-before: auto !important;
-        page-break-before: auto !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      #print-monitoring-pages, #print-monitoring-pages > div,
-      #printable-sheet .grid, #printable-sheet .flex {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+      /* Chuyển toàn bộ phần tổng kết và ký tên sang trang riêng khi in A4 ngang */
+      .print-summary-page {
+        break-before: page !important;
+        page-break-before: always !important;
       }
       @page {
         size: A4 landscape;
@@ -5944,8 +5935,6 @@
 
       const durationsText = `TG Gây mê: ${document.getElementById('duration-anes').textContent} | TG Phẫu thuật: ${document.getElementById('duration-surg').textContent}`;
 
-      // Phiếu in luôn hiển thị nguyên văn tên thuốc và dịch, không rút gọn.
-
       // Gom toàn bộ Thuốc tiêm, Truyền liên tục & Dịch truyền theo từng cột thời gian
       const allSlotItems = Array.from({ length: state.slots.length }, () => []);
 
@@ -6052,7 +6041,7 @@
           // gọn trong cùng trang in, không bị tách riêng sang trang kế tiếp.
           const maxMedsInOneColumn = Math.max(1, ...pageSlotItems.map(items => items.length));
           const maxMedTextLength = Math.max(1, ...pageSlotItems.flat().map(it =>
-            String(it.text + (it.time ? ` (${it.time})` : '')).length
+            String(String(it.text ?? '') + (it.time ? ` (${it.time})` : '')).length
           ));
           let medFontSize = 7;
           if (maxMedsInOneColumn >= 4) medFontSize = 6.5;
@@ -6078,7 +6067,7 @@
                           : it.type === 'inf-stop'
                             ? 'bg-rose-50 text-rose-950 border-rose-300'
                             : 'bg-amber-50 text-slate-950 border-amber-300';
-                      return `<div style="font-size:${medFontSize}px;line-height:${medLineHeight};padding:${medVerticalPadding} 2px;margin-bottom:1px" class="${badgeStyle} border rounded break-words font-medium">${escapeHtmlAttr(it.text + exactNote)}</div>`;
+                      return `<div style="font-size:${medFontSize}px;line-height:${medLineHeight};padding:${medVerticalPadding} 2px;margin-bottom:1px" class="${badgeStyle} border rounded break-words font-medium">${escapeHtmlAttr(String(it.text ?? '') + exactNote)}</div>`;
                     }).join('')
                   : `<span class="text-slate-300 text-center">-</span>`
                 }
@@ -6275,21 +6264,6 @@
       return isIOS && isStandalone;
     }
 
-    function prepareSinglePagePrint() {
-      const sheet = document.getElementById('printable-sheet');
-      if (!sheet) return;
-      // A4 ngang, trừ lề @page 5 mm: vùng cao hữu dụng xấp xỉ 200 mm.
-      const availableHeight = 200 * 96 / 25.4;
-      sheet.style.setProperty('--print-zoom', '1');
-      sheet.style.zoom = '1';
-      const contentHeight = Math.max(sheet.scrollHeight, sheet.getBoundingClientRect().height, 1);
-      const scale = Math.min(1, availableHeight / contentHeight);
-      sheet.style.setProperty('--print-zoom', String(scale));
-      sheet.style.zoom = String(scale);
-    }
-
-    window.addEventListener('beforeprint', prepareSinglePagePrint);
-
     function handlePrintAction() {
       if (isIOSStandaloneMode()) {
         const url = new URL(window.location.href);
@@ -6299,7 +6273,6 @@
         showToast('Đang mở phiếu trong Safari. Tại Safari, bấm In / Lưu file PDF để hiện tùy chọn in.');
         return;
       }
-      prepareSinglePagePrint();
       window.print();
     }
 
