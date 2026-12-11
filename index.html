@@ -6021,14 +6021,32 @@
 
       const pagesContainer = document.getElementById('print-monitoring-pages');
       pagesContainer.innerHTML = pageRanges.map((range, pageIdx) => {
-        const offscreenCanvas = document.createElement('canvas');
-        drawVitalsChart(offscreenCanvas, true, range);
-        const chartDataUrl = offscreenCanvas.toDataURL('image/png');
-        const chartLegend = ['đỏ liền = IBP, đỏ nét đứt = NIBP', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
-
         const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
         const startLabel = getSlotTimeLabel(range.startIdx);
         const endLabel = getSlotTimeLabel(range.endIdx);
+
+        // Chỉ dựng phần BIỂU ĐỒ SINH HIỆU khi trang có ít nhất một dữ liệu
+        // thực sự được vẽ trên biểu đồ (HA, mạch, SpO₂, EtCO₂ hoặc nhãn khí mê).
+        // Các dải máy thở, rSO₂/CVP/nhiệt độ và thuốc/dịch vẫn được giữ độc lập.
+        const hasVitalsChartData = pageSlots.some(s =>
+          [s.sbp, s.dbp, s.hr, s.spo2, s.etco2].some(value =>
+            value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+          ) || String(s.mac || '').trim() !== ''
+        );
+        let vitalsChartHtml = '';
+        if (hasVitalsChartData) {
+          const offscreenCanvas = document.createElement('canvas');
+          drawVitalsChart(offscreenCanvas, true, range);
+          const chartDataUrl = offscreenCanvas.toDataURL('image/png');
+          const chartLegend = ['đỏ liền = IBP, đỏ nét đứt = NIBP', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
+          vitalsChartHtml = `
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
+              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${pageRanges.length}`}</span>
+            </div>
+            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
+          `;
+        }
 
         // Dải thông số máy thở cho trang này
         const ventColsHtml = pageSlots.map((s, localIdx) => {
@@ -6117,11 +6135,7 @@
         return `
           <div class="border border-black p-2 bg-white ${pageBreakClass}">
             ${miniHeaderHtml}
-            <div class="flex justify-between text-[11px] font-bold mb-1">
-              <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
-              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${pageRanges.length}`}</span>
-            </div>
-            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
+            ${vitalsChartHtml}
             ${buildAdditionalVitalsStripHtml(range, true)}
             <div class="print-vent-vertical-strip mt-1.5 pt-1.5 border-t border-slate-300 overflow-x-auto">
               <div class="flex items-start w-full">
