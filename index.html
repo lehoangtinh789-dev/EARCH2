@@ -4114,7 +4114,40 @@
 
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const width = isPrintMode ? 960 : (rect.width || 650);
+      const stepMinutes = parseInt(state.timeStep, 10) || 5;
+      // Bản in chỉ lấy khoảng thời gian thực sự có dữ liệu biểu đồ trong trang.
+      // Các cột trống ở đầu/cuối trang không kéo dài trục X; khoảng trống ở giữa
+      // hai mốc có dữ liệu vẫn được giữ nguyên để bảo toàn tỷ lệ thời gian.
+      const chartValueKeys = ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'mac'];
+      const chartDataSlots = visibleSlots
+        .map((slot, localIdx) => ({ slot, localIdx }))
+        .filter(({ slot }) => chartValueKeys.some(key =>
+          slot[key] !== null && slot[key] !== undefined && String(slot[key]).trim() !== ''
+        ));
+      const chartOffsets = chartDataSlots.map(({ slot, localIdx }) =>
+        Number(slot.minuteOffset ?? (startIdx + localIdx) * stepMinutes)
+      );
+      // Mốc sự kiện cũng là nội dung được vẽ trực tiếp trên biểu đồ.
+      (state.events || []).forEach(ev => {
+        const offset = Number(ev.minuteOffset ?? state.slots[ev.slotIndex]?.minuteOffset ?? ev.slotIndex * stepMinutes);
+        const pageStart = Number(state.slots[startIdx]?.minuteOffset ?? startIdx * stepMinutes);
+        const pageEnd = Number(state.slots[endIdx]?.minuteOffset ?? endIdx * stepMinutes);
+        if (Number.isFinite(offset) && offset >= pageStart && offset <= pageEnd) chartOffsets.push(offset);
+      });
+      const fallbackStart = Number(state.slots[startIdx]?.minuteOffset ?? startIdx * stepMinutes);
+      const fallbackEnd = Number(state.slots[endIdx]?.minuteOffset ?? endIdx * stepMinutes);
+      const firstChartOffset = chartOffsets.length ? Math.min(...chartOffsets) : fallbackStart;
+      const lastChartOffset = chartOffsets.length ? Math.max(...chartOffsets) : fallbackEnd;
+      // 20 phút tương ứng bề ngang chuẩn 960px; co giãn tuyến tính theo phút.
+      const printChartDuration = Math.max(stepMinutes, lastChartOffset - firstChartOffset);
+      const width = isPrintMode
+        ? Math.max(120, Math.min(960, Math.round(58 + printChartDuration * 45.1)))
+        : (rect.width || 650);
+      if (isPrintMode) {
+        canvas.style.width = `${width}px`;
+        canvas.style.maxWidth = '100%';
+        canvas.style.height = 'auto';
+      }
       // Dành thêm chiều cao cho các nhãn Sevo/Des khi nhiều mốc nằm sát nhau.
       const height = isPrintMode ? (yAxisStep === 10 ? 460 : 285) : (rect.height || 340);
 
@@ -4169,17 +4202,20 @@
       const plotH = height - padTop - padBottom;
 
       const totalCols = visibleSlots.length;
-      const stepMinutes = parseInt(state.timeStep, 10) || 5;
       const allOffsets = state.slots.map((slot, idx) => Number(slot.minuteOffset ?? idx * stepMinutes));
       const fullTimelineEnd = Math.max(stepMinutes, ...allOffsets);
       // Khi xuất phiếu, mỗi biểu đồ dùng trục thời gian RIÊNG của trang hiện tại.
       // Không dùng độ dài toàn ca gây phần biểu đồ sau mốc 4 giờ bị co vào cùng trang.
-      const chartStartOffset = (isPrintMode && slotRange)
-        ? Number(state.slots[startIdx]?.minuteOffset ?? startIdx * stepMinutes)
-        : 0;
-      const chartEndOffset = (isPrintMode && slotRange)
-        ? Number(state.slots[endIdx]?.minuteOffset ?? endIdx * stepMinutes)
-        : fullTimelineEnd;
+      const chartStartOffset = isPrintMode
+        ? firstChartOffset
+        : (slotRange
+          ? Number(state.slots[startIdx]?.minuteOffset ?? startIdx * stepMinutes)
+          : 0);
+      const chartEndOffset = isPrintMode
+        ? lastChartOffset
+        : (slotRange
+          ? Number(state.slots[endIdx]?.minuteOffset ?? endIdx * stepMinutes)
+          : fullTimelineEnd);
       const maxOffset = Math.max(stepMinutes, chartEndOffset - chartStartOffset);
       const xForOffset = (offset) => padLeft + ((Number(offset) - chartStartOffset) / maxOffset) * plotW;
       const xForSlot = (slot, idx) => xForOffset(Number(slot.minuteOffset ?? (startIdx + idx) * stepMinutes));
@@ -6149,7 +6185,7 @@
               <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
               <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${nonEmptyPageRanges.length}`}</span>
             </div>
-            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
+            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="display:block;width:${offscreenCanvas.width / (window.devicePixelRatio || 1)}px;max-width:100%;height:${Number(state.yAxisStep) === 10 ? 245 : 200}px;object-fit:fill" class="border border-slate-300" />
             ${buildAdditionalVitalsStripHtml(range, true)}
             <div class="print-vent-vertical-strip mt-1.5 pt-1.5 border-t border-slate-300 overflow-x-auto">
               <div class="flex items-start w-full">
