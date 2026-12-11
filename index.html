@@ -941,6 +941,47 @@
 
       <!-- Khối Hành chính, Ê-kíp & Kịch bản mẫu: mặc định thu gọn để ưu tiên không gian làm việc trên máy tính/iPad ngang -->
       <div id="header-collapsible-body" class="hidden mt-2 space-y-2">
+        <!-- Thông tin đơn vị: đặt trước thông tin bệnh nhân -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2 rounded-xl border border-slate-800 bg-slate-900/80">
+            <div>
+              <label for="pt-hospital" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Bệnh viện</label>
+              <select id="pt-hospital" onchange="handleInstitutionFieldChange('hospital')"
+                class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option>BỆNH VIỆN NHI ĐỒNG 2</option>
+                <option value="__other">Khác</option>
+              </select>
+              <input id="pt-hospital-other" type="text" placeholder="Nhập tên bệnh viện" oninput="handleInstitutionFieldChange('hospital', true)"
+                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="pt-performing-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa thực hiện</label>
+              <select id="pt-performing-department" onchange="handleInstitutionFieldChange('performingDepartment')"
+                class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option>KHOA GÂY MÊ HỒI SỨC</option>
+                <option>KHOA PHẪU THUẬT TRONG NGÀY</option>
+                <option>KHOA LIÊN CHUYÊN KHOA</option>
+                <option>KHOA PT-HSTCTMLN</option>
+                <option value="__other">Khác</option>
+              </select>
+              <input id="pt-performing-department-other" type="text" placeholder="Nhập khoa thực hiện" oninput="handleInstitutionFieldChange('performingDepartment', true)"
+                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="pt-treatment-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa điều trị</label>
+              <select id="pt-treatment-department" onchange="handleInstitutionFieldChange('treatmentDepartment')"
+                class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
+                <option value="">-- Chọn khoa điều trị --</option>
+                <option>Ngoại tổng hợp</option><option>Thận niệu</option><option>Ngoại thần kinh</option>
+                <option>Bỏng - Chỉnh hình</option><option>Tiêu hóa</option><option>Ung bướu huyết học</option>
+                <option>Gan mật tụy - Ghép gan</option><option>Sơ sinh</option><option>Thận nội tiết</option>
+                <option>Cấp cứu</option><option>Nhiễm</option><option value="__other">Khác</option>
+              </select>
+              <input id="pt-treatment-department-other" type="text" placeholder="Nhập khoa điều trị" oninput="handleInstitutionFieldChange('treatmentDepartment', true)"
+                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+          </div>
+
+
         <!-- Hàng nhập hành chính & Tính toán cân nặng -->
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2 items-center bg-slate-900/80 p-2 rounded-xl border border-slate-800">
           <div class="col-span-2 lg:col-span-3">
@@ -2208,8 +2249,8 @@
             <path d="M18 37h12"/>
           </svg>
           <div>
-            <p class="font-bold uppercase text-sm">KHOA GÂY MÊ HỒI SỨC</p>
-            <p class="text-[11px] text-slate-700">BỆNH VIỆN NHI ĐỒNG 2</p>
+            <p id="print-hospital" class="font-bold uppercase text-sm">BỆNH VIỆN NHI ĐỒNG 2</p>
+            <p id="print-performing-department" class="text-[11px] text-slate-700">KHOA GÂY MÊ HỒI SỨC</p>
           </div>
         </div>
         <div class="text-center">
@@ -2229,6 +2270,7 @@
         <div>Tuổi / Giới: <strong id="print-pt-age-sex">---</strong></div>
         <div>Cân nặng / Cao: <strong id="print-pt-anthropo">---</strong></div>
         <div>IBW: <strong id="print-pt-ibw">---</strong></div>
+        <div>Khoa điều trị: <strong id="print-treatment-department">---</strong></div>
         <div>Nhóm máu: <strong id="print-pt-blood-group">---</strong></div>
         <div>Tư thế: <strong id="print-pt-position">---</strong></div>
         <div>Tình trạng dạ dày: <strong id="print-pt-stomach" class="text-rose-700">---</strong></div>
@@ -2631,7 +2673,10 @@
           surgeryUrgency: '',
           diagnosis: '',
           procedure: '',
-          surgery: ''
+          surgery: '',
+          performingDepartment: 'KHOA GÂY MÊ HỒI SỨC',
+          hospital: 'BỆNH VIỆN NHI ĐỒNG 2',
+          treatmentDepartment: ''
         },
         clinicalNotes: { allergy: '', relatedFindings: '', relatedHistory: '' },
         team: {
@@ -3414,6 +3459,34 @@
         stomach.classList.toggle('border-amber-500', value === 'Không rõ / Không khai thác được');
         stomach.classList.toggle('text-amber-300', value === 'Không rõ / Không khai thác được');
       }
+    }
+
+    const INSTITUTION_FIELD_IDS = {
+      performingDepartment: 'pt-performing-department',
+      hospital: 'pt-hospital',
+      treatmentDepartment: 'pt-treatment-department'
+    };
+
+    function handleInstitutionFieldChange(key, fromCustomInput = false) {
+      const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
+      const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
+      if (!select || !customInput) return;
+      const isOther = select.value === '__other';
+      customInput.classList.toggle('hidden', !isOther);
+      const value = isOther ? customInput.value.trim() : select.value;
+      state.patient[key] = value;
+      saveState();
+    }
+
+    function syncInstitutionField(key, savedValue, defaultValue = '') {
+      const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
+      const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
+      if (!select || !customInput) return;
+      const value = String(savedValue || defaultValue || '');
+      const hasOption = Array.from(select.options).some(option => option.value === value);
+      select.value = hasOption ? value : (value ? '__other' : '');
+      customInput.value = hasOption ? '' : value;
+      customInput.classList.toggle('hidden', hasOption || !value && select.value !== '__other');
     }
 
     function updatePatientInfo() {
@@ -6144,6 +6217,9 @@
       const formStartDate = String(state.startDateTime || '').slice(0, 10);
       const printDateObj = formStartDate ? new Date(formStartDate + 'T00:00:00') : new Date();
       document.getElementById('print-date').textContent = 'Ngày lập phiếu: ' + printDateObj.toLocaleDateString('vi-VN');
+      document.getElementById('print-performing-department').textContent = p.performingDepartment || 'KHOA GÂY MÊ HỒI SỨC';
+      document.getElementById('print-hospital').textContent = p.hospital || 'BỆNH VIỆN NHI ĐỒNG 2';
+      document.getElementById('print-treatment-department').textContent = p.treatmentDepartment || '---';
       const notes = state.clinicalNotes || {};
       const allergyText = String(notes.allergy || '').trim();
       const allergyIsNotRecorded = !allergyText || /^(không|khong|chưa ghi nhận|chua ghi nhan|không rõ|khong ro)$/i.test(allergyText);
@@ -6622,6 +6698,9 @@
       const yStepControl = document.getElementById('chart-y-step');
       if (yStepControl) yStepControl.value = String([10, 20].includes(Number(state.yAxisStep)) ? Number(state.yAxisStep) : 10);
       const p = state.patient;
+      syncInstitutionField('performingDepartment', p.performingDepartment, 'KHOA GÂY MÊ HỒI SỨC');
+      syncInstitutionField('hospital', p.hospital, 'BỆNH VIỆN NHI ĐỒNG 2');
+      syncInstitutionField('treatmentDepartment', p.treatmentDepartment, '');
       document.getElementById('pt-name').value = p.name || '';
       document.getElementById('pt-age').value = p.age || '';
       document.getElementById('pt-gender').value = p.gender || 'M';
