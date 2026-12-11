@@ -38,6 +38,19 @@
     }
   </script>
   <style>
+    .patient-choice-btn{border:1px solid #475569;border-radius:8px;padding:6px 9px;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:700;line-height:1.25;transition:background .15s,border-color .15s}
+    .patient-choice-btn[aria-pressed="true"]{background:#075985;border-color:#38bdf8;color:#fff;box-shadow:0 0 0 1px #38bdf8 inset}
+    .patient-choice-btn.choice-danger{border-color:#be123c;color:#fda4af}
+    .patient-choice-btn.choice-danger[aria-pressed="true"]{background:#881337;border-color:#fb7185;color:#fff}
+    .patient-choice-btn.choice-warning{border-color:#a16207;color:#fcd34d}
+    .patient-choice-btn.choice-warning[aria-pressed="true"]{background:#78350f;border-color:#fbbf24;color:#fff}
+    body.light-mode .patient-choice-btn{background:#fff;color:#334155;border-color:#cbd5e1}
+    body.light-mode .patient-choice-btn[aria-pressed="true"]{background:#e0f2fe;border-color:#0284c7;color:#075985}
+    body.light-mode .patient-choice-btn.choice-danger{color:#be123c;border-color:#fda4af}
+    body.light-mode .patient-choice-btn.choice-danger[aria-pressed="true"]{background:#ffe4e6;color:#9f1239;border-color:#e11d48}
+    body.light-mode .patient-choice-btn.choice-warning{color:#a16207;border-color:#fcd34d}
+    body.light-mode .patient-choice-btn.choice-warning[aria-pressed="true"]{background:#fef3c7;color:#92400e;border-color:#d97706}
+    @media print{.patient-choice-btn{display:none!important}}
     .vital-quick-select{position:absolute;left:3px;top:50%;transform:translateY(-25%);z-index:30;font-size:9px}
     .vital-quick-select > summary{display:flex;align-items:center;justify-content:center;width:16px;height:18px;min-height:0;padding:0;border:1px solid #475569;border-radius:5px;color:#cbd5e1;background:rgba(15,23,42,.88);font-weight:800;cursor:pointer;list-style:none;touch-action:manipulation}
     .vital-quick-select > summary::-webkit-details-marker{display:none}
@@ -1010,7 +1023,7 @@
             </select>
           </div>
 
-          <div class="col-span-1 lg:col-span-2">
+          <div class="col-span-2 sm:col-span-2 lg:col-span-2">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tư thế</label>
             <select id="pt-position" onchange="updatePatientInfo()"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-300 focus:border-sky-400 focus:outline-none">
@@ -1023,11 +1036,11 @@
             </select>
           </div>
 
-          <div class="col-span-2 sm:col-span-4 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="col-span-2 sm:col-span-4 lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
                 <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Chẩn đoán</label>
-                <span class="text-[10px] text-slate-500">Danh mục chung</span>
+                <span class="text-[10px] text-slate-500"></span>
               </div>
               <input id="pt-diagnosis" list="diagnosis-options" type="text" placeholder="Nhập hoặc chọn chẩn đoán" oninput="updatePatientInfo()" onchange="rememberClinicalOption('diagnosis')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
@@ -1035,12 +1048,32 @@
             </div>
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Phương pháp phẫu thuật / thủ thuật</label>
-                <span class="text-[10px] text-slate-500">Danh mục chung</span>
+                <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Phương pháp</label>
+                <span class="text-[10px] text-slate-500"></span>
               </div>
               <input id="pt-procedure" list="procedure-options" type="text" placeholder="Nhập hoặc chọn phương pháp" oninput="updatePatientInfo()" onchange="rememberClinicalOption('procedure')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
               <datalist id="procedure-options"></datalist>
+            </div>
+            <div>
+              <label for="pt-stomach-status" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Tình trạng dạ dày</label>
+              <select id="pt-stomach-status" aria-label="Tình trạng dạ dày" onchange="setPatientQuickChoice('stomachStatus', this.value)"
+                class="w-full rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-sm font-semibold text-white focus:border-sky-400 focus:outline-none">
+                <option value="">-- Chọn tình trạng dạ dày --</option>
+                <option value="Đủ thời gian nhịn ăn (Dạ dày rỗng)">Đủ thời gian nhịn ăn (Dạ dày rỗng)</option>
+                <option value="Dạ dày đầy / Nguy cơ hít sặc cao">Dạ dày đầy / Nguy cơ hít sặc cao</option>
+                <option value="Không rõ / Không khai thác được">Không rõ / Không khai thác được</option>
+              </select>
+            </div>
+            <div>
+              <label for="pt-surgery-urgency" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Tính chất phẫu thuật</label>
+              <select id="pt-surgery-urgency" aria-label="Tính chất phẫu thuật" onchange="setPatientQuickChoice('surgeryUrgency', this.value)"
+                class="w-full rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-sm font-semibold text-white focus:border-sky-400 focus:outline-none">
+                <option value="">-- Chọn tính chất phẫu thuật --</option>
+                <option value="Chương trình">Chương trình</option>
+                <option value="Bán khẩn">Bán khẩn</option>
+                <option value="Cấp cứu">Cấp cứu</option>
+              </select>
             </div>
           </div>
         </div>
@@ -1264,7 +1297,7 @@
             </div>
 
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATT (mmHg)</label>
                 <input id="in-sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="120" onchange="saveCurrentSlotVitals()"
@@ -1282,6 +1315,16 @@
                 <details class="vital-quick-select">
                   <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-dbp','50')" aria-label="Chọn HATTr 50">50</button><button type="button" onclick="setQuickVitalValue('in-dbp','60')" aria-label="Chọn HATTr 60">60</button><button type="button" onclick="setQuickVitalValue('in-dbp','70')" aria-label="Chọn HATTr 70">70</button><button type="button" onclick="setQuickVitalValue('in-dbp','80')" aria-label="Chọn HATTr 80">80</button><button type="button" onclick="setQuickVitalValue('in-dbp','90')" aria-label="Chọn HATTr 90">90</button><button type="button" onclick="setQuickVitalValue('in-dbp','100')" aria-label="Chọn HATTr 100">100</button><button type="button" onclick="setQuickVitalValue('in-dbp','110')" aria-label="Chọn HATTr 110">110</button></div>
+                </details>
+              </div>
+
+              <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+                <label class="block text-[10px] text-rose-400 font-bold text-center">HATB (mmHg)</label>
+                <input id="in-map" type="number" inputmode="numeric" min="15" max="220" placeholder="90" onchange="saveCurrentSlotVitals()"
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
+                <details class="vital-quick-select">
+                  <summary aria-label="Mở danh sách chọn nhanh HATB" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                  <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-map','50')">50</button><button type="button" onclick="setQuickVitalValue('in-map','60')">60</button><button type="button" onclick="setQuickVitalValue('in-map','70')">70</button><button type="button" onclick="setQuickVitalValue('in-map','80')">80</button><button type="button" onclick="setQuickVitalValue('in-map','90')">90</button><button type="button" onclick="setQuickVitalValue('in-map','100')">100</button><button type="button" onclick="setQuickVitalValue('in-map','110')">110</button><button type="button" onclick="setQuickVitalValue('in-map','120')">120</button></div>
                 </details>
               </div>
 
@@ -2188,6 +2231,8 @@
         <div>IBW: <strong id="print-pt-ibw">---</strong></div>
         <div>Nhóm máu: <strong id="print-pt-blood-group">---</strong></div>
         <div>Tư thế: <strong id="print-pt-position">---</strong></div>
+        <div>Tình trạng dạ dày: <strong id="print-pt-stomach" class="text-rose-700">---</strong></div>
+        <div>Tính chất phẫu thuật: <strong id="print-pt-urgency">---</strong></div>
         <div class="col-span-4">Chẩn đoán & Phẫu thuật: <strong id="print-pt-surgery">---</strong></div>
         <div id="print-team-summary" class="col-span-4 pt-1 border-t border-slate-300 text-[11px]"></div>
         <div id="print-anesthesia-summary" class="col-span-4 text-[11px]"></div>
@@ -2582,6 +2627,8 @@
           mallampati: '',
           bloodGroup: '',
           position: '',
+          stomachStatus: '',
+          surgeryUrgency: '',
           diagnosis: '',
           procedure: '',
           surgery: ''
@@ -2610,6 +2657,7 @@
           index: idx,
           sbp: null,
           dbp: null,
+          hatb: null,
           hr: null,
           spo2: null,
           etco2: null,
@@ -2953,7 +3001,7 @@
         while (Number(last.minuteOffset ?? 0) < diffMins) {
           const offset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) + step;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
-            sbp:null, dbp:null, hr:null, spo2:null, etco2:null, mac:'',
+            sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, mac:'',
             vt:null, rr:null, pi:null, peep:null, fio2:null });
         }
       }
@@ -3339,6 +3387,35 @@
       reader.readAsText(file, 'UTF-8');
     }
 
+    function setPatientQuickChoice(key, value) {
+      if (!['stomachStatus', 'surgeryUrgency'].includes(key)) return;
+      state.patient[key] = value || '';
+      const selectId = key === 'stomachStatus' ? 'pt-stomach-status' : 'pt-surgery-urgency';
+      const select = document.getElementById(selectId);
+      if (select && select.value !== (value || '')) select.value = value || '';
+      if (select && key === 'stomachStatus') {
+        select.classList.toggle('border-rose-500', value === 'Dạ dày đầy / Nguy cơ hít sặc cao');
+        select.classList.toggle('text-rose-300', value === 'Dạ dày đầy / Nguy cơ hít sặc cao');
+        select.classList.toggle('border-amber-500', value === 'Không rõ / Không khai thác được');
+        select.classList.toggle('text-amber-300', value === 'Không rõ / Không khai thác được');
+      }
+      saveState();
+    }
+
+    function syncPatientQuickChoices() {
+      const stomach = document.getElementById('pt-stomach-status');
+      const urgency = document.getElementById('pt-surgery-urgency');
+      if (stomach) stomach.value = state.patient?.stomachStatus || '';
+      if (urgency) urgency.value = state.patient?.surgeryUrgency || '';
+      if (stomach) {
+        const value = stomach.value;
+        stomach.classList.toggle('border-rose-500', value === 'Dạ dày đầy / Nguy cơ hít sặc cao');
+        stomach.classList.toggle('text-rose-300', value === 'Dạ dày đầy / Nguy cơ hít sặc cao');
+        stomach.classList.toggle('border-amber-500', value === 'Không rõ / Không khai thác được');
+        stomach.classList.toggle('text-amber-300', value === 'Không rõ / Không khai thác được');
+      }
+    }
+
     function updatePatientInfo() {
       state.patient.name = document.getElementById('pt-name').value;
       state.patient.age = document.getElementById('pt-age').value;
@@ -3452,7 +3529,7 @@
       if (templateKey === 'adult_ga') {
         const vt = Math.round(w * 7);
         state.ventilator = { vt, rr: 14, peep: 5, fio2: 50 };
-        state.slots[0] = { ...state.slots[0], sbp: 125, dbp: 78, hr: 80, spo2: 99, etco2: 35, mac: 'Sevo 1.0', vt, rr: 14, peep: 5, fio2: 50 };
+        state.slots[0] = { ...state.slots[0], sbp: 125, dbp: 78, hatb: 94, hr: 80, spo2: 99, etco2: 35, mac: 'Sevo 1.0', vt, rr: 14, peep: 5, fio2: 50 };
         state.airwayNotes = 'Tiền mê Oxy 100% 3 phút. Đặt NKQ thuận lợi, nghe phổi thông khí đều 2 bên.';
         showToast('Đã nạp mẫu: Gây mê NKQ người lớn');
       } else if (templateKey === 'tiva_tci') {
@@ -3564,7 +3641,7 @@
         const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
         const blankSlot = (minuteOffset) => ({
           index: 0, minuteOffset, bpRed: true,
-          sbp:null, dbp:null, hr:null, spo2:null, etco2:null,
+          sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
           rso2:null, cvp:null, temperature:null, mac:'',
           vt:null, rr:null, pi:null, peep:null, fio2:null
         });
@@ -3630,6 +3707,7 @@
         bpRed: true,
         sbp: null,
         dbp: null,
+        hatb: null,
         hr: null,
         spo2: null,
         etco2: null,
@@ -3986,6 +4064,7 @@
       if (activeDateInput) activeDateInput.value = activeDateTime.date;
       document.getElementById('in-sbp').value = slot.sbp ?? '';
       document.getElementById('in-dbp').value = slot.dbp ?? '';
+      document.getElementById('in-map').value = slot.hatb ?? '';
       document.getElementById('in-hr').value = slot.hr ?? '';
       document.getElementById('in-spo2').value = slot.spo2 ?? '';
       document.getElementById('in-etco2').value = slot.etco2 ?? '';
@@ -4034,6 +4113,7 @@
       const idx = state.activeSlotIndex;
       const sbp = parseFloat(document.getElementById('in-sbp').value);
       const dbp = parseFloat(document.getElementById('in-dbp').value);
+      const hatb = parseFloat(document.getElementById('in-map').value);
       const hr = parseFloat(document.getElementById('in-hr').value);
       const spo2 = parseFloat(document.getElementById('in-spo2').value);
       const etco2 = parseFloat(document.getElementById('in-etco2').value);
@@ -4051,6 +4131,7 @@
         ...state.slots[idx],
         sbp: isNaN(sbp) ? null : sbp,
         dbp: isNaN(dbp) ? null : dbp,
+        hatb: isNaN(hatb) ? null : hatb,
         hr: isNaN(hr) ? null : hr,
         spo2: isNaN(spo2) ? null : spo2,
         etco2: isNaN(etco2) ? null : etco2,
@@ -4101,7 +4182,7 @@
     function clonePreviousVitals() {
       const idx = state.activeSlotIndex;
       if (idx === 0) {
-        state.slots[0] = { ...state.slots[0], sbp: 120, dbp: 75, hr: 78, spo2: 99, etco2: 35, mac: 'Sevo 1.0' };
+        state.slots[0] = { ...state.slots[0], sbp: 120, dbp: 75, hatb: 90, hr: 78, spo2: 99, etco2: 35, mac: 'Sevo 1.0' };
         updateActiveSlotUI();
         drawVitalsChart();
         saveState();
@@ -4119,6 +4200,7 @@
         ...state.slots[idx],
         sbp: prev.sbp,
         dbp: prev.dbp,
+        hatb: prev.hatb ?? null,
         bpRed: prev.bpRed !== false,
         hr: prev.hr,
         spo2: prev.spo2,
@@ -4432,6 +4514,18 @@
 
         }
 
+        // HATB: ký hiệu "~" cùng màu và kiểu nét với nhóm huyết áp IBP/NIBP.
+        if (slot.hatb != null && slot.hatb !== '') {
+          const yHatb = yForVal(slot.hatb);
+          ctx.save();
+          ctx.fillStyle = colors.bp;
+          ctx.font = 'bold 15px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('~', x, yHatb);
+          ctx.restore();
+        }
+
         if (slot.hr) {
           const y = yForVal(slot.hr);
           ctx.fillStyle = colors.hr;
@@ -4618,7 +4712,7 @@
       if (!(await openUniversalConfirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
       state.slots[idx] = {
         ...state.slots[idx],
-        sbp: null, dbp: null, hr: null, spo2: null, etco2: null,
+        sbp: null, dbp: null, hatb: null, hr: null, spo2: null, etco2: null,
         rso2: null, cvp: null, temperature: null
       };
       updateActiveSlotUI();
@@ -4646,13 +4740,13 @@
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
-      const hasVitals = ['sbp','dbp','hr','spo2','etco2','rso2','cvp','temperature'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
       if (!hasVitals) {
         showToast('Mốc này không có dấu hiệu sinh tồn để xóa', 'error');
         return false;
       }
       if (askConfirmation && !(await openUniversalConfirm(`Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return false;
-      state.slots[idx] = { ...slot, sbp:null, dbp:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null };
+      state.slots[idx] = { ...slot, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null };
       if (state.activeSlotIndex === idx) updateActiveSlotUI();
       drawVitalsChart();
       saveState();
@@ -4698,6 +4792,7 @@
           if (slot.sbp != null && slot.dbp != null && slot.sbp !== '' && slot.dbp !== '') {
             const a=yFor(slot.sbp), b=yFor(slot.dbp); ys.push(a,b,(a+b)/2);
           }
+          if (slot.hatb != null && slot.hatb !== '') ys.push(yFor(slot.hatb));
           if (slot.hr != null && slot.hr !== '') ys.push(yFor(slot.hr));
           if (slot.spo2 != null && slot.spo2 !== '') ys.push(yFor(slot.spo2));
           if (slot.etco2 != null && slot.etco2 !== '') ys.push(yFor(slot.etco2));
@@ -6067,6 +6162,10 @@
       document.getElementById('print-pt-ibw').textContent = document.getElementById('calc-ibw').textContent.replace('IBW: ', '');
       document.getElementById('print-pt-blood-group').textContent = p.bloodGroup || '---';
       document.getElementById('print-pt-position').textContent = p.position || '---';
+      const stomachPrint = document.getElementById('print-pt-stomach');
+      stomachPrint.textContent = p.stomachStatus || '---';
+      stomachPrint.style.color = p.stomachStatus === 'Dạ dày đầy / Nguy cơ hít sặc cao' ? '#b91c1c' : (p.stomachStatus === 'Không rõ / Không khai thác được' ? '#a16207' : '');
+      document.getElementById('print-pt-urgency').textContent = p.surgeryUrgency || '---';
       document.getElementById('print-pt-surgery').textContent = [p.diagnosis, p.procedure].filter(Boolean).join(' / ') || p.surgery || '---';
 
       const tm = state.team || {};
@@ -6191,8 +6290,8 @@
         drawVitalsChart(offscreenCanvas, true, range);
         const chartDataUrl = offscreenCanvas.toDataURL('image/png');
         const chartLegend = printColorMode === 'bw'
-          ? ['IBP: nét liền / NIBP: nét đứt', 'Mạch: nét liền + ●', 'SpO₂: nét đứt + ■', 'EtCO₂: chấm + ×'].join(' | ')
-          : ['IBP: đỏ liền / NIBP: đỏ nét đứt', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
+          ? ['IBP: nét liền / NIBP: nét đứt', 'HATB: ~', 'Mạch: nét liền + ●', 'SpO₂: nét đứt + ■', 'EtCO₂: chấm + ×'].join(' | ')
+          : ['IBP: đỏ liền / NIBP: đỏ nét đứt', '~ HATB', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
 
         const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
         const startLabel = getSlotTimeLabel(range.startIdx);
@@ -6533,6 +6632,7 @@
       document.getElementById('pt-mallampati').value = p.mallampati || '';
       document.getElementById('pt-blood-group').value = p.bloodGroup || '';
       document.getElementById('pt-position').value = p.position || '';
+      syncPatientQuickChoices();
       document.getElementById('pt-diagnosis').value = p.diagnosis || (p.surgery || '').split(/\s*\/\s*/)[0] || '';
       document.getElementById('pt-procedure').value = p.procedure || (p.surgery || '').split(/\s*\/\s*/).slice(1).join(' / ') || '';
       renderClinicalOptionLists();
