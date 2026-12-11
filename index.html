@@ -6019,34 +6019,44 @@
         pageStart = pageEnd > pageStart ? pageEnd : pageStart + 1;
       }
 
+      // Bỏ hẳn trang theo dõi nếu toàn bộ khoảng thời gian của trang
+      // không có dữ liệu được nhập ở bất kỳ nhóm nào.
+      // Không chỉ kiểm tra biểu đồ: rSO₂/CVP/nhiệt độ, máy thở, thuốc/dịch
+      // hoặc mốc sự kiện riêng vẫn đủ điều kiện giữ lại trang.
+      const hasRecordedValue = value =>
+        value !== null && value !== undefined && String(value).trim() !== '';
+      const pageHasAnyData = range => {
+        const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
+        const hasVitals = pageSlots.some(slot =>
+          ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'mac',
+           'rso2', 'cvp', 'temperature',
+           'vt', 'rr', 'pi', 'peep', 'fio2']
+            .some(key => hasRecordedValue(slot[key]))
+        );
+        const hasMedicationOrFluid = allSlotItems
+          .slice(range.startIdx, range.endIdx + 1)
+          .some(items => items.length > 0);
+        const startOffset = Number(state.slots[range.startIdx]?.minuteOffset ?? range.startIdx * (parseInt(state.timeStep, 10) || 5));
+        const endOffset = Number(state.slots[range.endIdx]?.minuteOffset ?? range.endIdx * (parseInt(state.timeStep, 10) || 5));
+        const stepMinutes = parseInt(state.timeStep, 10) || 5;
+        const hasEvent = (state.events || []).some(ev => {
+          const offset = Number(ev.minuteOffset ?? state.slots[ev.slotIndex]?.minuteOffset ?? ev.slotIndex * stepMinutes);
+          return offset >= startOffset && offset <= endOffset;
+        });
+        return hasVitals || hasMedicationOrFluid || hasEvent;
+      };
+      const nonEmptyPageRanges = pageRanges.filter(pageHasAnyData);
+
       const pagesContainer = document.getElementById('print-monitoring-pages');
-      pagesContainer.innerHTML = pageRanges.map((range, pageIdx) => {
+      pagesContainer.innerHTML = nonEmptyPageRanges.map((range, pageIdx) => {
+        const offscreenCanvas = document.createElement('canvas');
+        drawVitalsChart(offscreenCanvas, true, range);
+        const chartDataUrl = offscreenCanvas.toDataURL('image/png');
+        const chartLegend = ['đỏ liền = IBP, đỏ nét đứt = NIBP', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
+
         const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
         const startLabel = getSlotTimeLabel(range.startIdx);
         const endLabel = getSlotTimeLabel(range.endIdx);
-
-        // Chỉ dựng phần BIỂU ĐỒ SINH HIỆU khi trang có ít nhất một dữ liệu
-        // thực sự được vẽ trên biểu đồ (HA, mạch, SpO₂, EtCO₂ hoặc nhãn khí mê).
-        // Các dải máy thở, rSO₂/CVP/nhiệt độ và thuốc/dịch vẫn được giữ độc lập.
-        const hasVitalsChartData = pageSlots.some(s =>
-          [s.sbp, s.dbp, s.hr, s.spo2, s.etco2].some(value =>
-            value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
-          ) || String(s.mac || '').trim() !== ''
-        );
-        let vitalsChartHtml = '';
-        if (hasVitalsChartData) {
-          const offscreenCanvas = document.createElement('canvas');
-          drawVitalsChart(offscreenCanvas, true, range);
-          const chartDataUrl = offscreenCanvas.toDataURL('image/png');
-          const chartLegend = ['đỏ liền = IBP, đỏ nét đứt = NIBP', '● Mạch', '■ SpO₂', '× EtCO₂'].join(' | ');
-          vitalsChartHtml = `
-            <div class="flex justify-between text-[11px] font-bold mb-1">
-              <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
-              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${pageRanges.length}`}</span>
-            </div>
-            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
-          `;
-        }
 
         // Dải thông số máy thở cho trang này
         const ventColsHtml = pageSlots.map((s, localIdx) => {
@@ -6128,14 +6138,18 @@
         const miniHeaderHtml = pageIdx > 0 ? `
           <div class="flex justify-between items-center border-b border-black pb-1 mb-2 text-[11px]">
             <span><strong>PHIẾU THEO DÕI GÂY MÊ (Tiếp theo)</strong> — BN: <strong class="uppercase">${escapeHtmlAttr(p.name || '---')}</strong> (Mã BN: <strong>${escapeHtmlAttr(p.id || '---')}</strong>)</span>
-            <span class="font-mono font-bold">Trang theo dõi ${pageIdx + 1}/${pageRanges.length} (${startLabel} – ${endLabel})</span>
+            <span class="font-mono font-bold">Trang theo dõi ${pageIdx + 1}/${nonEmptyPageRanges.length} (${startLabel} – ${endLabel})</span>
           </div>
         ` : '';
 
         return `
           <div class="border border-black p-2 bg-white ${pageBreakClass}">
             ${miniHeaderHtml}
-            ${vitalsChartHtml}
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
+              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${nonEmptyPageRanges.length}`}</span>
+            </div>
+            <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
             ${buildAdditionalVitalsStripHtml(range, true)}
             <div class="print-vent-vertical-strip mt-1.5 pt-1.5 border-t border-slate-300 overflow-x-auto">
               <div class="flex items-start w-full">
