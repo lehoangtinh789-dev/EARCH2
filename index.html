@@ -931,6 +931,35 @@
       }
     }
 
+
+    /* Giữ ba nhóm thao tác xem trước trên cùng một hàng ở iPhone/iPad. */
+    #print-preview-toolbar { width:100%; box-sizing:border-box; }
+    #print-preview-actions { flex-wrap:nowrap !important; }
+    #print-mode-group { flex:1.35 1 0; min-width:0; }
+    #print-mode-group .print-mode-option,
+    #print-preview-actions > .print-preview-action {
+      flex:1 1 0; min-width:0; white-space:normal;
+      text-align:center; line-height:1.15;
+    }
+    @media (max-width:480px) {
+      #print-preview-toolbar { padding:6px !important; border-radius:12px !important; }
+      #print-preview-actions { gap:4px !important; }
+      #print-mode-group { flex:1.35 1 0; padding:3px !important; }
+      #print-mode-group .print-mode-option,
+      #print-preview-actions > .print-preview-action {
+        font-size:10px !important; padding:7px 3px !important;
+        border-radius:8px !important;
+      }
+      #print-action-button svg { width:13px; height:13px; }
+    }
+    @media (min-width:481px) and (max-width:1024px) {
+      #print-preview-actions { gap:6px !important; }
+      #print-mode-group .print-mode-option,
+      #print-preview-actions > .print-preview-action {
+        font-size:12px !important; padding-left:8px !important; padding-right:8px !important;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -2345,20 +2374,16 @@
   <!-- CHẾ ĐỘ XEM TRƯỚC & IN PHIẾU GÂY MÊ CHUẨN BỆNH ÁN (PRINT SHEET)        -->
   <!-- ===================================================================== -->
   <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
-    <div class="no-print max-w-5xl mx-auto flex items-center justify-between bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 mb-4">
-      <div>
-        <h2 class="text-sm sm:text-base font-bold text-white">Bản xem trước Phiếu Theo Dõi Gây Mê (Khổ A4 Ngang)</h2>
-        <p id="print-platform-hint" class="text-xs text-slate-400">Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.</p>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap justify-end">
-        <div class="inline-flex items-center gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1" role="group" aria-label="Chế độ in">
-          <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="rounded-lg px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
-          <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="rounded-lg px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
+    <div id="print-preview-toolbar" class="no-print max-w-5xl mx-auto flex items-center justify-end bg-slate-900 border border-slate-700 rounded-2xl px-2 sm:px-4 py-2 sm:py-3 mb-4">
+      <div id="print-preview-actions" class="flex items-center gap-1 sm:gap-2 flex-nowrap justify-end w-full min-w-0">
+        <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
+          <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
+          <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
         </div>
-        <button id="print-action-button" onclick="handlePrintAction()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow">
+        <button id="print-action-button" onclick="handlePrintAction()" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
           <svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg> In / Lưu file PDF
         </button>
-        <button onclick="closePrintPreview()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl">
+        <button onclick="closePrintPreview()" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
           Quay lại chỉnh sửa
         </button>
       </div>
@@ -6814,10 +6839,10 @@
       const printHint = document.getElementById('print-platform-hint');
       const printButton = document.getElementById('print-action-button');
       if (isIOSStandaloneMode()) {
-        printHint.textContent = 'iPhone đang chạy ứng dụng từ Màn hình chính. Bấm nút bên dưới để mở phiếu trong Safari, rồi bấm In / Lưu file PDF tại Safari.';
+        if (printHint) printHint.textContent = 'iPhone đang chạy ứng dụng từ Màn hình chính. Bấm nút bên dưới để mở phiếu trong Safari, rồi bấm In / Lưu file PDF tại Safari.';
         printButton.textContent = 'Mở Safari để lưu PDF';
       } else {
-        printHint.textContent = 'Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.';
+        if (printHint) printHint.textContent = 'Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.';
         printButton.innerHTML = `${svgIcon('printer',17)} In / Lưu file PDF`;
       }
       const previewModal = document.getElementById('print-preview-modal');
