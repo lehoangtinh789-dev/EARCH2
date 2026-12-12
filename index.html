@@ -51,7 +51,27 @@
     body.light-mode .patient-choice-btn.choice-warning{color:#a16207;border-color:#fcd34d}
     body.light-mode .patient-choice-btn.choice-warning[aria-pressed="true"]{background:#fef3c7;color:#92400e;border-color:#d97706}
     @media print{.patient-choice-btn{display:none!important}}
-    .vital-quick-select{position:absolute;left:3px;top:50%;transform:translateY(-25%);z-index:30;font-size:9px}
+    .vital-quick-select{
+      position:absolute;
+      left:4px;
+      top:50%;
+      transform:translateY(-50%);
+      z-index:30;
+      font-size:9px;
+      margin:0;
+      padding:0;
+      line-height:1;
+      max-width:calc(100% - 8px);
+      pointer-events:auto;
+    }
+    /* Nút chọn nhanh luôn được neo trong chính thẻ nhập liệu,
+       không dùng fixed/sticky nên cuộn trang sẽ đi cùng ô tương ứng. */
+    .vital-quick-select > summary{
+      position:relative;
+      box-sizing:border-box;
+      flex:none;
+      overflow:hidden;
+    }
     .vital-quick-select > summary{display:flex;align-items:center;justify-content:center;width:16px;height:18px;min-height:0;padding:0;border:1px solid #475569;border-radius:5px;color:#cbd5e1;background:rgba(15,23,42,.88);font-weight:800;cursor:pointer;list-style:none;touch-action:manipulation}
     .vital-quick-select > summary::-webkit-details-marker{display:none}
     .vital-quick-select > summary svg{width:10px;height:10px;transition:transform .15s ease}
