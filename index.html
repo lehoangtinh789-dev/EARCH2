@@ -69,6 +69,23 @@
     .vital-field { min-width:0; overflow:hidden; position:relative; }
     .vital-field:has(.vital-quick-select[open]) { overflow:visible; z-index:40; }
     .vital-field input { min-width:0; max-width:100%; }
+    /* Vuốt lên để ẩn header; vuốt xuống từ mép trên để hiện lại. */
+    #app-workspace > header { transition: transform .22s ease; will-change:transform; }
+    #app-workspace > header.header-swipe-hidden { transform:translateY(-105%); pointer-events:none; }
+    #header-swipe-reveal {
+      position:fixed; top:0; left:50%; transform:translateX(-50%);
+      z-index:9999; display:none; align-items:center; justify-content:center;
+      width:64px; height:26px; border:1px solid #64748b; border-top:0;
+      border-radius:0 0 12px 12px; background:#1e293b; color:#e2e8f0;
+      box-shadow:0 3px 10px #0004; font-size:19px; line-height:1;
+      touch-action:manipulation; cursor:pointer; pointer-events:auto;
+      -webkit-tap-highlight-color:transparent;
+    }
+    #header-swipe-reveal.visible { display:flex; }
+    #header-swipe-reveal:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+    body.light-mode #header-swipe-reveal { background:#fff; color:#334155; border-color:#cbd5e1; }
+    @media (prefers-reduced-motion:reduce) { #app-workspace > header { transition:none; } }
+
     /* Header luôn phủ lên nội dung cuộn và có nền đặc để che các phần tử phía dưới. */
     #app-workspace > header {
       position:sticky; top:0; z-index:80 !important;
@@ -127,9 +144,20 @@
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    input, textarea, select {
+    input, textarea, select, [contenteditable="true"], [contenteditable=""] {
       user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+    /* Chặn menu bôi chọn văn bản khi chạm giữ trên giao diện cảm ứng,
+       nhưng không can thiệp thao tác chạm giữ trên marker biểu đồ. */
+    button, svg, canvas, img, .chart-point, .chart-marker {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
     }
     #chart-container { touch-action: pan-x pan-y; }
     #vitals-canvas { touch-action: manipulation; }
@@ -280,51 +308,116 @@
     }
 
 
+    /* iPhone/iPad: dùng fullscreen giả lập bằng CSS vì Safari không hỗ trợ
+       requestFullscreen ổn định cho phần tử HTML trên mọi phiên bản. */
+    #chart-workspace-card.chart-fullscreen-fallback {
+      position:fixed !important; inset:0 !important; z-index:2147483000 !important;
+      width:100vw !important; height:100vh !important; height:100dvh !important;
+      max-width:none !important; max-height:none !important; margin:0 !important;
+      border:0 !important; border-radius:0 !important; overflow-y:auto !important;
+      overflow-x:hidden !important; overscroll-behavior:contain !important;
+      -webkit-overflow-scrolling:touch !important; touch-action:pan-y;
+    }
+    body.chart-fullscreen-fallback-active { overflow:hidden !important; }
+    body.chart-fullscreen-fallback-active #chart-workspace-card { box-sizing:border-box !important; }
     /* Chế độ toàn màn hình dành riêng cho khu vực theo dõi biểu đồ. */
-    #chart-workspace-card:fullscreen {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) {
       width:100vw !important; height:100dvh !important; max-height:100dvh !important;
       margin:0 !important; padding:10px !important; border:0 !important;
       border-radius:0 !important; overflow-y:auto !important; overflow-x:hidden !important;
       background:#111827 !important; color:#f8fafc !important;
       display:flex !important; flex-direction:column !important;
     }
-    #chart-workspace-card:fullscreen #chart-container {
-      flex:1 1 0 !important; min-height:220px !important;
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
+      flex:1 1 0 !important; min-height:180px !important;
       height:auto !important; max-height:none !important;
-      overflow:auto !important;
+      overflow-x:auto !important; overflow-y:hidden !important;
+      -webkit-overflow-scrolling:touch !important;
+      touch-action:pan-x pan-y !important;
+      overscroll-behavior-x:contain !important;
     }
-    #chart-workspace-card:fullscreen #active-slot-toolbar,
-    #chart-workspace-card:fullscreen #chart-additional-vitals {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #vitals-canvas {
+      display:block !important; min-width:100%;
+    }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #fullscreen-inputs-dropdown > summary {
+      list-style:none; -webkit-tap-highlight-color:transparent;
+    }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #fullscreen-inputs-dropdown > summary::-webkit-details-marker { display:none; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #fullscreen-inputs-dropdown[open] .dropdown-chevron { transform:rotate(180deg); }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { flex:0 0 auto !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar:not(:has(#fullscreen-inputs-dropdown[open])) #chart-container { min-height:220px !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar,
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals {
       display:block !important; visibility:visible !important;
       opacity:1 !important; pointer-events:auto !important;
       flex:0 0 auto !important;
     }
-    #chart-workspace-card:fullscreen #chart-quick-actions { z-index:1000 !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-quick-actions { z-index:1000 !important; }
     /* Hộp xác nhận/nhập liệu phải nằm trong cây DOM của phần tử fullscreen
        để không bị trình duyệt che khi thao tác xóa hoặc nhập nhanh. */
-    #chart-workspace-card:fullscreen #universal-input-modal {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal {
       position:fixed !important; inset:0 !important; z-index:12000 !important;
       display:flex; visibility:visible; pointer-events:auto;
     }
-    #chart-workspace-card:fullscreen #universal-input-modal.hidden { display:none !important; }
-    #chart-workspace-card:fullscreen #universal-input-modal .universal-panel {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal.hidden { display:none !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal .universal-panel {
       position:relative; z-index:12001; max-height:min(88dvh,760px); overflow:auto;
     }
-    #chart-workspace-card:fullscreen #vitals-canvas { height:100% !important; }
-    #chart-workspace-card:fullscreen #chart-fullscreen-btn {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #vitals-canvas { height:100% !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-btn {
       position:sticky; top:0; z-index:5;
     }
-    #chart-workspace-card:fullscreen #chart-fullscreen-label { display:inline; }
-    #chart-workspace-card:fullscreen #active-slot-toolbar { flex-shrink:0; }
-    #chart-workspace-card:fullscreen #chart-additional-vitals { flex-shrink:0; }
-    #chart-workspace-card:fullscreen .chart-fullscreen-tip { display:none !important; }
-    body.light-mode #chart-workspace-card:fullscreen { background:#fff !important; color:#0f172a !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-label { display:inline; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { flex-shrink:0; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals { flex-shrink:0; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) .chart-fullscreen-tip { display:none !important; }
+    body.light-mode #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { background:#fff !important; color:#0f172a !important; }
+    /* iPhone: giữ ba điều khiển biểu đồ trên cùng một hàng, nút fullscreen chỉ còn biểu tượng. */
     @media (max-width:640px) {
-      #chart-workspace-card:fullscreen { padding:6px !important; }
-      #chart-workspace-card:fullscreen #chart-container {
+      #chart-toolbar-actions {
+        display:grid !important;
+        grid-template-columns:minmax(0, 1.05fr) minmax(0, 1.45fr) 38px !important;
+        align-items:center !important;
+        justify-content:stretch !important;
+        gap:4px !important;
+        width:100% !important;
+        flex-wrap:nowrap !important;
+      }
+      #chart-y-step-control {
+        min-width:0 !important; width:100% !important;
+        justify-content:space-between !important; gap:3px !important;
+        padding:4px 5px !important; white-space:nowrap !important;
+        font-size:10px !important;
+      }
+      #chart-y-step-control select {
+        min-width:38px !important; padding:3px 2px !important;
+        font-size:11px !important;
+      }
+      #chart-view-toggle {
+        min-width:0 !important; width:100% !important;
+        display:flex !important; flex-wrap:nowrap !important;
+        justify-content:stretch !important;
+      }
+      #chart-view-toggle button {
+        min-width:0 !important; flex:1 1 50% !important;
+        white-space:nowrap !important; padding:6px 3px !important;
+        font-size:10px !important;
+      }
+      #chart-fullscreen-btn {
+        width:38px !important; min-width:38px !important;
+        height:34px !important; padding:4px !important;
+        justify-content:center !important; gap:0 !important;
+      }
+      #chart-fullscreen-label { display:none !important; }
+      #chart-fullscreen-icon { margin:0 !important; }
+    }
+
+    @media (max-width:640px) {
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { padding:6px !important; }
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
         height:auto !important; min-height:180px !important; flex:1 1 0 !important;
       }
-      #chart-workspace-card:fullscreen #active-slot-toolbar { padding:6px !important; }
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { padding:6px !important; }
     }
 
     /* FIX: Ngăn kéo phải phủ lên header sticky và toàn bộ nội dung ứng dụng.
@@ -1122,6 +1215,13 @@
       }
       html { scroll-padding-top: 88px; scroll-padding-bottom: 120px; }
     }
+
+    /* Chạm giữ trên vùng trống header dùng để ẩn/hiện, không kích hoạt bôi chọn văn bản. */
+    #app-workspace > header { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+    #app-workspace > header input, #app-workspace > header textarea,
+    #app-workspace > header select, #app-workspace > header [contenteditable="true"] {
+      -webkit-user-select:text; user-select:text;
+    }
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -1569,8 +1669,8 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 no-print">
+            <div id="chart-toolbar-actions" class="flex flex-wrap items-center justify-end gap-2">
+              <label id="chart-y-step-control" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 no-print">
                 <span>Bước trục Y</span>
                 <select id="chart-y-step" aria-label="Chọn bước nhảy trục Y" onchange="setChartYAxisStep(this.value)" class="rounded-md border border-slate-600 bg-slate-800 px-1.5 py-1 text-xs font-bold text-white">
                   <option value="10">10</option>
@@ -1586,7 +1686,7 @@
               <button type="button" id="chart-fullscreen-btn" onclick="toggleChartFullscreen()"
                 class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/70 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 no-print"
                 aria-label="Mở biểu đồ toàn màn hình" title="Mở biểu đồ toàn màn hình">
-                <svg id="chart-fullscreen-icon" class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+                <span id="chart-fullscreen-icon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;font-size:21px;line-height:1;font-weight:500;width:20px;height:20px;">⛶</span>
                 <span id="chart-fullscreen-label">Toàn màn hình</span>
               </button>
             </div>
@@ -1664,6 +1764,11 @@
               </div>
             </div>
 
+            <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
+              <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
+                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="pt-2">
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
             <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
               <div class="vital-field relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
@@ -1815,7 +1920,8 @@
                     class="w-full bg-transparent text-center font-mono text-xs sm:text-sm font-bold text-white focus:outline-none" />
                 </div>
               </div>
-            </div>
+                </div>
+            </details>
           </div>
 
           <!-- Canvas Biểu Đồ Sinh Hiệu Tương Tác -->
@@ -2689,7 +2795,7 @@
     function placeUniversalModalInFullscreen() {
       const modal = document.getElementById('universal-input-modal');
       const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || document.fullscreenElement !== card || modal.parentElement === card) return;
+      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
       universalModalPlaceholder = document.createComment('universal-input-modal-home');
       modal.parentNode.insertBefore(universalModalPlaceholder, modal);
       card.appendChild(modal);
@@ -3891,6 +3997,90 @@
       el.textContent = `${nameStr} • ${wStr}`;
     }
 
+    // Vuốt lên để ẩn thanh header, vuốt xuống từ mép trên để hiện lại.
+    (function installHeaderSwipeHide() {
+      const header = document.querySelector('#app-workspace > header');
+      if (!header || header.dataset.swipeHideInstalled) return;
+      header.dataset.swipeHideInstalled = '1';
+      const reveal = document.createElement('button');
+      reveal.type = 'button'; reveal.id = 'header-swipe-reveal';
+      reveal.className = 'no-print'; reveal.textContent = '⌄';
+      reveal.setAttribute('aria-expanded', 'false');
+      reveal.setAttribute('aria-label', 'Hiện thanh tiêu đề');
+      reveal.title = 'Chạm hoặc vuốt xuống để hiện thanh tiêu đề';
+      document.body.appendChild(reveal);
+      const show = () => {
+        header.classList.remove('header-swipe-hidden');
+        reveal.classList.remove('visible');
+        reveal.setAttribute('aria-expanded', 'true');
+      };
+      const hide = () => {
+        if (document.body.classList.contains('admin-details-open')) return;
+        if (document.querySelector('.fixed:not(.hidden)[role="dialog"], .modal:not(.hidden)')) return;
+        header.classList.add('header-swipe-hidden');
+        reveal.classList.add('visible');
+        reveal.setAttribute('aria-expanded', 'false');
+      };
+      reveal.addEventListener('click', event => {
+        event.preventDefault(); event.stopPropagation(); show();
+      });
+      reveal.addEventListener('pointerdown', event => event.stopPropagation(), {passive:true});
+      let startX=0, startY=0, tracking=false;
+      document.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX=e.touches[0].clientX; startY=e.touches[0].clientY;
+        tracking = startY < 48 || header.contains(e.target);
+      }, {passive:true});
+      document.addEventListener('touchend', e => {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        const dx=e.changedTouches[0].clientX-startX;
+        const dy=e.changedTouches[0].clientY-startY;
+        tracking=false;
+        if (Math.abs(dy) < 45 || Math.abs(dy) < Math.abs(dx)*1.25) return;
+        if (dy < 0 && header.contains(e.target)) hide();
+        else if (dy > 0 && startY < 48) show();
+      }, {passive:true});
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && header.classList.contains('header-swipe-hidden')) show();
+      });
+      // Chạm giữ vùng trống của header để ẩn/hiện độc lập với khóa chỉnh sửa.
+      // Không bắt sự kiện trên nút, liên kết hoặc trường nhập để không cản thao tác thông thường.
+      let holdTimer = null;
+      let holdStartX = 0, holdStartY = 0, holdTriggered = false;
+      const clearHeaderHold = () => {
+        if (holdTimer) clearTimeout(holdTimer);
+        holdTimer = null;
+      };
+      header.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' || event.button !== 0) return;
+        if (event.target.closest('button, a, input, textarea, select, label, summary, [contenteditable="true"]')) return;
+        holdStartX = event.clientX;
+        holdStartY = event.clientY;
+        holdTriggered = false;
+        clearHeaderHold();
+        holdTimer = setTimeout(() => {
+          holdTriggered = true;
+          if (!header.classList.contains('header-swipe-hidden')) hide();
+          if (navigator.vibrate) navigator.vibrate(25);
+        }, 600);
+      }, {passive:true});
+      header.addEventListener('pointermove', event => {
+        if (!holdTimer) return;
+        if (Math.hypot(event.clientX - holdStartX, event.clientY - holdStartY) > 12) clearHeaderHold();
+      }, {passive:true});
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
+        header.addEventListener(type, clearHeaderHold, {passive:true}));
+      header.addEventListener('contextmenu', event => {
+        if (event.pointerType !== 'mouse') event.preventDefault();
+      });
+
+      // Khi mở khu vực hành chính, tự hiện header để các trường không bị khuất.
+      const observer = new MutationObserver(() => {
+        if (document.body.classList.contains('admin-details-open')) show();
+      });
+      observer.observe(document.body, {attributes:true, attributeFilter:['class']});
+    })();
+
     function toggleHeaderDetails() {
       const body = document.getElementById('header-collapsible-body');
       const txt = document.getElementById('toggle-header-text');
@@ -4320,7 +4510,7 @@
       const card = document.getElementById('chart-workspace-card');
       const canvas = document.getElementById('vitals-canvas');
       const modal = document.getElementById('chart-quick-actions');
-      if (!card || !(document.fullscreenElement === card || card.contains(document.activeElement) || document.activeElement === canvas)) return;
+      if (!card || !(isChartFullscreenActive() || card.contains(document.activeElement) || document.activeElement === canvas)) return;
       const editing = event.target?.closest?.('input,textarea,select,[contenteditable="true"]');
       if (editing) return;
       const modalOpen = modal && !modal.classList.contains('hidden');
@@ -4801,10 +4991,32 @@
       showToast(`Đã sao chép ${sourceLabels.join(' và ')} → ${getSlotTimeLabel(idx)} (chỉ điền ô trống)`);
     }
 
-    // Mở rộng riêng khu vực biểu đồ để theo dõi và nhập liệu nhanh.
+    // iOS/iPadOS dùng CSS fullscreen để tránh Safari không hỗ trợ hoặc tự thoát
+    // native element fullscreen khi chạm. Các trình duyệt khác dùng Fullscreen API.
+    function isIOSLikeDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function isChartFullscreenActive() {
+      const card = document.getElementById('chart-workspace-card');
+      return !!card && (document.fullscreenElement === card || card.classList.contains('chart-fullscreen-fallback'));
+    }
+    function setChartFallbackFullscreen(active) {
+      const card = document.getElementById('chart-workspace-card');
+      if (!card) return;
+      card.classList.toggle('chart-fullscreen-fallback', !!active);
+      document.body.classList.toggle('chart-fullscreen-fallback-active', !!active);
+      updateChartFullscreenUI();
+    }
     async function toggleChartFullscreen() {
       const target = document.getElementById('chart-workspace-card');
       if (!target) return;
+      // iPhone/iPad: tránh phụ thuộc requestFullscreen vốn không đồng nhất giữa Safari versions.
+      if (isIOSLikeDevice() || (!target.requestFullscreen && !document.fullscreenEnabled)) {
+        setChartFallbackFullscreen(!target.classList.contains('chart-fullscreen-fallback'));
+        return;
+      }
       try {
         if (document.fullscreenElement === target) {
           await document.exitFullscreen();
@@ -4814,11 +5026,11 @@
           await document.exitFullscreen();
           await target.requestFullscreen();
         } else {
-          showToast('Trình duyệt chưa hỗ trợ chế độ toàn màn hình', 'error');
-          return;
+          setChartFallbackFullscreen(true);
         }
       } catch (error) {
-        showToast('Không thể mở toàn màn hình. Vui lòng thử lại.', 'error');
+        // Nếu API bị từ chối, vẫn cung cấp chế độ toàn màn hình CSS.
+        setChartFallbackFullscreen(true);
       }
     }
 
@@ -4827,17 +5039,15 @@
       const button = document.getElementById('chart-fullscreen-btn');
       const label = document.getElementById('chart-fullscreen-label');
       const icon = document.getElementById('chart-fullscreen-icon');
-      const active = !!target && document.fullscreenElement === target;
+      const active = !!target && isChartFullscreenActive();
       if (button) {
         button.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' : 'Mở biểu đồ toàn màn hình');
         button.title = active ? 'Thoát chế độ toàn màn hình (Esc)' : 'Mở biểu đồ toàn màn hình';
       }
       if (label) label.textContent = active ? 'Thu nhỏ' : 'Toàn màn hình';
-      if (icon) {
-        icon.innerHTML = active
-          ? '<path d="M8 3v5H3m13-5v5h5M3 16h5v5m8-5h5v5"/>'
-          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/>';
-      }
+      // Dùng cùng biểu tượng toàn màn hình ⛶ ở cả hai trạng thái;
+      // nhãn và tooltip cho biết thao tác hiện tại là mở hay thu nhỏ.
+      if (icon) icon.textContent = '⛶';
       const quickModal = document.getElementById('chart-quick-actions');
       if (quickModal && !quickModal.classList.contains('hidden')) {
         if (active) placeQuickActionsInFullscreen(); else restoreQuickActionsHome();
@@ -4846,12 +5056,26 @@
       if (universalModal && !universalModal.classList.contains('hidden')) {
         if (active) placeUniversalModalInFullscreen(); else restoreUniversalModalHome();
       }
+      const inputsDropdown = document.getElementById('fullscreen-inputs-dropdown');
+      if (inputsDropdown) inputsDropdown.open = active && window.matchMedia('(max-width: 1023px)').matches ? false : true;
       requestAnimationFrame(() => {
-        drawVitalsChart();
+        if (typeof setChartDisplayMode === 'function') setChartDisplayMode(chartDisplayMode);
+        else drawVitalsChart();
         renderAdditionalVitalsStrip();
       });
     }
+    // Ngăn iOS/iPadOS bật vùng bôi chọn khi chạm giữ giao diện.
+    // Không chặn input/textarea/contenteditable và không chặn pointer/touch handlers của biểu đồ.
+    document.addEventListener('selectstart', event => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return;
+      event.preventDefault();
+    }, true);
+
     document.addEventListener('fullscreenchange', updateChartFullscreenUI);
+    window.addEventListener('orientationchange', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); });
+    window.addEventListener('resize', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); }, { passive:true });
 
     // Chế độ hiển thị chỉ tác động biểu đồ trên màn hình, không thay đổi dữ liệu
     // và không ảnh hưởng canvas được dựng riêng cho phiếu in/xuất.
@@ -5292,7 +5516,7 @@
     function placeQuickActionsInFullscreen() {
       const modal = document.getElementById('chart-quick-actions');
       const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || document.fullscreenElement !== card || modal.parentElement === card) return;
+      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
       quickActionsHome = modal.parentElement;
       quickActionsPlaceholder = document.createComment('chart-quick-actions-home');
       quickActionsHome.insertBefore(quickActionsPlaceholder, modal);
@@ -6751,7 +6975,7 @@
       if (event.target.closest(
         '#record-lock-toggle, #print-action-button, ' +
         '#print-preview-modal, #archive-modal, #reset-modal, ' +
-        '#toggle-header-btn, #theme-toggle-btn, ' +
+        '#toggle-header-btn, #header-swipe-reveal, #theme-toggle-btn, ' +
         '#clinical-drawer, #clinical-drawer-open, #clinical-drawer-backdrop, ' +
         'button[onclick*="openPrintPreview"], ' +
         'button[onclick*="openArchiveModal"], ' +
