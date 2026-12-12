@@ -295,6 +295,15 @@
       pointer-events:none !important;
     }
 
+    /* Tự ẩn biểu tượng mở Ngăn kéo khi hộp Lưu trữ hồ sơ hoặc Tạo phiếu mới đang mở (mọi thiết bị). */
+    body.archive-modal-open #clinical-drawer-open,
+    body.reset-modal-open #clinical-drawer-open {
+      display:none !important;
+      visibility:hidden !important;
+      opacity:0 !important;
+      pointer-events:none !important;
+    }
+
     /* Dropdown đường truyền không bị cắt; chừa khoảng cho thanh điều hướng cố định dưới đáy. */
     #airway-notes-dropdown { position:relative; z-index:2; overflow:visible !important; }
     #airway-notes-dropdown[open] { z-index:35; }
@@ -918,6 +927,26 @@
     body.light-mode #app-workspace button[class*="bg-purple-"]:hover,
     body.light-mode #app-workspace button[class*="bg-violet-"]:hover { background:#f8fafc !important; }
 
+
+    /* iPhone: ẩn thanh tiêu đề và dải liều khi mở hộp Hồ sơ để modal có toàn bộ chiều cao màn hình. */
+    @media screen and (max-width: 820px) {
+      body.archive-modal-open #app-workspace > header {
+        display: none !important;
+      }
+      body.archive-modal-open #archive-modal {
+        z-index: 130 !important;
+        align-items: flex-start !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-top: calc(12px + env(safe-area-inset-top)) !important;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
+      body.archive-modal-open #archive-modal > div {
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
 
     /* Universal input/confirm modal */
     #universal-input-modal { z-index: 120; }
@@ -3071,8 +3100,12 @@
       if (search) search.value = '';
       renderArchiveList();
       document.getElementById('archive-modal').classList.remove('hidden');
+      document.body.classList.add('archive-modal-open');
     }
-    function closeArchiveModal() { document.getElementById('archive-modal').classList.add('hidden'); }
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+      document.body.classList.remove('archive-modal-open');
+    }
     function renderArchiveList() {
       const host = document.getElementById('archive-list');
       if (!host) return;
@@ -7011,10 +7044,12 @@
 
     function confirmResetCase() {
       document.getElementById('reset-modal').classList.remove('hidden');
+      document.body.classList.add('reset-modal-open');
     }
 
     function closeResetModal() {
       document.getElementById('reset-modal').classList.add('hidden');
+      document.body.classList.remove('reset-modal-open');
     }
 
     function openNewCaseTab() {
