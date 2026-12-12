@@ -72,18 +72,30 @@
     /* Vuốt lên để ẩn header; vuốt xuống từ mép trên để hiện lại. */
     #app-workspace > header { transition: transform .22s ease; will-change:transform; }
     #app-workspace > header.header-swipe-hidden { transform:translateY(-105%); pointer-events:none; }
+    /* Clinical Bento: nút nổi hiện header, độc lập hoàn toàn với trạng thái khóa hồ sơ. */
     #header-swipe-reveal {
-      position:fixed; top:0; left:50%; transform:translateX(-50%);
-      z-index:9999; display:none; align-items:center; justify-content:center;
-      width:64px; height:26px; border:1px solid #64748b; border-top:0;
-      border-radius:0 0 12px 12px; background:#1e293b; color:#e2e8f0;
-      box-shadow:0 3px 10px #0004; font-size:19px; line-height:1;
+      position:fixed; top:max(0px, env(safe-area-inset-top)); left:50%;
+      transform:translateX(-50%); z-index:99999; display:none;
+      align-items:center; justify-content:center; gap:7px;
+      width:58px; height:34px; padding:0;
+      border:1px solid rgba(125,211,252,.55); border-top:0;
+      border-radius:0 0 16px 16px;
+      background:linear-gradient(145deg,rgba(15,35,55,.97),rgba(30,41,59,.96));
+      color:#bae6fd; box-shadow:0 5px 18px rgba(2,8,23,.28), inset 0 1px rgba(255,255,255,.08);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+      font-size:18px; font-weight:800; line-height:1;
       touch-action:manipulation; cursor:pointer; pointer-events:auto;
-      -webkit-tap-highlight-color:transparent;
+      -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
     }
     #header-swipe-reveal.visible { display:flex; }
-    #header-swipe-reveal:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
-    body.light-mode #header-swipe-reveal { background:#fff; color:#334155; border-color:#cbd5e1; }
+    #header-swipe-reveal svg { width:19px; height:19px; display:block; }
+    #header-swipe-reveal:active { transform:translateX(-50%) scale(.94); }
+    #header-swipe-reveal:focus-visible { outline:2px solid #38bdf8; outline-offset:3px; }
+    body.light-mode #header-swipe-reveal {
+      background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(241,245,249,.97));
+      color:#0369a1; border-color:#7dd3fc; box-shadow:0 5px 18px rgba(15,23,42,.14), inset 0 1px #fff;
+    }
+    #app-workspace > header.header-swipe-hidden { visibility:hidden; }
     @media (prefers-reduced-motion:reduce) { #app-workspace > header { transition:none; } }
 
     /* Header luôn phủ lên nội dung cuộn và có nền đặc để che các phần tử phía dưới. */
@@ -4004,10 +4016,11 @@
       header.dataset.swipeHideInstalled = '1';
       const reveal = document.createElement('button');
       reveal.type = 'button'; reveal.id = 'header-swipe-reveal';
-      reveal.className = 'no-print'; reveal.textContent = '⌄';
+      reveal.className = 'no-print'; reveal.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/><path d="M12 3v12"/></svg>'; 
       reveal.setAttribute('aria-expanded', 'false');
       reveal.setAttribute('aria-label', 'Hiện thanh tiêu đề');
-      reveal.title = 'Chạm hoặc vuốt xuống để hiện thanh tiêu đề';
+      reveal.title = 'Hiện header';
+      reveal.setAttribute('aria-label', 'Hiện header');
       document.body.appendChild(reveal);
       const show = () => {
         header.classList.remove('header-swipe-hidden');
@@ -4023,6 +4036,9 @@
       };
       reveal.addEventListener('click', event => {
         event.preventDefault(); event.stopPropagation(); show();
+      });
+      reveal.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(); }
       });
       reveal.addEventListener('pointerdown', event => event.stopPropagation(), {passive:true});
       let startX=0, startY=0, tracking=false;
@@ -4053,7 +4069,7 @@
       };
       header.addEventListener('pointerdown', event => {
         if (event.pointerType === 'mouse' || event.button !== 0) return;
-        if (event.target.closest('button, a, input, textarea, select, label, summary, [contenteditable="true"]')) return;
+        if (event.target.closest('button, a, input, textarea, select, label, summary, [contenteditable="true"], [role="button"]')) return;
         holdStartX = event.clientX;
         holdStartY = event.clientY;
         holdTriggered = false;
@@ -4062,7 +4078,7 @@
           holdTriggered = true;
           if (!header.classList.contains('header-swipe-hidden')) hide();
           if (navigator.vibrate) navigator.vibrate(25);
-        }, 600);
+        }, 650);
       }, {passive:true});
       header.addEventListener('pointermove', event => {
         if (!holdTimer) return;
