@@ -1025,6 +1025,27 @@
       }
     }
 
+
+    /* Ngăn iOS Safari tự phóng to trang khi chạm vào trường nhập liệu.
+       Giữ quyền pinch-zoom thủ công của người dùng. */
+    @media screen and (max-width: 767px) {
+      input,
+      select,
+      textarea,
+      [contenteditable="true"] {
+        font-size:16px !important;
+      }
+    }
+
+
+    /* Mobile: chừa khoảng cuộn khi input/textarea nhận focus, đặc biệt khi bàn phím ảo mở. */
+    @media screen and (max-width: 1023px) {
+      input:focus, textarea:focus, select:focus {
+        scroll-margin-top: 88px;
+        scroll-margin-bottom: 120px;
+      }
+      html { scroll-padding-top: 88px; scroll-padding-bottom: 120px; }
+    }
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -7441,6 +7462,94 @@
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
     startMedicationReminderMonitor();
+
+    // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
+    // Ưu tiên cuộn panel/modal đang chứa trường; nếu không có thì cuộn trang.
+    (() => {
+      const isMobileLayout = () =>
+        window.matchMedia('(max-width: 1023px)').matches ||
+        (navigator.maxTouchPoints > 0 && window.innerWidth < 1200);
+
+      let activeField = null;
+      let adjustQueued = false;
+
+      function getVisibleViewport() {
+        const vv = window.visualViewport;
+        return {
+          top: vv ? vv.offsetTop : 0,
+          bottom: vv ? vv.offsetTop + vv.height : window.innerHeight
+        };
+      }
+
+      function adjustFocusedField() {
+        adjustQueued = false;
+        const field = activeField;
+        if (!field || !field.isConnected || document.activeElement !== field ||
+            !isMobileLayout() || field.type === 'hidden') return;
+
+        const viewport = getVisibleViewport();
+        const rect = field.getBoundingClientRect();
+        const marginTop = 84;
+        const marginBottom = 24;
+        let delta = 0;
+
+        if (rect.bottom > viewport.bottom - marginBottom) {
+          delta = rect.bottom - (viewport.bottom - marginBottom);
+        } else if (rect.top < viewport.top + marginTop) {
+          delta = rect.top - (viewport.top + marginTop);
+        }
+        if (Math.abs(delta) < 2) return;
+
+        // Cuộn vùng chứa gần nhất có thể cuộn (ví dụ modal, ngăn kéo hành chính).
+        let parent = field.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+          const style = getComputedStyle(parent);
+          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
+            parent.scrollHeight > parent.clientHeight + 2;
+          if (canScroll) {
+            const before = parent.scrollTop;
+            parent.scrollTop += delta;
+            if (parent.scrollTop !== before) return;
+          }
+          parent = parent.parentElement;
+        }
+
+        // Cuộn tài liệu; dùng instant để tránh giật khi bàn phím đang chuyển động.
+        window.scrollBy({ top: delta, left: 0, behavior: 'auto' });
+      }
+
+      function scheduleAdjustment(delay = 80) {
+        if (adjustQueued) return;
+        adjustQueued = true;
+        window.setTimeout(() => {
+          requestAnimationFrame(adjustFocusedField);
+        }, delay);
+      }
+
+      document.addEventListener('focusin', event => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) ||
+            !target.matches('input:not([type="hidden"]), textarea, select')) return;
+        activeField = target;
+        // Safari thường cập nhật visualViewport sau khi focus và sau khi bàn phím xuất hiện.
+        scheduleAdjustment(250);
+        window.setTimeout(() => scheduleAdjustment(80), 500);
+      }, true);
+
+      document.addEventListener('focusout', event => {
+        if (event.target === activeField) {
+          window.setTimeout(() => {
+            if (document.activeElement !== activeField) activeField = null;
+          }, 100);
+        }
+      }, true);
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => scheduleAdjustment(80));
+        window.visualViewport.addEventListener('scroll', () => scheduleAdjustment(80));
+      }
+      window.addEventListener('orientationchange', () => scheduleAdjustment(350));
+    })();
 </script>
 </body>
 </html>
