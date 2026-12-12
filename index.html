@@ -76,6 +76,44 @@
     }
     body.light-mode #app-workspace > header { background-color:#ffffff !important; }
 
+    /* Mở hành chính dạng lớp phủ: che phần giao diện bên dưới, gồm cả vùng nút/mũi tên nổi.
+       Áp dụng đồng nhất cho iPhone và iPad; nội dung dài có thể cuộn bên trong. */
+    #app-workspace > header { overflow:visible !important; }
+    body.admin-details-open #app-workspace > header {
+      z-index:95 !important;
+    }
+    #header-collapsible-body:not(.hidden) {
+      position:absolute !important;
+      top:100% !important;
+      left:0 !important;
+      right:0 !important;
+      z-index:96 !important;
+      display:block !important;
+      margin-top:0 !important;
+      max-height:calc(100dvh - 100px - env(safe-area-inset-top)) !important;
+      overflow-x:hidden !important;
+      overflow-y:auto !important;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
+      padding:8px 12px 12px !important;
+      background:#111827 !important;
+      border:1px solid #475569 !important;
+      border-top:0 !important;
+      border-radius:0 0 14px 14px !important;
+      box-shadow:0 14px 30px rgba(0,0,0,.38) !important;
+    }
+    body.light-mode #header-collapsible-body:not(.hidden) {
+      background:#ffffff !important;
+      border-color:#cbd5e1 !important;
+      box-shadow:0 14px 30px rgba(15,23,42,.18) !important;
+    }
+    @media screen and (max-width: 820px) {
+      #header-collapsible-body:not(.hidden) {
+        max-height:calc(100dvh - 88px - env(safe-area-inset-top)) !important;
+        padding:8px 10px calc(12px + env(safe-area-inset-bottom)) !important;
+      }
+    }
+
     /* Khi mở phần hành chính: tạm ẩn chọn nhanh và khóa các trường nhập bên ngoài. */
     body.admin-details-open .vital-quick-select,
     body.admin-details-open .patient-choice-btn,
@@ -242,6 +280,16 @@
     }
 
 
+    /* FIX: Ngăn kéo phải phủ lên header sticky và toàn bộ nội dung ứng dụng.
+       Thứ tự lớp: nội dung < backdrop < drawer < nút mở/đóng. */
+    #clinical-drawer-backdrop { z-index:90 !important; }
+    #clinical-drawer { z-index:100 !important; }
+
+    /* Ẩn thanh tiêu đề và dải liều thuốc khi đang ở chế độ xem/xuất phiếu. */
+    body.print-preview-active #app-workspace > header {
+      display: none !important;
+    }
+
     #clinical-drawer { transform:translateX(var(--drawer-hidden-x, -102%)); transition:transform .25s ease; touch-action:pan-y; }
     #clinical-drawer.open { transform:translateX(0); }
     #clinical-drawer.dragging, #clinical-drawer-open.dragging { transition:none !important; }
@@ -253,7 +301,7 @@
       border:1px solid rgba(255,255,255,.95) !important; box-shadow:0 0 0 1px rgba(255,255,255,.12) !important; color:#e2e8f0; font-size:16px;
       font-weight:500; line-height:1; opacity:.82; border-radius:var(--drawer-opener-radius, 0 7px 7px 0) !important;
       transition:opacity .12s ease, color .12s ease, background .12s ease, transform .12s ease;
-      touch-action:none; position:fixed; z-index:60;
+      touch-action:none; position:fixed; z-index:110 !important;
     }
     #clinical-drawer-open.drawer-opener-right { border-radius:12px 0 0 12px !important; }
     #clinical-drawer-open.drawer-opener-left { border-radius:0 12px 12px 0 !important; }
@@ -6788,6 +6836,7 @@
         button.classList.toggle('text-slate-300', !active);
         button.classList.toggle('hover:bg-slate-800', !active);
       });
+      document.body.classList.add('print-preview-active');
       previewModal.classList.remove('hidden');
     }
 
@@ -6816,6 +6865,7 @@
 
     function closePrintPreview() {
       document.getElementById('print-preview-modal').classList.add('hidden');
+      document.body.classList.remove('print-preview-active');
     }
 
     function confirmResetCase() {
