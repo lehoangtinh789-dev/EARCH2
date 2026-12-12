@@ -51,15 +51,16 @@
     body.light-mode .patient-choice-btn.choice-warning{color:#a16207;border-color:#fcd34d}
     body.light-mode .patient-choice-btn.choice-warning[aria-pressed="true"]{background:#fef3c7;color:#92400e;border-color:#d97706}
     @media print{.patient-choice-btn{display:none!important}}
-    .vital-quick-select{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:30;font-size:9px;margin:0;padding:0;line-height:1}
-    .vital-quick-select > summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border:1px solid #64748b;border-radius:6px;color:#cbd5e1;background:rgba(15,23,42,.94);font-weight:800;cursor:pointer;list-style:none;touch-action:manipulation}
+    .vital-quick-select{position:absolute;left:3px;top:50%;transform:translateY(-25%);z-index:30;font-size:9px}
+    .vital-quick-select > summary{display:flex;align-items:center;justify-content:center;width:16px;height:18px;min-height:0;padding:0;border:1px solid #475569;border-radius:5px;color:#cbd5e1;background:rgba(15,23,42,.88);font-weight:800;cursor:pointer;list-style:none;touch-action:manipulation}
     .vital-quick-select > summary::-webkit-details-marker{display:none}
-    .vital-quick-select > summary svg{display:block;width:13px;height:13px;transition:color .15s ease}
-    .vital-quick-select[open] > summary{border-color:#38bdf8;color:#7dd3fc;background:#0c2538}
-    .vital-quick-options{position:absolute;right:0;left:auto;top:calc(100% + 5px);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;box-sizing:border-box;width:min(100%,250px);min-width:100%;max-width:min(250px,80vw);padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
+    .vital-quick-select > summary svg{width:10px;height:10px;transition:transform .15s ease}
+    .vital-quick-select[open] > summary{border-color:#38bdf8;color:#7dd3fc}
+    .vital-quick-select[open] > summary svg{transform:rotate(180deg)}
+    .vital-quick-options{position:absolute;left:0;top:calc(100% + 5px);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;width:max-content;max-width:min(250px,80vw);padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
     .vital-quick-options button{min-width:31px;min-height:28px;padding:4px 6px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#f8fafc;font:700 11px/1.1 'Inter',sans-serif;touch-action:manipulation}
     .vital-quick-options button:active{background:#075985;border-color:#38bdf8;transform:scale(.96)}
-    body.light-mode .vital-quick-select > summary{background:#fff;color:#334155;border-color:#94a3b8;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+    body.light-mode .vital-quick-select > summary{background:#f8fafc;color:#334155;border-color:#cbd5e1}
     body.light-mode .vital-quick-options{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 8px 24px #0f172a22}
     body.light-mode .vital-quick-select[open] > summary{color:#0369a1;border-color:#0284c7}
     body.light-mode .vital-quick-options button{background:#fff;color:#0f172a;border-color:#94a3b8}
@@ -1345,9 +1346,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATT (mmHg)</label>
                 <input id="in-sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="120" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-sbp','90')" aria-label="Chọn HATT 90">90</button><button type="button" onclick="setQuickVitalValue('in-sbp','100')" aria-label="Chọn HATT 100">100</button><button type="button" onclick="setQuickVitalValue('in-sbp','110')" aria-label="Chọn HATT 110">110</button><button type="button" onclick="setQuickVitalValue('in-sbp','120')" aria-label="Chọn HATT 120">120</button><button type="button" onclick="setQuickVitalValue('in-sbp','130')" aria-label="Chọn HATT 130">130</button><button type="button" onclick="setQuickVitalValue('in-sbp','140')" aria-label="Chọn HATT 140">140</button><button type="button" onclick="setQuickVitalValue('in-sbp','150')" aria-label="Chọn HATT 150">150</button><button type="button" onclick="setQuickVitalValue('in-sbp','160')" aria-label="Chọn HATT 160">160</button></div>
                 </details>
               </div>
@@ -1355,9 +1356,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATTr (mmHg)</label>
                 <input id="in-dbp" type="number" inputmode="numeric" min="15" max="180" placeholder="75" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-dbp','50')" aria-label="Chọn HATTr 50">50</button><button type="button" onclick="setQuickVitalValue('in-dbp','60')" aria-label="Chọn HATTr 60">60</button><button type="button" onclick="setQuickVitalValue('in-dbp','70')" aria-label="Chọn HATTr 70">70</button><button type="button" onclick="setQuickVitalValue('in-dbp','80')" aria-label="Chọn HATTr 80">80</button><button type="button" onclick="setQuickVitalValue('in-dbp','90')" aria-label="Chọn HATTr 90">90</button><button type="button" onclick="setQuickVitalValue('in-dbp','100')" aria-label="Chọn HATTr 100">100</button><button type="button" onclick="setQuickVitalValue('in-dbp','110')" aria-label="Chọn HATTr 110">110</button></div>
                 </details>
               </div>
@@ -1365,9 +1366,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATB (mmHg)</label>
                 <input id="in-map" type="number" inputmode="numeric" min="15" max="220" placeholder="90" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-white focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh HATB" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-map','50')">50</button><button type="button" onclick="setQuickVitalValue('in-map','60')">60</button><button type="button" onclick="setQuickVitalValue('in-map','70')">70</button><button type="button" onclick="setQuickVitalValue('in-map','80')">80</button><button type="button" onclick="setQuickVitalValue('in-map','90')">90</button><button type="button" onclick="setQuickVitalValue('in-map','100')">100</button><button type="button" onclick="setQuickVitalValue('in-map','110')">110</button><button type="button" onclick="setQuickVitalValue('in-map','120')">120</button></div>
                 </details>
               </div>
@@ -1375,9 +1376,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-emerald-400 font-bold text-center">Mạch (l/p)</label>
                 <input id="in-hr" type="number" inputmode="numeric" min="20" max="240" placeholder="78" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-emerald-300 focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-emerald-300 focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-hr','50')" aria-label="Chọn Mạch 50">50</button><button type="button" onclick="setQuickVitalValue('in-hr','60')" aria-label="Chọn Mạch 60">60</button><button type="button" onclick="setQuickVitalValue('in-hr','70')" aria-label="Chọn Mạch 70">70</button><button type="button" onclick="setQuickVitalValue('in-hr','80')" aria-label="Chọn Mạch 80">80</button><button type="button" onclick="setQuickVitalValue('in-hr','90')" aria-label="Chọn Mạch 90">90</button><button type="button" onclick="setQuickVitalValue('in-hr','100')" aria-label="Chọn Mạch 100">100</button><button type="button" onclick="setQuickVitalValue('in-hr','110')" aria-label="Chọn Mạch 110">110</button><button type="button" onclick="setQuickVitalValue('in-hr','120')" aria-label="Chọn Mạch 120">120</button></div>
                 </details>
               </div>
@@ -1385,9 +1386,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-cyan-400 font-bold text-center">SpO₂ (%)</label>
                 <input id="in-spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="99" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-cyan-300 focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-cyan-300 focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-spo2','90')" aria-label="Chọn SpO₂ 90">90</button><button type="button" onclick="setQuickVitalValue('in-spo2','92')" aria-label="Chọn SpO₂ 92">92</button><button type="button" onclick="setQuickVitalValue('in-spo2','94')" aria-label="Chọn SpO₂ 94">94</button><button type="button" onclick="setQuickVitalValue('in-spo2','95')" aria-label="Chọn SpO₂ 95">95</button><button type="button" onclick="setQuickVitalValue('in-spo2','96')" aria-label="Chọn SpO₂ 96">96</button><button type="button" onclick="setQuickVitalValue('in-spo2','97')" aria-label="Chọn SpO₂ 97">97</button><button type="button" onclick="setQuickVitalValue('in-spo2','98')" aria-label="Chọn SpO₂ 98">98</button><button type="button" onclick="setQuickVitalValue('in-spo2','99')" aria-label="Chọn SpO₂ 99">99</button><button type="button" onclick="setQuickVitalValue('in-spo2','100')" aria-label="Chọn SpO₂ 100">100</button></div>
                 </details>
               </div>
@@ -1395,9 +1396,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-purple-400 font-bold text-center">EtCO₂ (mmHg)</label>
                 <input id="in-etco2" type="number" inputmode="numeric" min="10" max="90" placeholder="35" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-purple-300 focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-purple-300 focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-etco2','20')" aria-label="Chọn EtCO₂ 20">20</button><button type="button" onclick="setQuickVitalValue('in-etco2','25')" aria-label="Chọn EtCO₂ 25">25</button><button type="button" onclick="setQuickVitalValue('in-etco2','30')" aria-label="Chọn EtCO₂ 30">30</button><button type="button" onclick="setQuickVitalValue('in-etco2','35')" aria-label="Chọn EtCO₂ 35">35</button><button type="button" onclick="setQuickVitalValue('in-etco2','40')" aria-label="Chọn EtCO₂ 40">40</button><button type="button" onclick="setQuickVitalValue('in-etco2','45')" aria-label="Chọn EtCO₂ 45">45</button><button type="button" onclick="setQuickVitalValue('in-etco2','50')" aria-label="Chọn EtCO₂ 50">50</button><button type="button" onclick="setQuickVitalValue('in-etco2','55')" aria-label="Chọn EtCO₂ 55">55</button><button type="button" onclick="setQuickVitalValue('in-etco2','60')" aria-label="Chọn EtCO₂ 60">60</button></div>
                 </details>
               </div>
@@ -1447,9 +1448,9 @@
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-300 font-bold text-center">Nhiệt độ (°C)</label>
                 <input id="in-temperature" type="number" inputmode="decimal" min="25" max="45" step="0.1" placeholder="36.5" onchange="saveCurrentSlotVitals()"
-                  class="w-full bg-transparent text-center font-mono text-base font-bold text-white focus:outline-none pr-7" />
+                  class="w-full bg-transparent text-center font-mono text-base font-bold text-white focus:outline-none" />
                 <details class="vital-quick-select">
-                  <summary aria-label="Mở chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6"/></svg></summary>
+                  <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-temperature','35')" aria-label="Chọn Nhiệt độ 35">35</button><button type="button" onclick="setQuickVitalValue('in-temperature','35.5')" aria-label="Chọn Nhiệt độ 35.5">35.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','36')" aria-label="Chọn Nhiệt độ 36">36</button><button type="button" onclick="setQuickVitalValue('in-temperature','36.5')" aria-label="Chọn Nhiệt độ 36.5">36.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','37')" aria-label="Chọn Nhiệt độ 37">37</button><button type="button" onclick="setQuickVitalValue('in-temperature','37.5')" aria-label="Chọn Nhiệt độ 37.5">37.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','38')" aria-label="Chọn Nhiệt độ 38">38</button><button type="button" onclick="setQuickVitalValue('in-temperature','38.5')" aria-label="Chọn Nhiệt độ 38.5">38.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','39')" aria-label="Chọn Nhiệt độ 39">39</button></div>
                 </details>
               </div>
