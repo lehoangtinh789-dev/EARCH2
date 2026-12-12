@@ -483,21 +483,6 @@
       #additional-vitals-fields input { min-width:0; font-size:14px !important; }
     }
 
-    /* iPhone dọc: đưa thẻ Khí mê/MAC lên đầu, cao bằng hai ô sinh hiệu. */
-    @media screen and (max-width: 480px) and (orientation: portrait) {
-      #active-slot-vitals-grid > :nth-child(7) {
-        order: -1;
-        grid-column: 3;
-        grid-row: span 2;
-        min-height: 100%;
-      }
-      #active-slot-vitals-grid > :nth-child(-n+6) { order: 0; }
-      #active-slot-vitals-grid > :nth-child(7) > div,
-      #active-slot-vitals-grid > :nth-child(7) {
-        align-self: stretch;
-      }
-    }
-
     /* Chế độ nền sáng: đồng bộ nền, chữ, nhãn, biểu mẫu và độ tương phản */
     body.light-mode { background:#f1f5f9 !important; color:#0f172a !important; color-scheme:light; }
     body.light-mode #app-workspace { background:#f1f5f9 !important; color:#0f172a !important; }
@@ -1357,7 +1342,7 @@
             </div>
 
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
-            <div id="active-slot-vitals-grid" class="grid grid-cols-3 sm:grid-cols-7 gap-2">
+            <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
               <div class="relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-rose-400 font-bold text-center">HATT (mmHg)</label>
                 <input id="in-sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="120" onchange="saveCurrentSlotVitals()"
