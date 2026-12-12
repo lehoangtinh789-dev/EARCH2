@@ -72,30 +72,19 @@
     /* Vuốt lên để ẩn header; vuốt xuống từ mép trên để hiện lại. */
     #app-workspace > header { transition: transform .22s ease; will-change:transform; }
     #app-workspace > header.header-swipe-hidden { transform:translateY(-105%); pointer-events:none; }
-    /* Clinical Bento: nút nổi hiện header, độc lập hoàn toàn với trạng thái khóa hồ sơ. */
     #header-swipe-reveal {
-      position:fixed; top:max(0px, env(safe-area-inset-top)); left:50%;
-      transform:translateX(-50%); z-index:99999; display:none;
-      align-items:center; justify-content:center; gap:7px;
-      width:58px; height:34px; padding:0;
-      border:1px solid rgba(125,211,252,.55); border-top:0;
-      border-radius:0 0 16px 16px;
-      background:linear-gradient(145deg,rgba(15,35,55,.97),rgba(30,41,59,.96));
-      color:#bae6fd; box-shadow:0 5px 18px rgba(2,8,23,.28), inset 0 1px rgba(255,255,255,.08);
-      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-      font-size:18px; font-weight:800; line-height:1;
-      touch-action:manipulation; cursor:pointer; pointer-events:auto;
-      -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+      position:fixed; top:7px; left:50%; transform:translateX(-50%);
+      z-index:120; display:none; align-items:center; justify-content:center;
+      width:34px; height:27px; padding:0; border:1px solid rgba(125,211,252,.55);
+      border-radius:10px; background:rgba(15,23,42,.94); color:#bae6fd;
+      box-shadow:0 5px 18px rgba(2,6,23,.28), inset 0 1px 0 rgba(255,255,255,.09);
+      font-size:15px; font-weight:700; line-height:1; cursor:pointer;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
     }
     #header-swipe-reveal.visible { display:flex; }
-    #header-swipe-reveal svg { width:19px; height:19px; display:block; }
     #header-swipe-reveal:active { transform:translateX(-50%) scale(.94); }
-    #header-swipe-reveal:focus-visible { outline:2px solid #38bdf8; outline-offset:3px; }
-    body.light-mode #header-swipe-reveal {
-      background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(241,245,249,.97));
-      color:#0369a1; border-color:#7dd3fc; box-shadow:0 5px 18px rgba(15,23,42,.14), inset 0 1px #fff;
-    }
-    #app-workspace > header.header-swipe-hidden { visibility:hidden; }
+    body.light-mode #header-swipe-reveal { background:rgba(255,255,255,.96); color:#0369a1; border-color:#bae6fd; box-shadow:0 5px 18px rgba(15,23,42,.13); }
     @media (prefers-reduced-motion:reduce) { #app-workspace > header { transition:none; } }
 
     /* Header luôn phủ lên nội dung cuộn và có nền đặc để che các phần tử phía dưới. */
@@ -4016,31 +4005,16 @@
       header.dataset.swipeHideInstalled = '1';
       const reveal = document.createElement('button');
       reveal.type = 'button'; reveal.id = 'header-swipe-reveal';
-      reveal.className = 'no-print'; reveal.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/><path d="M12 3v12"/></svg>'; 
-      reveal.setAttribute('aria-expanded', 'false');
+      reveal.className = 'no-print'; reveal.textContent = '⌄';
       reveal.setAttribute('aria-label', 'Hiện thanh tiêu đề');
-      reveal.title = 'Hiện header';
-      reveal.setAttribute('aria-label', 'Hiện header');
+      reveal.title = 'Chạm hoặc vuốt xuống để hiện thanh tiêu đề';
       document.body.appendChild(reveal);
-      const show = () => {
-        header.classList.remove('header-swipe-hidden');
-        reveal.classList.remove('visible');
-        reveal.setAttribute('aria-expanded', 'true');
-      };
+      const show = () => { header.classList.remove('header-swipe-hidden'); reveal.classList.remove('visible'); };
       const hide = () => {
-        if (document.body.classList.contains('admin-details-open')) return;
         if (document.querySelector('.fixed:not(.hidden)[role="dialog"], .modal:not(.hidden)')) return;
-        header.classList.add('header-swipe-hidden');
-        reveal.classList.add('visible');
-        reveal.setAttribute('aria-expanded', 'false');
+        header.classList.add('header-swipe-hidden'); reveal.classList.add('visible');
       };
-      reveal.addEventListener('click', event => {
-        event.preventDefault(); event.stopPropagation(); show();
-      });
-      reveal.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(); }
-      });
-      reveal.addEventListener('pointerdown', event => event.stopPropagation(), {passive:true});
+      reveal.addEventListener('click', show);
       let startX=0, startY=0, tracking=false;
       document.addEventListener('touchstart', e => {
         if (!e.touches || e.touches.length !== 1) return;
@@ -4069,16 +4043,17 @@
       };
       header.addEventListener('pointerdown', event => {
         if (event.pointerType === 'mouse' || event.button !== 0) return;
-        if (event.target.closest('button, a, input, textarea, select, label, summary, [contenteditable="true"], [role="button"]')) return;
+        if (event.target.closest('button, a, input, textarea, select, label, summary, [contenteditable="true"]')) return;
         holdStartX = event.clientX;
         holdStartY = event.clientY;
         holdTriggered = false;
         clearHeaderHold();
         holdTimer = setTimeout(() => {
           holdTriggered = true;
-          if (!header.classList.contains('header-swipe-hidden')) hide();
+          if (header.classList.contains('header-swipe-hidden')) show();
+          else hide();
           if (navigator.vibrate) navigator.vibrate(25);
-        }, 650);
+        }, 600);
       }, {passive:true});
       header.addEventListener('pointermove', event => {
         if (!holdTimer) return;
@@ -6991,7 +6966,7 @@
       if (event.target.closest(
         '#record-lock-toggle, #print-action-button, ' +
         '#print-preview-modal, #archive-modal, #reset-modal, ' +
-        '#toggle-header-btn, #header-swipe-reveal, #theme-toggle-btn, ' +
+        '#toggle-header-btn, #theme-toggle-btn, #header-swipe-reveal, ' +
         '#clinical-drawer, #clinical-drawer-open, #clinical-drawer-backdrop, ' +
         'button[onclick*="openPrintPreview"], ' +
         'button[onclick*="openArchiveModal"], ' +
