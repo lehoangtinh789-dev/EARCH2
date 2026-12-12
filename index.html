@@ -805,6 +805,73 @@
     body.light-mode #universal-input-modal .universal-field { background:#fff !important; color:#0f172a !important; border-color:#cbd5e1 !important; }
     body.light-mode #universal-input-modal .universal-quick { background:#fff !important; color:#334155 !important; border-color:#cbd5e1 !important; }
 
+
+    /* iPhone dọc: bố trí thanh hành động thành một hàng cân đối, không tràn ngang. */
+    @media screen and (max-width: 480px) and (orientation: portrait) {
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+        align-items: center;
+        row-gap: 10px !important;
+      }
+
+      /* Cụm 5 nút: chia tỷ lệ theo độ dài nhãn, giữ khoảng cách đồng đều. */
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
+        display: grid !important;
+        grid-template-columns: 1.55fr .82fr .82fr .82fr .68fr;
+        align-items: stretch;
+        gap: 6px !important;
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+        padding: 0 !important;
+      }
+
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: stretch;
+        gap: 4px !important;
+        width: 100%;
+        min-width: 0 !important;
+        min-height: 44px !important;
+        height: auto;
+        padding: 6px 4px !important;
+        border-radius: 11px !important;
+        font-size: 11px !important;
+        line-height: 1.15 !important;
+        text-align: center;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+
+      #toggle-header-btn {
+        max-width: none !important;
+      }
+      #toggle-header-icon,
+      #theme-toggle-icon,
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button > span:first-child {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+      }
+      #toggle-header-text {
+        min-width: 0;
+        white-space: normal !important;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      #toggle-header-btn svg { width: 15px; height: 15px; }
+      #theme-toggle-btn svg { width: 15px; height: 15px; }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
+        max-width: 17px;
+        max-height: 17px;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
