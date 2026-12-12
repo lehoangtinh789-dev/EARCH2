@@ -318,11 +318,8 @@
 
     /* Khi phần hành chính đang mở, nút Thu gọn chỉ hiển thị biểu tượng Chevrons Up SVG đơn sắc. */
     #toggle-header-btn.header-collapse-icon-only {
-      width:38px !important;
-      min-width:38px !important;
-      height:36px !important;
-      min-height:36px !important;
-      padding:0 !important;
+      width:var(--header-toggle-width, auto) !important;
+      min-width:var(--header-toggle-width, auto) !important;
       justify-content:center !important;
       gap:0 !important;
       border-radius:10px !important;
@@ -748,6 +745,16 @@
     }
     body.light-mode .record-lock-button:hover {
       background: #f8fafc !important;
+    }
+
+    /* Chế độ sáng: ổ khóa ở trạng thái mở dùng màu Dark Green. */
+    body.light-mode .record-lock-button.is-unlocked {
+      color:#006400 !important;
+      border-color:rgba(0,100,0,.45) !important;
+      background:#ffffff !important;
+    }
+    body.light-mode .record-lock-button.is-unlocked:hover {
+      background:#f0fdf4 !important;
     }
     .record-lock-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
@@ -3737,6 +3744,10 @@
       const icon = document.getElementById('toggle-header-icon');
       if (!body) return;
       const willOpen = body.classList.contains('hidden');
+      // Ghi nhớ đúng chiều rộng nút "Mở hành chính" trước khi thay chữ bằng biểu tượng.
+      if (btn && willOpen && !btn.dataset.expandedWidth) {
+        btn.dataset.expandedWidth = `${btn.getBoundingClientRect().width}px`;
+      }
       body.classList.toggle('hidden', !willOpen);
       if (txt) txt.textContent = willOpen ? '' : 'Mở hành chính';
       if (icon) icon.innerHTML = willOpen
@@ -3747,6 +3758,14 @@
         btn.setAttribute('aria-label', willOpen ? 'Thu gọn thông tin hành chính' : 'Mở hành chính');
         btn.title = willOpen ? 'Thu gọn thông tin hành chính' : 'Mở/thu gọn thông tin hành chính';
         btn.classList.toggle('header-collapse-icon-only', willOpen);
+        if (willOpen) {
+          btn.style.width = btn.dataset.expandedWidth || '';
+          btn.style.minWidth = btn.dataset.expandedWidth || '';
+        } else {
+          btn.style.width = '';
+          btn.style.minWidth = '';
+          delete btn.dataset.expandedWidth;
+        }
       }
 
       // Chỉ cho phép nhập/chọn trong khối hành chính khi khối này đang mở.
