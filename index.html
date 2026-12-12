@@ -315,6 +315,34 @@
       #airway-notes-dropdown[open] { margin-bottom:calc(5rem + env(safe-area-inset-bottom)); }
     }
 
+
+    /* Khi phần hành chính đang mở, nút Thu gọn chỉ hiển thị biểu tượng Chevrons Up SVG đơn sắc. */
+    #toggle-header-btn.header-collapse-icon-only {
+      width:38px !important;
+      min-width:38px !important;
+      height:36px !important;
+      min-height:36px !important;
+      padding:0 !important;
+      justify-content:center !important;
+      gap:0 !important;
+      border-radius:10px !important;
+    }
+    #toggle-header-btn.header-collapse-icon-only #toggle-header-text {
+      display:none !important;
+    }
+    #toggle-header-btn.header-collapse-icon-only #toggle-header-icon {
+      display:inline-flex !important;
+      align-items:center;
+      justify-content:center;
+      color:currentColor;
+    }
+    #toggle-header-btn.header-collapse-icon-only svg {
+      width:20px !important;
+      height:20px !important;
+      display:block;
+      stroke:currentColor !important;
+    }
+
     /* Ẩn thanh tiêu đề và dải liều thuốc khi đang ở chế độ xem/xuất phiếu. */
     body.print-preview-active #app-workspace > header {
       display: none !important;
@@ -3710,9 +3738,16 @@
       if (!body) return;
       const willOpen = body.classList.contains('hidden');
       body.classList.toggle('hidden', !willOpen);
-      if (txt) txt.textContent = willOpen ? 'Thu gọn' : 'Mở hành chính';
-      if (icon) icon.innerHTML = willOpen ? '<span class="inline-block" style="transform:rotate(180deg)">⌃</span>' : svgIcon('clipboard', 16);
-      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (txt) txt.textContent = willOpen ? '' : 'Mở hành chính';
+      if (icon) icon.innerHTML = willOpen
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/><path d="m7 20 5-5 5 5"/></svg>'
+        : svgIcon('clipboard', 16);
+      if (btn) {
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        btn.setAttribute('aria-label', willOpen ? 'Thu gọn thông tin hành chính' : 'Mở hành chính');
+        btn.title = willOpen ? 'Thu gọn thông tin hành chính' : 'Mở/thu gọn thông tin hành chính';
+        btn.classList.toggle('header-collapse-icon-only', willOpen);
+      }
 
       // Chỉ cho phép nhập/chọn trong khối hành chính khi khối này đang mở.
       document.body.classList.toggle('admin-details-open', willOpen);
