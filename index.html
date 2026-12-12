@@ -285,6 +285,36 @@
     #clinical-drawer-backdrop { z-index:90 !important; }
     #clinical-drawer { z-index:100 !important; }
 
+
+    /* Chế độ xem/xuất phiếu: ẩn hoàn toàn ngăn kéo và nút mở nổi. */
+    body.print-preview-active #clinical-drawer,
+    body.print-preview-active #clinical-drawer-backdrop,
+    body.print-preview-active #clinical-drawer-open {
+      display:none !important;
+      visibility:hidden !important;
+      pointer-events:none !important;
+    }
+
+    /* Dropdown đường truyền không bị cắt; chừa khoảng cho thanh điều hướng cố định dưới đáy. */
+    #airway-notes-dropdown { position:relative; z-index:2; overflow:visible !important; }
+    #airway-notes-dropdown[open] { z-index:35; }
+    #airway-notes-dropdown[open] > div {
+      display:grid !important;
+      max-height:none !important;
+      height:auto !important;
+      overflow:visible !important;
+    }
+    #section-monitoring, #section-monitoring > div,
+    #section-monitoring .bg-or-panel { overflow:visible; }
+    @media (max-width:1023px) {
+      #app-workspace main { padding-bottom:calc(7.5rem + env(safe-area-inset-bottom)) !important; }
+      #active-slot-toolbar, #chart-container, #event-vent-card {
+        scroll-margin-top:110px !important;
+        scroll-margin-bottom:105px !important;
+      }
+      #airway-notes-dropdown[open] { margin-bottom:calc(5rem + env(safe-area-inset-bottom)); }
+    }
+
     /* Ẩn thanh tiêu đề và dải liều thuốc khi đang ở chế độ xem/xuất phiếu. */
     body.print-preview-active #app-workspace > header {
       display: none !important;
@@ -1662,7 +1692,7 @@
         </div>
 
         <!-- Card Thanh Sự Kiện (Event Timeline) & Thông số Máy thở / Đường thở -->
-        <div class="bg-or-panel border border-or-border rounded-2xl p-3 shadow-xl">
+        <div id="event-vent-card" class="bg-or-panel border border-or-border rounded-2xl p-3 shadow-xl scroll-mt-28">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Mốc sự kiện phẫu thuật & Gây mê (1 chạm)</span>
             <span class="text-[11px] text-slate-400">Tự động gắn giờ mốc đang chọn hoặc tùy chỉnh</span>
@@ -3720,12 +3750,19 @@
       });
     })();
 
+    let mobileMonitoringStep = 0;
+
     function mobileJumpTo(target) {
       if (target === 'monitoring') {
-        const el = document.getElementById('section-monitoring');
+        const steps = ['active-slot-toolbar', 'chart-container', 'event-vent-card'];
+        const isPhone = window.matchMedia('(max-width: 767px)').matches;
+        const targetId = isPhone ? steps[mobileMonitoringStep % steps.length] : 'section-monitoring';
+        const el = document.getElementById(targetId);
+        mobileMonitoringStep = isPhone ? (mobileMonitoringStep + 1) % steps.length : 0;
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
+      mobileMonitoringStep = 0;
       switchRightTab(target);
       const panelEl = document.getElementById('section-meds-fluids');
       if (panelEl) panelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6432,6 +6469,10 @@
     }
 
     function openPrintPreview() {
+      // Không để ngăn kéo/nút mở nổi xuất hiện trong chế độ xem và xuất phiếu.
+      if (document.getElementById('clinical-drawer')?.classList.contains('open')) {
+        toggleClinicalDrawer(false);
+      }
       const sheetMode = document.getElementById('printable-sheet');
       if (sheetMode) {
         sheetMode.classList.toggle('print-mode-bw', printColorMode === 'bw');
@@ -7329,6 +7370,19 @@
       if (close) close();
       else overlay.classList.add('hidden');
     }, true);
+
+
+    // Trên iPhone/iPad, mở danh sách đường truyền đầy đủ và cuộn vừa đủ để không bị thanh đáy che.
+    document.getElementById('airway-notes-dropdown')?.addEventListener('toggle', function () {
+      if (!this.open) return;
+      requestAnimationFrame(() => {
+        const rect = this.getBoundingClientRect();
+        const safeBottom = window.innerHeight - 100;
+        if (rect.bottom > safeBottom) {
+          window.scrollBy({ top: rect.bottom - safeBottom + 16, behavior: 'smooth' });
+        }
+      });
+    });
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
