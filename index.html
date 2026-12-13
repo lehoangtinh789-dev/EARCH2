@@ -38,6 +38,25 @@
     }
   </script>
   <style>
+
+    /* Bộ chọn chế độ thở dạng nút tròn tối giản và popover nổi. */
+    .vent-mode-trigger{width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px dashed #14b8a6;background:transparent;color:#5eead4;font:800 11px/1 'Inter',sans-serif;cursor:pointer;touch-action:manipulation}
+    .vent-mode-trigger.has-mode{border-style:solid;border-width:1.5px;background:rgba(13,148,136,.12)}
+    .vent-mode-menu{position:absolute;left:0;top:calc(100% + 7px);z-index:150;min-width:142px;padding:5px;border:1px solid #475569;border-radius:11px;background:#0f172a;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+    .vent-mode-menu button{width:100%;min-height:31px;padding:5px 8px;border:0;border-radius:7px;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;color:#e2e8f0;font-size:11px;font-weight:600;cursor:pointer}
+    .vent-mode-menu button:hover{background:#1e293b}
+    .vent-mode-menu button b{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:50%;font-size:10px}
+    .vent-mode-menu .vent-mode-clear{border-top:1px solid #334155;margin-top:4px;padding-top:8px;color:#fda4af}
+    .vent-field-disabled{opacity:.42;filter:grayscale(.65)}
+    #vent-mode-tooltip{white-space:normal}
+    body.light-mode #vent-mode-tooltip{background:rgba(255,255,255,.97);color:#1e293b;border-color:#0d9488;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+    body.light-mode .vent-mode-trigger{color:#0f766e;border-color:#0f766e}
+    body.light-mode .vent-mode-trigger.has-mode{background:#ecfeff}
+    body.light-mode .vent-mode-menu{background:#fff;border-color:#cbd5e1;box-shadow:0 12px 28px rgba(15,23,42,.18)}
+    body.light-mode .vent-mode-menu button{color:#334155}
+    body.light-mode .vent-mode-menu button:hover{background:#f1f5f9}
+    body.light-mode .vent-mode-menu .vent-mode-clear{border-color:#e2e8f0;color:#be123c}
+    @media print{#vent-mode-picker{display:none!important}}
     .patient-choice-btn{border:1px solid #475569;border-radius:8px;padding:6px 9px;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:700;line-height:1.25;transition:background .15s,border-color .15s}
     .patient-choice-btn[aria-pressed="true"]{background:#075985;border-color:#38bdf8;color:#fff;box-shadow:0 0 0 1px #38bdf8 inset}
     .patient-choice-btn.choice-danger{border-color:#be123c;color:#fda4af}
@@ -1031,6 +1050,47 @@
     body.light-mode #app-workspace button[class*="bg-fuchsia-"],
     body.light-mode #app-workspace button[class*="bg-pink-"] { color:#6d28d9 !important; border-color:#7c3aed !important; }
     body.light-mode #app-workspace button[class*="bg-lime-"] { color:#4d7c0f !important; border-color:#65a30d !important; }
+
+    /* Nền sáng: các khung/nút nhấn màu trong cài đặt, lưu trữ và thanh in
+       chuyển sang trắng, giữ màu viền nhận diện; giao diện tối không đổi. */
+    body.light-mode #app-workspace details.mb-2.rounded-lg.border-slate-700.bg-slate-950\/70,
+    body.light-mode #archive-modal button[class*="bg-"],
+    body.light-mode #print-preview-toolbar .print-preview-action,
+    body.light-mode #print-preview-toolbar #print-mode-group,
+    body.light-mode #print-preview-toolbar .print-mode-option {
+      background:#ffffff !important;
+      box-shadow:none !important;
+    }
+    body.light-mode #app-workspace details.mb-2.rounded-lg.border-slate-700.bg-slate-950\/70 {
+      border-color:#0284c7 !important;
+    }
+    body.light-mode #archive-modal button[onclick*="export"],
+    body.light-mode #archive-modal button[onclick*="Backup"] {
+      color:#047857 !important; border:1px solid #059669 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action[onclick*="openSignaturePad"] {
+      color:#6d28d9 !important; border:1px solid #7c3aed !important;
+    }
+    body.light-mode #archive-modal button[onclick*="import"],
+    body.light-mode #archive-modal button[onclick*="click()"],
+    body.light-mode #print-preview-toolbar #print-mode-color {
+      color:#0369a1 !important; border:1px solid #0284c7 !important;
+    }
+    body.light-mode #archive-modal button[onclick*="deleteAll"],
+    body.light-mode #archive-modal button[onclick*="delete"] {
+      color:#be123c !important; border:1px solid #e11d48 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action[onclick*="closePrintPreview"] {
+      color:#475569 !important; border:1px solid #cbd5e1 !important;
+    }
+    body.light-mode #print-preview-toolbar #print-action-button {
+      color:#047857 !important; border:1px solid #059669 !important;
+    }
+    body.light-mode #print-preview-toolbar #print-mode-bw {
+      color:#334155 !important; border:1px solid #cbd5e1 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action:hover,
+    body.light-mode #archive-modal button[class*="bg-"]:hover { background:#f8fafc !important; }
     /* Các thẻ thuốc sinh động theo nhóm ISO: nền trắng, viền/chữ theo màu nhóm. */
     body.light-mode #drug-grid button[class*="bg-yellow-"],
     body.light-mode #drug-grid button[class*="bg-sky-"],
@@ -1893,6 +1953,17 @@
                   class="text-[11px] bg-teal-950/70 hover:bg-teal-900/80 border border-teal-500/40 text-teal-200 font-semibold px-2.5 py-1 rounded-lg active:scale-95 transition">
                   ↺ Lấy mốc trước
                 </button>
+                <div id="vent-mode-picker" class="relative shrink-0">
+                  <button id="vent-mode-trigger" type="button" onclick="toggleVentModeMenu()"
+                    class="vent-mode-trigger" aria-label="Chọn chế độ thở" aria-haspopup="true" aria-expanded="false">--</button>
+                  <div id="vent-mode-menu" class="vent-mode-menu hidden" role="menu">
+                    <button type="button" role="menuitem" onclick="setVentMode('S')"><b>S</b><span>Tự thở</span></button>
+                    <button type="button" role="menuitem" onclick="setVentMode('M')"><b>M</b><span>Bóp tay</span></button>
+                    <button type="button" role="menuitem" onclick="setVentMode('A')"><b>A</b><span>Hỗ trợ</span></button>
+                    <button type="button" role="menuitem" onclick="setVentMode('C')"><b>C</b><span>Kiểm soát</span></button>
+                    <button type="button" role="menuitem" class="vent-mode-clear" onclick="setVentMode('')">Xóa (--)</button>
+                  </div>
+                </div>
               </div>
               <div class="grid grid-cols-5 gap-1.5 w-full sm:w-[410px]">
                 <div class="bg-slate-800/80 px-1.5 py-1 rounded-lg border border-slate-700/80 flex flex-col items-center">
@@ -1928,6 +1999,7 @@
           <!-- Canvas Biểu Đồ Sinh Hiệu Tương Tác -->
           <div id="chart-container" class="relative w-full h-[250px] sm:h-[365px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden cursor-crosshair">
             <canvas id="vitals-canvas" class="w-full h-full block"></canvas>
+            <div id="vent-mode-tooltip" class="hidden pointer-events-none absolute z-30 max-w-[min(320px,85vw)] rounded-lg border border-teal-500/60 bg-slate-950/95 px-2.5 py-2 text-[10px] font-semibold leading-relaxed text-slate-100 shadow-xl"></div>
           </div>
           <div id="chart-additional-vitals" class="mt-1"></div>
           <p class="text-[11px] text-slate-400 mt-1.5 flex items-center justify-between">
@@ -1952,6 +2024,10 @@
             <button onclick="stampEvent('Đặt NKQ', '🔵')"
               class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
               <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đặt NKQ
+            </button>
+            <button onclick="stampEvent('Gây tê', '🔵')"
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
+              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/></svg> Gây tê
             </button>
             <button onclick="stampEvent('Rạch da', '🔴')"
               class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
@@ -1986,9 +2062,11 @@
               <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Tên máy gây mê / máy thở</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
-                <option value="Drager">Drager</option>
+                <option value="Draeger">Draeger</option>
                 <option value="GE HealthCare">GE HealthCare</option>
                 <option value="Mindray">Mindray</option>
+                <option value="Penlon">Penlon</option>
+                <option value="Loewenstein Medical">Loewenstein Medical</option>
                 <option value="Khác">Khác</option>
               </select>
               <div id="vent-machine-other-wrap" class="hidden mt-1.5">
@@ -2821,6 +2899,10 @@
       const fields = [...document.querySelectorAll('#universal-modal-fields [data-modal-field]')];
       const result = {};
       for (const el of fields) {
+        if (el.type === 'checkbox') {
+          result[el.dataset.modalField] = !!el.checked;
+          continue;
+        }
         if (el.required && !String(el.value).trim()) { el.focus(); el.reportValidity?.(); return; }
         result[el.dataset.modalField] = el.value;
       }
@@ -2836,14 +2918,22 @@
       const host=document.getElementById('universal-modal-fields'); host.innerHTML='';
       fields.forEach((f,i)=>{
         const wrap=document.createElement('div');
-        const label=document.createElement('label'); label.className='block text-xs font-bold text-slate-300 mb-1'; label.textContent=f.label||f.name; label.htmlFor='universal-field-'+i; wrap.append(label);
         const el=document.createElement(f.type==='textarea'?'textarea':'input');
-        if(f.type!=='textarea') el.type=['text','number','time'].includes(f.type)?f.type:'text';
+        if(f.type!=='textarea') el.type=['text','number','time','checkbox'].includes(f.type)?f.type:'text';
         else el.rows=f.rows||4;
         el.id='universal-field-'+i; el.dataset.modalField=f.name; el.className='universal-field';
-        el.value=f.value==null?'':String(f.value); el.placeholder=f.placeholder||''; el.required=!!f.required;
-        if(f.type==='number'){if(f.step!=null)el.step=f.step;if(f.min!=null)el.min=f.min;if(f.max!=null)el.max=f.max;}
-        wrap.append(el);
+        if(f.type==='checkbox') {
+          el.checked=f.checked!==false;
+          el.className='h-4 w-4 rounded border-slate-500 accent-sky-500 shrink-0';
+          const label=document.createElement('label');
+          label.className='flex items-center gap-3 rounded-xl border border-slate-600/70 bg-slate-800/60 px-3 py-3 text-sm font-semibold text-slate-100 cursor-pointer';
+          label.htmlFor=el.id; label.append(el,document.createTextNode(f.label||f.name)); wrap.append(label);
+        } else {
+          const label=document.createElement('label'); label.className='block text-xs font-bold text-slate-300 mb-1'; label.textContent=f.label||f.name; label.htmlFor=el.id; wrap.append(label);
+          el.value=f.value==null?'':String(f.value); el.placeholder=f.placeholder||''; el.required=!!f.required;
+          if(f.type==='number'){if(f.step!=null)el.step=f.step;if(f.min!=null)el.min=f.min;if(f.max!=null)el.max=f.max;}
+          wrap.append(el);
+        }
         if(f.quick?.length){const row=document.createElement('div');row.className='flex flex-wrap gap-1.5 mt-2';f.quick.forEach(q=>{const b=document.createElement('button');b.type='button';b.className='universal-quick';b.textContent=String(q.label??q.value);b.addEventListener('click',()=>{el.value=String(q.value);el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();});row.append(b);});wrap.append(row);}
         host.append(wrap);
       });
@@ -2927,6 +3017,7 @@
     ];
 
     const PRESET_OTHER_EVENTS = [
+      { label: 'Gây tê', icon: '🔵' },
       { label: 'Khởi mê', icon: '🟢' },
       { label: 'Đặt Mask thanh quản (LMA)', icon: '🔵' },
       { label: 'Kẹp mạch máu', icon: '🔴' },
@@ -3169,7 +3260,7 @@
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
-        ventilatorMachine: 'Drager',
+        ventilatorMachine: 'Draeger',
         ventilatorMachineOther: '',
         timeStep: 5,
         yAxisStep: 10,
@@ -3220,6 +3311,7 @@
     let selectedDrugForModal = null;
     let selectedChartSlotIndex = null;
     let selectedChartMacSlotIndex = null;
+    let selectedChartEventId = null;
 
     function loadState() {
       try {
@@ -3268,6 +3360,14 @@
 
     function saveState() {
       try {
+        // Chuẩn hóa dữ liệu cũ: chỉ lưu bốn chế độ được hỗ trợ, không tạo lại chế độ V.
+        if (Array.isArray(state.slots)) {
+          state.slots.forEach(slot => {
+            if (!slot) return;
+            const mode = String(slot.ventMode || '').toUpperCase();
+            slot.ventMode = ['S','M','A','C'].includes(mode) ? mode : '';
+          });
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (activeArchiveId) {
           const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
@@ -4544,7 +4644,12 @@
           document.activeElement === canvas) {
         event.preventDefault();
         const idx = selectedChartSlotIndex ?? state.activeSlotIndex;
-        clearChartSlotVitals(idx, true).then(() => { selectedChartSlotIndex = null; });
+        const eventId = selectedChartEventId;
+        deleteChartQuickSelection(idx, eventId).then(() => {
+          selectedChartEventId = null;
+          selectedChartSlotIndex = null;
+          document.getElementById('vitals-canvas')?.focus({preventScroll:true});
+        });
       }
     }, true);
 
@@ -4820,6 +4925,26 @@
       document.getElementById('in-slot-pi').value = slot.pi ?? '';
       document.getElementById('in-slot-peep').value = slot.peep ?? '';
       document.getElementById('in-slot-fio2').value = slot.fio2 ?? '';
+      const mode = ['S','M','A','C'].includes(String(slot.ventMode || '').toUpperCase()) ? String(slot.ventMode).toUpperCase() : '';
+      const modeButton = document.getElementById('vent-mode-trigger');
+      if (modeButton) {
+        modeButton.textContent = mode || '--';
+        modeButton.classList.toggle('has-mode', !!mode);
+        modeButton.setAttribute('aria-label', mode ? `Chế độ thở ${mode}` : 'Chọn chế độ thở');
+      }
+      const restrictiveMode = mode === 'S' || mode === 'M';
+      ['in-slot-vt','in-slot-pi','in-slot-peep'].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.disabled = restrictiveMode || !!state.isLocked;
+        input.placeholder = restrictiveMode ? '--' : ({'in-slot-vt':'450','in-slot-pi':'14','in-slot-peep':'5'}[id]);
+        input.closest('div')?.classList.toggle('vent-field-disabled', restrictiveMode);
+        if (restrictiveMode) input.value = '';
+      });
+      ['in-slot-rr','in-slot-fio2'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.disabled = !!state.isLocked;
+      });
 
       const bpRedToggle = document.getElementById('bp-red-toggle');
       if (bpRedToggle) {
@@ -4849,6 +4974,31 @@
       if (details) details.open = false;
       saveCurrentSlotVitals();
     }
+
+    function toggleVentModeMenu(force) {
+      const menu = document.getElementById('vent-mode-menu');
+      const trigger = document.getElementById('vent-mode-trigger');
+      if (!menu || !trigger) return;
+      const open = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !open);
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+    function setVentMode(mode) {
+      if (state.isLocked) return;
+      const normalized = ['S','M','A','C'].includes(String(mode).toUpperCase()) ? String(mode).toUpperCase() : '';
+      const idx = state.activeSlotIndex, slot = state.slots[idx];
+      if (!slot) return;
+      const next = { ...slot, ventMode: normalized };
+      if (normalized === 'S' || normalized === 'M') { next.vt = null; next.pi = null; next.peep = null; }
+      state.slots[idx] = next;
+      toggleVentModeMenu(false);
+      updateActiveSlotUI(); drawVitalsChart(); saveState();
+    }
+    document.addEventListener('pointerdown', event => {
+      const picker = document.getElementById('vent-mode-picker');
+      if (picker && !picker.contains(event.target)) toggleVentModeMenu(false);
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleVentModeMenu(false); });
 
     function saveCurrentSlotVitals() {
       const idx = state.activeSlotIndex;
@@ -4880,10 +5030,11 @@
         cvp: isNaN(cvp) ? null : cvp,
         temperature: isNaN(temperature) ? null : temperature,
         mac: mac,
-        vt: isNaN(vt) ? null : vt,
+        ventMode: ['S','M','A','C'].includes(String(state.slots[idx].ventMode || '').toUpperCase()) ? String(state.slots[idx].ventMode).toUpperCase() : '',
+        vt: (state.slots[idx].ventMode === 'S' || state.slots[idx].ventMode === 'M') ? null : (isNaN(vt) ? null : vt),
         rr: isNaN(rr) ? null : rr,
-        pi: isNaN(pi) ? null : pi,
-        peep: isNaN(peep) ? null : peep,
+        pi: (state.slots[idx].ventMode === 'S' || state.slots[idx].ventMode === 'M') ? null : (isNaN(pi) ? null : pi),
+        peep: (state.slots[idx].ventMode === 'S' || state.slots[idx].ventMode === 'M') ? null : (isNaN(peep) ? null : peep),
         fio2: isNaN(fio2) ? null : fio2
       };
 
@@ -4906,31 +5057,33 @@
 
     function inheritVentToCurrentSlot() {
       const idx = state.activeSlotIndex;
-      const current = state.slots[idx];
-      if (!current) return;
-      const ventKeys = ['vt', 'rr', 'pi', 'peep', 'fio2'];
-      const found = findNearestPreviousSlotWithData(idx, ventKeys);
-      if (!found) {
-        showToast('Không có thông số máy thở ở các mốc quá khứ để kế thừa', 'error');
+      // Tìm ngược qua các mốc trống; một mốc có chế độ hoặc ít nhất một thông số máy thở được xem là có dữ liệu.
+      let sourceIndex = -1;
+      for (let i = idx - 1; i >= 0; i--) {
+        const candidate = state.slots[i];
+        if (!candidate) continue;
+        const mode = String(candidate.ventMode || '').toUpperCase();
+        const hasVentData = ['S','M','A','C'].includes(mode) ||
+          ['vt','rr','pi','peep','fio2'].some(key => hasSlotValue(candidate[key]));
+        if (hasVentData) { sourceIndex = i; break; }
+      }
+      if (sourceIndex < 0) {
+        showToast('Không có mốc máy thở có dữ liệu ở phía trước để kế thừa', 'error');
         return;
       }
-      const next = { ...current };
-      let copied = false;
-      ventKeys.forEach(key => {
-        if (!hasSlotValue(next[key]) && hasSlotValue(found.slot[key])) {
-          next[key] = found.slot[key];
-          copied = true;
-        }
-      });
-      if (!copied) {
-        showToast('Các thông số máy thở tại mốc hiện tại đã có dữ liệu', 'error');
-        return;
+      const previous = state.slots[sourceIndex], current = state.slots[idx] || {};
+      const mode = ['S','M','A','C'].includes(String(previous.ventMode || '').toUpperCase())
+        ? String(previous.ventMode).toUpperCase() : '';
+      state.slots[idx] = {
+        ...current, ventMode: mode,
+        vt: previous.vt ?? null, rr: previous.rr ?? null,
+        pi: previous.pi ?? null, peep: previous.peep ?? null, fio2: previous.fio2 ?? null
+      };
+      if (['S','M'].includes(mode)) {
+        state.slots[idx].vt = null; state.slots[idx].pi = null; state.slots[idx].peep = null;
       }
-      state.slots[idx] = next;
-      updateActiveSlotUI();
-      drawVitalsChart();
-      saveState();
-      showToast(`Đã kế thừa thông số máy thở từ ${getSlotTimeLabel(found.index)} → ${getSlotTimeLabel(idx)}`);
+      updateActiveSlotUI(); drawVitalsChart(); saveState();
+      showToast(`Đã lấy chế độ thở và toàn bộ thông số từ ${getSlotTimeLabel(sourceIndex)} → ${getSlotTimeLabel(idx)}`);
     }
 
     function clonePreviousVitals() {
@@ -5312,6 +5465,36 @@
         }
       });
 
+      // Tính lại chuỗi marker trên toàn bộ hồ sơ: bỏ qua mốc trống,
+      // chỉ đánh dấu mốc đầu tiên có chế độ và mỗi lần chế độ khác
+      // với mốc gần nhất đứng trước có dữ liệu chế độ thở.
+      const ventModeColors = {S:'#0d9488',M:'#d97706',A:'#0284c7',C:'#7c3aed'};
+      const ventModeMarkerIndices = new Set();
+      let lastNonEmptyVentMode = '';
+      state.slots.forEach((slot, globalIdx) => {
+        const mode = String(slot?.ventMode || '').trim().toUpperCase();
+        if (!['S','M','A','C'].includes(mode)) return; // Mốc trống: bỏ qua, không reset trạng thái.
+        if (mode !== lastNonEmptyVentMode) ventModeMarkerIndices.add(globalIdx);
+        lastNonEmptyVentMode = mode;
+      });
+      const visibleVentMarkers = [];
+      visibleSlots.forEach((slot, localIdx) => {
+        const globalIdx = startIdx + localIdx;
+        const mode = String(slot?.ventMode || '').trim().toUpperCase();
+        if (ventModeMarkerIndices.has(globalIdx) && ['S','M','A','C'].includes(mode)) {
+          visibleVentMarkers.push({mode,x:xForSlot(slot,localIdx)});
+        }
+      });
+      ctx.save();
+      visibleVentMarkers.forEach(({mode,x}) => {
+        const markerColor = isPrintMode && printColorMode === 'bw' ? '#000000' : ventModeColors[mode];
+        ctx.beginPath(); ctx.arc(x,66,7.5,0,Math.PI*2);
+        ctx.fillStyle=colors.bg; ctx.fill(); ctx.strokeStyle=markerColor; ctx.lineWidth=1; ctx.stroke();
+        ctx.fillStyle=markerColor; ctx.font='bold 9px "Inter",sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(mode,x,66);
+      });
+      ctx.restore();
+
       function drawLineSeries(getter, strokeColor, dashed = false) {
         ctx.save();
         ctx.strokeStyle = strokeColor;
@@ -5480,7 +5663,7 @@
 
       // Nền tối mờ, chữ sáng và đường gióng nét đứt từ nhãn về đúng mốc thời gian.
       eventLabels.forEach(({ x, left, right, boxWidth, row, rawLabel, barColor }) => {
-        const labelY = 5 + row * 14;
+        const labelY = 5 + row * 13;
         const labelCenterX = left + boxWidth / 2;
         const labelBottom = labelY + labelHeight;
 
@@ -5638,6 +5821,64 @@
       return true;
     }
 
+    async function deleteChartQuickSelection(slotIndex, eventId = null) {
+      if (state.isLocked) return false;
+      const idx = Number(slotIndex);
+      const slot = state.slots[idx];
+      if (!slot) return false;
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature']
+        .some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
+      let targetEvent = eventId !== null
+        ? state.events.find(item => String(item.id) === String(eventId))
+        : null;
+      if (!targetEvent) {
+        targetEvent = state.events.find(item => findClosestSlotIndexForTime(item.time, false) === idx) || null;
+      }
+      const hasEvent = !!targetEvent;
+      if (!hasVitals && !hasEvent) {
+        showToast('Mốc này không có dấu hiệu sinh tồn hoặc marker sự kiện để xóa', 'error');
+        return false;
+      }
+
+      let deleteVitals = hasVitals;
+      let deleteEvent = hasEvent;
+      if (hasVitals && hasEvent) {
+        const result = await openUniversalModal({
+          title: 'Chọn nội dung cần xóa',
+          message: `Tại mốc ${getSlotTimeLabel(idx)} đang có cả dấu hiệu sinh tồn và marker sự kiện. Chọn một hoặc cả hai nội dung để xóa.`,
+          confirmText: 'Xóa mục đã chọn',
+          fields: [
+            { name:'deleteVitals', type:'checkbox', label:'Xóa dấu hiệu sinh tồn', checked:true },
+            { name:'deleteEvent', type:'checkbox', label:`Xóa marker “${targetEvent.label}”`, checked:true }
+          ]
+        });
+        if (result === null) return false;
+        deleteVitals = !!result.deleteVitals;
+        deleteEvent = !!result.deleteEvent;
+        if (!deleteVitals && !deleteEvent) {
+          showToast('Chưa chọn nội dung cần xóa', 'error');
+          return false;
+        }
+      } else {
+        const description = hasVitals
+          ? `Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`
+          : `Xóa marker “${targetEvent.label}” lúc ${targetEvent.time}?`;
+        const confirmed = await openUniversalConfirm(description, {
+          title: hasVitals ? 'Xác nhận xóa dấu hiệu sinh tồn' : 'Xác nhận xóa mốc sự kiện',
+          confirmText:'Xóa', danger:true
+        });
+        if (!confirmed) return false;
+      }
+
+      if (deleteVitals && hasVitals) await clearChartSlotVitals(idx, false);
+      if (deleteEvent && hasEvent) {
+        removeEvent(targetEvent.id);
+        if (String(selectedChartEventId) === String(targetEvent.id)) selectedChartEventId = null;
+      }
+      document.getElementById('vitals-canvas')?.focus({preventScroll:true});
+      return true;
+    }
+
     async function deleteGasMacAtSlot(slotIndex) {
       if (state.isLocked) return false;
       const idx = Number(slotIndex);
@@ -5674,6 +5915,29 @@
         let nearest = 0, best = Infinity;
         offsets.forEach((offset, idx) => { const d = Math.abs(offset - targetOffset); if (d < best) { best = d; nearest = idx; } });
         return nearest;
+      };
+      const getVentModeSlotFromEvent = (e) => {
+        const rect=canvas.getBoundingClientRect(), px=e.clientX-rect.left, py=e.clientY-rect.top;
+        if (Math.abs(py-66)>11) return null;
+        const padLeft=42,padRight=16,plotW=Math.max(1,rect.width-padLeft-padRight);
+        const step=parseInt(state.timeStep,10)||5;
+        const offsets=state.slots.map((slot,idx)=>Number(slot.minuteOffset??idx*step));
+        const maxOffset=Math.max(step,...offsets);
+        let best=null,bestDistance=Infinity;
+        state.slots.forEach((slot,idx)=>{
+          const mode=String(slot.ventMode||'').toUpperCase();
+          if(!['S','A','C','M'].includes(mode))return;
+          const prev=idx>0?String(state.slots[idx-1]?.ventMode||'').toUpperCase():'';
+          if(mode===prev)return;
+          const x=padLeft+offsets[idx]/maxOffset*plotW,d=Math.abs(px-x);
+          if(d<=12&&d<bestDistance){best=idx;bestDistance=d;}
+        });
+        return best;
+      };
+      const ventModeSummary = slot => {
+        const names={S:'Tự thở',M:'Bóp tay',A:'Hỗ trợ',C:'Kiểm soát'};
+        const mode=String(slot.ventMode||'').toUpperCase();
+        return `${mode||'--'} · ${names[mode]||'Chưa chọn'} | Vt ${slot.vt??'--'} · f ${slot.rr??'--'} · Pi ${slot.pi??'--'} · PEEP ${slot.peep??'--'} · FiO₂ ${slot.fio2??'--'}%`;
       };
       const getGasMacSlotFromEvent = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -5770,10 +6034,35 @@
         if (longPressTimer) window.clearTimeout(longPressTimer);
         longPressTimer = null;
       }));
+      const modeTooltip = document.getElementById('vent-mode-tooltip');
+      canvas.addEventListener('pointermove', e => {
+        const modeIdx=getVentModeSlotFromEvent(e);
+        if (modeTooltip && modeIdx !== null) {
+          modeTooltip.textContent = `${getSlotTimeLabel(modeIdx)} · ${ventModeSummary(state.slots[modeIdx])}`;
+          const host=canvas.parentElement, hostRect=host.getBoundingClientRect();
+          modeTooltip.style.left=`${Math.max(6,Math.min(hostRect.width-220,e.clientX-hostRect.left+10))}px`;
+          modeTooltip.style.top=`${Math.max(4,e.clientY-hostRect.top-42)}px`;
+          modeTooltip.classList.remove('hidden');
+        } else if (modeTooltip && e.pointerType !== 'touch') modeTooltip.classList.add('hidden');
+      });
+      canvas.addEventListener('pointerleave', () => modeTooltip?.classList.add('hidden'));
       canvas.addEventListener('click', (e) => {
+        const modeIdx=getVentModeSlotFromEvent(e);
+        if(modeIdx!==null){
+          selectedChartSlotIndex=modeIdx; selectedChartEventId=null; selectedChartMacSlotIndex=null;
+          selectSlot(modeIdx); canvas.focus({preventScroll:true});
+          if (modeTooltip) {
+            modeTooltip.textContent = `${getSlotTimeLabel(modeIdx)} · ${ventModeSummary(state.slots[modeIdx])}`;
+            modeTooltip.style.left = '8px'; modeTooltip.style.top = '8px';
+            modeTooltip.classList.remove('hidden');
+            window.setTimeout(() => modeTooltip.classList.add('hidden'), 3200);
+          }
+          return;
+        }
         const gasIdx = getGasMacSlotFromEvent(e);
         if (gasIdx !== null) {
           selectedChartMacSlotIndex = gasIdx;
+          selectedChartEventId = null;
           selectedChartSlotIndex = gasIdx;
           selectSlot(gasIdx);
           drawVitalsChart();
@@ -5783,9 +6072,11 @@
         selectedChartMacSlotIndex = null;
         const markerIdx = getVitalMarkerSlotFromEvent(e);
         const hitEvent = markerIdx === null ? getEventFromEvent(e) : null;
+        selectedChartEventId = hitEvent ? hitEvent.id : null;
         const idx = markerIdx !== null ? markerIdx : (hitEvent ? findClosestSlotIndexForTime(hitEvent.time, false) : getSlotFromEvent(e));
         selectedChartSlotIndex = idx;
         selectSlot(idx);
+        if (hitEvent) showToast(`Đã chọn mốc “${hitEvent.label}” · nhấn Delete để xóa`);
         canvas.focus({ preventScroll: true });
       });
       canvas.addEventListener('dblclick', async (e) => {
@@ -5797,9 +6088,17 @@
       });
       canvas.addEventListener('keydown', async (e) => {
         if (state.isLocked || !['Delete','Backspace'].includes(e.key)) return;
-        if (selectedChartMacSlotIndex === null) return;
+        if (selectedChartMacSlotIndex !== null) {
+          e.preventDefault();
+          await deleteGasMacAtSlot(selectedChartMacSlotIndex);
+          return;
+        }
         e.preventDefault();
-        await deleteGasMacAtSlot(selectedChartMacSlotIndex);
+        const idx = selectedChartSlotIndex ?? state.activeSlotIndex;
+        await deleteChartQuickSelection(idx, selectedChartEventId);
+        selectedChartEventId = null;
+        selectedChartSlotIndex = null;
+        canvas.focus({preventScroll:true});
       });
       canvas.addEventListener('pointerup', (e) => {
         if (e.pointerType !== 'touch') return;
@@ -6004,7 +6303,7 @@
         central: document.getElementById('airway-note-central').value,
         arterial: document.getElementById('airway-note-arterial').value
       };
-      state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Drager';
+      state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Draeger';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
       saveState();
     }
@@ -7747,10 +8046,10 @@
       document.getElementById('vent-peep').value = v.peep || '';
       document.getElementById('vent-fio2').value = v.fio2 || '';
       const machineSelect = document.getElementById('vent-machine');
-      if (machineSelect) machineSelect.value = state.ventilatorMachine || 'Drager';
+      if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || 'Draeger');
       const machineOther = document.getElementById('vent-machine-other');
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
-      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Drager') !== 'Khác');
+      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Draeger') !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
       const airwayChecks = state.airwayNoteChecks || {};
       document.getElementById('airway-check-peripheral').checked = !!airwayChecks.peripheral;
