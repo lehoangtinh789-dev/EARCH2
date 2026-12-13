@@ -2740,7 +2740,7 @@
       </div>
       <p class="text-xs sm:text-sm text-slate-300 mb-3">Dùng ngón tay, bút cảm ứng hoặc chuột để ký trong khung bên dưới.</p>
       <div class="rounded-xl overflow-hidden border-2 border-dashed border-slate-500 bg-white">
-        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair;display:block;width:100%;height:auto;max-width:100%;user-select:none;-webkit-user-select:none">
+        <svg id="signature-pad-svg" style="touch-action:none; -webkit-user-select:none; user-select:none;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair;display:block;width:100%;height:auto;max-width:100%;user-select:none;-webkit-user-select:none">
           <path d="M20 190 H700" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
           <g id="signature-pad-preview-paths" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></g>
           <path id="signature-pad-current-path" d="" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7907,24 +7907,37 @@
     let signatureActivePointerId = null;
     let signatureCurrentPointerType = 'mouse';
 
-    // Nét cảm ứng: tốc độ cao làm nét mảnh, tốc độ thấp làm nét đậm.
-    // Áp lực bút được phối hợp khi trình duyệt cung cấp giá trị hợp lệ.
+    // Streamline + dynamic brush: EMA cho tọa độ và độ dày, áp dụng cho cả chuột và cảm ứng.
     function signaturePointWithStyle(event, point) {
       const now = Number(event.timeStamp) || performance.now();
       const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
-      let speed = 0;
-      if (previous) {
-        const dt = Math.max(1, now - (previous.time || now));
-        speed = Math.hypot(point.x - previous.x, point.y - previous.y) / dt;
-      }
-      const speedWidth = 4.9 - Math.min(1, speed / 1.35) * 2.65;
+      if (!previous) return { ...point, width: 3.2, time: now };
+
+      const dt = Math.max(1, now - (previous.time || now));
+      const rawDistance = Math.hypot(point.x - previous.x, point.y - previous.y);
+      // Bỏ mẫu quá sát để giảm rung vi mô, nhưng vẫn giữ điểm cuối ở pointerup.
+      if (rawDistance < 0.32) return null;
+
+      // EMA thích ứng nhẹ theo thời gian: giảm rung nhưng không tạo cảm giác trễ bút.
+      const alpha = Math.max(0.24, Math.min(0.48, 1 - Math.exp(-dt / 11)));
+      const x = previous.x + (point.x - previous.x) * alpha;
+      const y = previous.y + (point.y - previous.y) * alpha;
+      const distance = Math.hypot(x - previous.x, y - previous.y);
+      const speed = distance / dt;
+
+      // Tốc độ cao -> mảnh; tốc độ thấp -> đậm. Pressure chỉ tham gia khi thực sự có dữ liệu.
+      const speedWidth = 5.15 - Math.min(1, speed / 1.55) * 2.95;
       const pressure = Number(event.pressure);
-      const hasPressure = Number.isFinite(pressure) && pressure > 0.05 && pressure <= 1;
-      const pressureWidth = hasPressure ? 2.15 + pressure * 3.1 : 3.65;
-      const width = signatureCurrentPointerType === 'mouse'
-        ? 3.2
-        : Math.max(1.65, Math.min(5.8, speedWidth * 0.68 + pressureWidth * 0.32));
-      return { ...point, width, time: now };
+      const hasPressure = (event.pointerType === 'pen' || event.pointerType === 'touch')
+        && Number.isFinite(pressure) && pressure > 0.05 && pressure <= 1;
+      const pressureWidth = hasPressure ? 1.75 + pressure * 3.35 : speedWidth;
+      const targetWidth = Math.max(1.65, Math.min(5.7,
+        hasPressure ? speedWidth * 0.68 + pressureWidth * 0.32 : speedWidth));
+      const priorWidth = Number(previous.width) || 3.2;
+      const widthAlpha = Math.max(0.18, Math.min(0.38, alpha * 0.72));
+      const width = Math.max(1.65, Math.min(5.7,
+        priorWidth + (targetWidth - priorWidth) * widthAlpha));
+      return { x, y, width, time: now };
     }
 
     // Chaikin một vòng: làm dịu góc gấp nhưng giữ nguyên hai đầu nét ký.
@@ -7967,8 +7980,13 @@
         left.push([p.x + nx * half, p.y + ny * half]);
         right.push([p.x - nx * half, p.y - ny * half]);
       });
-      const coords = [...left, ...right.reverse()];
-      return `M${coords.map(([x,y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' L')} Z`;
+      const last = points[points.length - 1];
+      const first = points[0];
+      const fmt = ([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`;
+      const leftForward = left.map(fmt).join(' L');
+      const rightBackward = [...right].reverse().map(fmt).join(' L');
+      // Q qua tâm ở hai đầu tạo đầu nét bo tròn, tránh cảm giác bị cắt vuông.
+      return `M${leftForward} Q${last.x.toFixed(2)},${last.y.toFixed(2)} ${fmt(right[right.length - 1])} L${rightBackward.replace(/^.*? L/, '')} Q${first.x.toFixed(2)},${first.y.toFixed(2)} ${fmt(left[0])} Z`;
     }
 
     function openSignaturePad() {
@@ -8031,16 +8049,13 @@
       const host = document.getElementById('signature-pad-preview-paths');
       if (!host) return;
       host.innerHTML = signatureWorkingPaths.map(d => d.endsWith(' Z')
-        ? `<path d="${d}" fill="#111827" stroke="none"/>`
+        ? `<path d="${d}" fill="#111827" stroke="none" fill-rule="nonzero"/>`
         : `<path d="${d}" fill="none"/>`).join('');
       const current = document.getElementById('signature-pad-current-path');
       if (current) {
-        const touchMode = signatureCurrentPointerType !== 'mouse';
-        current.setAttribute('d', touchMode
-          ? signatureVariableWidthPath(signatureCurrentPoints)
-          : signaturePointsToPath(signatureCurrentPoints));
-        current.setAttribute('fill', touchMode ? '#111827' : 'none');
-        current.setAttribute('stroke', touchMode ? 'none' : '#111827');
+        current.setAttribute('d', signatureVariableWidthPath(signatureCurrentPoints));
+        current.setAttribute('fill', '#111827');
+        current.setAttribute('stroke', 'none');
       }
     }
 
@@ -8066,7 +8081,7 @@
       const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
       host.innerHTML = paths.length
         ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => d.endsWith(' Z')
-            ? `<path d="${d}" fill="#111827" stroke="none"/>`
+            ? `<path d="${d}" fill="#111827" stroke="none" fill-rule="nonzero"/>`
             : `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
         : '';
     }
@@ -8076,16 +8091,17 @@
       if (!svg || svg.dataset.bound === '1') return;
       svg.dataset.bound = '1';
 
-      const appendPointerSamples = event => {
+      const appendPointerSamples = (event, forceLast = false) => {
         const samples = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
-        const batch = samples && samples.length ? samples : [event];
+        const batch = samples && samples.length ? [...samples] : [event];
+        // Pointerup có thể chứa tọa độ cuối chưa từng xuất hiện trong pointermove.
+        if (forceLast && batch[batch.length - 1] !== event) batch.push(event);
         for (const sample of batch) {
           const point = signaturePointFromEvent(sample);
           const styledPoint = signaturePointWithStyle(sample, point);
+          if (!styledPoint) continue;
           const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
-          // Loại mẫu trùng do thiết bị phát nhiều pointermove cùng tọa độ,
-          // nhưng không bỏ các mẫu nhỏ cần thiết để giữ nét ký nhanh.
-          if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 0.08) {
+          if (!previous || Math.hypot(styledPoint.x - previous.x, styledPoint.y - previous.y) >= 0.32) {
             signatureCurrentPoints.push(styledPoint);
           }
         }
@@ -8111,13 +8127,11 @@
 
       const finish = event => {
         if (!signatureDrawing || (event && event.pointerId !== signatureActivePointerId)) return;
-        if (event && event.type === 'pointerup') appendPointerSamples(event);
+        if (event && event.type === 'pointerup') appendPointerSamples(event, true);
         if (event) event.preventDefault();
         signatureDrawing = false;
         signatureActivePointerId = null;
-        const d = signatureCurrentPointerType !== 'mouse'
-          ? signatureVariableWidthPath(signatureCurrentPoints)
-          : signaturePointsToPath(signatureCurrentPoints);
+        const d = signatureVariableWidthPath(signatureCurrentPoints);
         if (d) signatureWorkingPaths.push(d);
         signatureCurrentPoints = [];
         renderSignaturePadPaths();
