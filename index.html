@@ -711,8 +711,6 @@
         padding: 0 !important;
         z-index: 2;
       }
-      #record-lock-toggle { min-height: 34px !important; width: 38px; height: 34px; padding: 3px !important; }
-      #record-lock-icon { width: 20px; height: 20px; }
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
         flex-wrap: nowrap;
         align-items: center;
@@ -901,51 +899,6 @@
     body.light-mode #app-workspace #events-list > span:hover {
       background-color:#f8fafc !important;
     }
-      .record-lock-button {
-      width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid; border-radius: 12px; padding: 0; cursor: pointer;
-      background: transparent; transition: background-color .15s ease, color .15s ease, border-color .15s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Mở khóa = xanh; đang khóa = đỏ */
-    .record-lock-button.is-unlocked { color: #34d399; border-color: rgba(52,211,153,.55); background: rgba(6,78,59,.24); }
-    .record-lock-button.is-unlocked:hover { background: rgba(6,78,59,.42); }
-    .record-lock-button.is-locked { color: #fb7185; border-color: rgba(251,113,133,.55); background: rgba(136,19,55,.22); }
-    .record-lock-button.is-locked:hover { background: rgba(136,19,55,.4); }
-    /* Chế độ sáng: nền nút biểu tượng ổ khóa luôn màu trắng, giữ màu biểu tượng xanh/đỏ. */
-    body.light-mode .record-lock-button,
-    body.light-mode .record-lock-button.is-unlocked,
-    body.light-mode .record-lock-button.is-locked {
-      background: #ffffff !important;
-    }
-    body.light-mode .record-lock-button:hover {
-      background: #f8fafc !important;
-    }
-
-    /* Chế độ sáng: ổ khóa ở trạng thái mở dùng màu Dark Green. */
-    body.light-mode .record-lock-button.is-unlocked {
-      color:#006400 !important;
-      border-color:rgba(0,100,0,.45) !important;
-      background:#ffffff !important;
-    }
-    body.light-mode .record-lock-button.is-unlocked:hover {
-      background:#f0fdf4 !important;
-    }
-    .record-lock-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
-/* iPhone portrait: align the record lock with the title row, not in a separate top row. */
-@media screen and (max-width: 480px) and (orientation: portrait) {
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
-    row-gap: 8px !important;
-  }
-  #app-workspace > header .record-lock-button {
-    width: 38px;
-    height: 38px;
-    margin-left: auto;
-    align-self: center;
-  }
-}
-
 /* iPhone dọc: giữ toàn bộ tab điều hướng trên cùng một hàng ngang. */
 @media screen and (max-width: 480px) and (orientation: portrait) {
   #app-workspace > nav {
@@ -1298,6 +1251,28 @@
     #app-workspace > header select, #app-workspace > header [contenteditable="true"] {
       -webkit-user-select:text; user-select:text;
     }
+
+    #chart-column-context-menu {
+      position:fixed; z-index:2147483600; width:min(286px,calc(100vw - 16px));
+      padding:10px; border:1px solid #475569; border-radius:12px;
+      background:#0f172a; color:#e2e8f0; box-shadow:0 14px 36px rgba(0,0,0,.38);
+      font:12px 'Inter',sans-serif; touch-action:manipulation;
+    }
+    #chart-column-context-menu.hidden { display:none !important; }
+    .chart-context-title { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:800; margin-bottom:8px; }
+    #chart-context-time { color:#fbbf24; font:700 11px 'JetBrains Mono',monospace; white-space:nowrap; }
+    .chart-context-scope-label { display:block; margin:0 0 4px; color:#94a3b8; font-size:10px; font-weight:700; }
+    #chart-context-scope { width:100%; min-height:34px; padding:5px 7px; border:1px solid #475569; border-radius:7px; background:#1e293b; color:inherit; font-size:11px; }
+    .chart-context-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:9px; }
+    .chart-context-actions button { min-width:0; min-height:36px; padding:5px 3px; border:1px solid #64748b; border-radius:7px; background:#1e293b; color:#f8fafc; font-size:11px; font-weight:800; }
+    .chart-context-actions button:disabled { opacity:.35; }
+    .chart-context-actions button[data-action="delete"] { border-color:#be123c; color:#fda4af; }
+    .chart-context-actions button[data-action="cancel"] { color:#cbd5e1; }
+    body.light-mode #chart-column-context-menu { background:#fff; color:#1e293b; border-color:#cbd5e1; box-shadow:0 14px 36px rgba(15,23,42,.2); }
+    body.light-mode #chart-context-scope { background:#f8fafc; color:#1e293b; border-color:#cbd5e1; }
+    body.light-mode .chart-context-actions button { background:#fff; color:#334155; border-color:#cbd5e1; }
+    body.light-mode .chart-context-actions button[data-action="delete"] { color:#be123c; border-color:#fda4af; }
+    @media print { #chart-column-context-menu { display:none !important; } }
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -1401,17 +1376,7 @@
             <p class="hidden sm:block text-[11px] text-slate-400">Chuẩn nhãn ISO 26825 • Tối ưu thao tác 1 chạm</p>
             <p class="text-[9px] leading-tight text-slate-500 font-normal tracking-wide">© 2026 LEHOANGTINH. All rights reserved.</p>
           </div>
-          <button id="record-lock-toggle" type="button" onclick="toggleRecordLock()"
-            class="record-lock-button is-unlocked shrink-0 ml-auto" aria-label="Mở khóa chỉnh sửa" title="Mở khóa chỉnh sửa"
-            aria-pressed="false">
-            <svg id="record-lock-icon" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-              <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-              <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
+</div>
 
         <!-- Nút thu/mở hành chính trên mobile & Nút hành động -->
         <div class="flex items-center gap-1.5 sm:gap-2">
@@ -2073,8 +2038,8 @@
 
           <!-- Thông số máy thở cùng hàng với tên máy; 4 lựa chọn bàn giao nằm trên một hàng ở màn hình rộng -->
           <div class="mb-2 grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl border border-teal-500/30 bg-slate-900/60 p-2">
-            <div class="md:col-span-3 min-w-0">
-              <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Tên máy gây mê / máy thở</label>
+            <div class="md:col-span-2 min-w-0">
+              <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Máy gây mê</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
                 <option value="Draeger">Draeger</option>
@@ -2089,6 +2054,15 @@
                 <input id="vent-machine-other" type="text" placeholder="Tên máy gây mê"
                   onchange="saveVentAndNotes()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" />
               </div>
+            </div>
+            <div class="md:col-span-1 min-w-0">
+              <label for="vent-mode-select" class="block text-[10px] font-semibold text-teal-300 mb-1">Kiểu thở</label>
+              <select id="vent-mode-select" onchange="saveVentAndNotes()"
+                class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-2 text-xs text-white">
+                <option value="">--</option>
+                <option value="PVC">PVC</option>
+                <option value="VCV">VCV</option>
+              </select>
             </div>
 
             <div class="md:col-span-9 grid grid-cols-5 gap-1.5 bg-slate-900/80 p-2 rounded-xl border border-slate-800 min-w-0">
@@ -2823,6 +2797,7 @@
         <div>Tư thế: <strong id="print-pt-position">---</strong></div>
         <div>Tình trạng dạ dày: <strong id="print-pt-stomach" class="text-rose-700">---</strong></div>
         <div>Tính chất phẫu thuật: <strong id="print-pt-urgency">---</strong></div>
+        <div class="col-span-3">Dị ứng: <strong id="print-pt-allergy">Chưa ghi nhận</strong></div>
         <div class="col-span-4">Chẩn đoán & Phẫu thuật: <strong id="print-pt-surgery">---</strong></div>
         <div id="print-team-summary" class="col-span-4 pt-1 border-t border-slate-300 text-[11px]"></div>
         <div id="print-anesthesia-summary" class="col-span-4 text-[11px]"></div>
@@ -2934,7 +2909,7 @@
       fields.forEach((f,i)=>{
         const wrap=document.createElement('div');
         const el=document.createElement(f.type==='textarea'?'textarea':'input');
-        if(f.type!=='textarea') el.type=['text','number','time','checkbox'].includes(f.type)?f.type:'text';
+        if(f.type!=='textarea') el.type=['text','number','time','date','checkbox'].includes(f.type)?f.type:'text';
         else el.rows=f.rows||4;
         el.id='universal-field-'+i; el.dataset.modalField=f.name; el.className='universal-field';
         if(f.type==='checkbox') {
@@ -3270,13 +3245,13 @@
         },
         startTime: getRoundedCurrentDateTime().slice(11, 16),
         startDateTime: getRoundedCurrentDateTime(),
-        isLocked: false,
         signaturePaths: [],
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
         ventilatorMachine: 'Draeger',
         ventilatorMachineOther: '',
+        ventilatorMode: '',
         timeStep: 5,
         yAxisStep: 10,
         activeSlotIndex: 0,
@@ -3341,13 +3316,13 @@
             index: idx,
             minuteOffset: Number.isFinite(Number(slot.minuteOffset)) ? Number(slot.minuteOffset) : idx * legacyStep
           }));
-          merged.events = Array.isArray(parsed.events) ? parsed.events.map(ev => ({
-            ...ev,
-            time: ev.time || '',
-            minuteOffset: Number.isFinite(Number(ev.minuteOffset))
-              ? Number(ev.minuteOffset)
-              : (typeof ev.slotIndex === 'number' ? ev.slotIndex * legacyStep : null)
-          })) : [];
+          merged.events = Array.isArray(parsed.events) ? parsed.events.map(ev => {
+            const minuteOffset = Number.isFinite(Number(ev.minuteOffset)) ? Number(ev.minuteOffset) : (typeof ev.slotIndex === 'number' ? ev.slotIndex * legacyStep : null);
+            const start = new Date(String(merged.startDateTime || getRoundedCurrentDateTime()).slice(0,16));
+            const eventDate = Number.isFinite(Number(minuteOffset)) ? new Date(start.getTime() + Number(minuteOffset) * 60000) : start;
+            const date = ev.date || `${eventDate.getFullYear()}-${String(eventDate.getMonth()+1).padStart(2,'0')}-${String(eventDate.getDate()).padStart(2,'0')}`;
+            return { ...ev, time: ev.time || '', date, minuteOffset };
+          }) : [];
           merged.patient = { ...getInitialState().patient, ...(parsed.patient || {}) };
           merged.medicationReminders = Array.isArray(parsed.medicationReminders) ? parsed.medicationReminders : [];
           if (!merged.patient.diagnosis && !merged.patient.procedure && merged.patient.surgery) {
@@ -3777,20 +3752,51 @@
       return h * 60 + m;
     }
 
-    function findClosestSlotIndexForTime(timeStr, expandSlots = true) {
-      const targetMins = timeToMinutes(timeStr);
-      const startMins = timeToMinutes(state.startTime || '08:00');
-      let diffMins = targetMins - startMins;
-      if (diffMins < -12 * 60) diffMins += 24 * 60;
-      if (diffMins < 0) diffMins = 0;
+    function getLocalDateTime(dateValue, timeValue) {
+      const [y, m, d] = String(dateValue || '').split('-').map(Number);
+      const [hh, mm] = String(timeValue || '').split(':').map(Number);
+      if (![y,m,d,hh,mm].every(Number.isFinite)) return null;
+      const value = new Date(y, m - 1, d, hh, mm, 0, 0);
+      return Number.isFinite(value.getTime()) ? value : null;
+    }
+
+    function getDateForTimeNearSlot(timeStr, referenceIndex = state.activeSlotIndex) {
+      const safeIndex = Math.max(0, Math.min(state.slots.length - 1, Number(referenceIndex) || 0));
+      const ref = getSlotDateTimeParts(safeIndex);
+      const refDate = getLocalDateTime(ref.date, ref.time);
+      const baseRaw = String(state.startDateTime || getRoundedCurrentDateTime()).slice(0,16);
+      const [baseDate, baseTime] = baseRaw.split('T');
+      const chartStart = getLocalDateTime(baseDate, baseTime);
+      const [hh, mm] = String(timeStr || '').split(':').map(Number);
+      if (!refDate || !chartStart || !Number.isFinite(hh) || !Number.isFinite(mm)) return ref.date;
+      // Chọn ngày gần cột đang đứng nhất, nhưng tuyệt đối không trước giờ bắt đầu biểu đồ.
+      const candidates = [-1,0,1,2].map(dayDelta => {
+        const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + dayDelta, hh, mm);
+        return d;
+      }).filter(d => d.getTime() >= chartStart.getTime());
+      candidates.sort((a,b) => Math.abs(a.getTime()-refDate.getTime()) - Math.abs(b.getTime()-refDate.getTime()));
+      const candidate = candidates[0] || new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()+1, hh, mm);
+      return `${candidate.getFullYear()}-${String(candidate.getMonth()+1).padStart(2,'0')}-${String(candidate.getDate()).padStart(2,'0')}`;
+    }
+
+    function getMinuteOffsetForDateTime(dateValue, timeValue) {
+      const baseRaw = String(state.startDateTime || getRoundedCurrentDateTime()).slice(0,16);
+      const [baseDate, baseTime] = baseRaw.split('T');
+      const base = getLocalDateTime(baseDate, baseTime);
+      const target = getLocalDateTime(dateValue, timeValue);
+      return base && target ? Math.round((target.getTime() - base.getTime()) / 60000) : NaN;
+    }
+
+    function findClosestSlotIndexForDateTime(dateValue, timeValue, expandSlots = true) {
+      const diffMins = getMinuteOffsetForDateTime(dateValue, timeValue);
+      if (!Number.isFinite(diffMins) || diffMins < 0) return 0;
       if (expandSlots && state.slots.length) {
-        const last = state.slots[state.slots.length - 1];
-        const step = parseInt(state.timeStep, 10) || 5;
-        while (Number(last.minuteOffset ?? 0) < diffMins) {
+        const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
+        while (Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) < diffMins) {
           const offset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) + step;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
-            sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, mac:'',
-            vt:null, rr:null, pi:null, peep:null, fio2:null });
+            bpRed:true, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
+            rso2:null, cvp:null, temperature:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
         }
       }
       let best = 0, bestDiff = Infinity;
@@ -3801,6 +3807,14 @@
       return best;
     }
 
+    function findClosestSlotIndexForTime(timeStr, expandSlots = true) {
+      // Tương thích dữ liệu cũ chỉ có HH:mm: giờ nhỏ hơn giờ bắt đầu được hiểu là ngày kế tiếp.
+      const start = String(state.startDateTime || getRoundedCurrentDateTime()).slice(0,16);
+      const [startDate, startTime] = start.split('T');
+      const date = getDateForTimeNearSlot(timeStr, 0) || startDate;
+      return findClosestSlotIndexForDateTime(date, timeStr, expandSlots);
+    }
+
     function getSlotTimeLabel(index) {
       const slot = state.slots[index];
       const offset = Number(slot?.minuteOffset ?? index * (parseInt(state.timeStep, 10) || 5));
@@ -3809,6 +3823,8 @@
       const mm = (totalMins % 60).toString().padStart(2, '0');
       return `${hh}:${mm}`;
     }
+
+    function getSlotDateLabel(index) { return getSlotDateTimeParts(index).date; }
 
     function updateTimeStepButtonsLabel(step) {
       const addBtn = document.getElementById('add-slot-step-btn');
@@ -3823,11 +3839,10 @@
       updateTimeStepButtonsLabel(step);
       state.events.forEach(ev => {
         if (ev.time) {
-          const start = timeToMinutes(state.startTime || '08:00');
-          let offset = timeToMinutes(ev.time) - start;
-          if (offset < -720) offset += 1440;
-          ev.minuteOffset = Math.max(0, offset);
-          ev.slotIndex = findClosestSlotIndexForTime(ev.time, false);
+          const eventDate = ev.date || getDateForTimeNearSlot(ev.time, ev.slotIndex || 0);
+          ev.date = eventDate;
+          ev.minuteOffset = getMinuteOffsetForDateTime(eventDate, ev.time);
+          ev.slotIndex = findClosestSlotIndexForDateTime(eventDate, ev.time, false);
         }
       });
       updateActiveSlotUI();
@@ -4532,10 +4547,11 @@
       if (startInput) startInput.value = rounded;
       state.events.forEach(ev => {
         if (Number.isFinite(Number(ev.minuteOffset))) {
-          const total = timeToMinutes(state.startTime) + Number(ev.minuteOffset);
-          ev.time = `${String(Math.floor((total / 60) % 24)).padStart(2,'0')}:${String(total % 60).padStart(2,'0')}`;
+          const eventDateTime = new Date(new Date(rounded).getTime() + Number(ev.minuteOffset) * 60000);
+          ev.date = `${eventDateTime.getFullYear()}-${String(eventDateTime.getMonth()+1).padStart(2,'0')}-${String(eventDateTime.getDate()).padStart(2,'0')}`;
+          ev.time = `${String(eventDateTime.getHours()).padStart(2,'0')}:${String(eventDateTime.getMinutes()).padStart(2,'0')}`;
         }
-        ev.slotIndex = findClosestSlotIndexForTime(ev.time, false);
+        ev.slotIndex = findClosestSlotIndexForDateTime(ev.date || getDateForTimeNearSlot(ev.time,0), ev.time, false);
       });
       updateActiveSlotUI();
       renderEvents();
@@ -4576,15 +4592,6 @@
       if (offset < 0) { updateActiveSlotUI(); showToast('Mốc đang chọn không thể trước thời điểm bắt đầu biểu đồ.', 'error'); return; }
 
       let index = state.slots.findIndex(slot => Number(slot.minuteOffset) === offset);
-      if (state.isLocked && index < 0) {
-        // Khi phiếu đã khóa, chỉ chuyển đến cột gần nhất; không tự tạo dữ liệu mới.
-        let bestDiff = Infinity;
-        state.slots.forEach((slot, i) => {
-          const slotOffset = Number(slot.minuteOffset ?? i * (parseInt(state.timeStep,10)||5));
-          const diff = Math.abs(slotOffset - offset);
-          if (diff < bestDiff) { bestDiff = diff; index = i; }
-        });
-      } else if (!state.isLocked) {
         // Mở rộng liên tục toàn bộ trục thời gian đến ngày/giờ được chọn,
         // kể cả khi đích đã tồn tại từ phiên bản cũ nhưng các cột trung gian bị thiếu.
         // Không chỉ thêm một cột ở đích: phải tạo đủ mọi mốc trung gian theo
@@ -4616,9 +4623,8 @@
           .sort((a, b) => Number(a.minuteOffset) - Number(b.minuteOffset));
         state.slots.forEach((slot, i) => { slot.index = i; });
         index = state.slots.findIndex(slot => Number(slot.minuteOffset) === offset);
-      }
       if (index >= 0) state.activeSlotIndex = index;
-      state.events.forEach(ev => { ev.slotIndex = findClosestSlotIndexForTime(ev.time, false); });
+      state.events.forEach(ev => { ev.date = ev.date || getDateForTimeNearSlot(ev.time,0); ev.slotIndex = findClosestSlotIndexForDateTime(ev.date, ev.time, false); });
       updateActiveSlotUI();
       drawVitalsChart();
       saveState();
@@ -4679,34 +4685,48 @@
       showToast(`+${step}p → Mốc ${getSlotTimeLabel(nextIdx)}`);
     }
 
-    function removeLastTimeSlot() {
+    function slotHasRecordedData(slot, index) {
+      if (!slot) return false;
+      const ignored = new Set(['index','minuteOffset','bpRed']);
+      if (Object.entries(slot).some(([key, value]) => !ignored.has(key) && value !== null && value !== undefined && value !== '' && value !== false)) return true;
+      if ((state.events || []).some(ev => Number(ev.slotIndex) === index || Number(ev.minuteOffset) === Number(slot.minuteOffset))) return true;
+      const dateTime = getSlotDateTimeParts(index);
+      if ((state.bolusLogs || []).some(log => {
+        const d = log.date || getDateForTimeNearSlot(log.time, 0);
+        return getMinuteOffsetForDateTime(d, log.time) === Number(slot.minuteOffset);
+      })) return true;
+      return false;
+    }
+
+    async function removeLastTimeSlot() {
       const step = parseInt(state.timeStep, 10) || 5;
       if (state.slots.length <= 2) {
         showToast('Bảng theo dõi cần giữ tối thiểu 2 cột thời gian', 'error');
         return;
       }
-
-      const removedTime = getSlotTimeLabel(state.slots.length - 1);
-      state.slots.pop();
-      state.slots.forEach((s, idx) => {
-        s.index = idx;
-      });
-
-      const maxIdx = state.slots.length - 1;
-      if (state.activeSlotIndex > maxIdx) {
-        state.activeSlotIndex = maxIdx;
+      const lastIndex = state.slots.length - 1;
+      const removedTime = getSlotTimeLabel(lastIndex);
+      const removedDate = getSlotDateLabel(lastIndex);
+      if (slotHasRecordedData(state.slots[lastIndex], lastIndex)) {
+        const ok = await openUniversalConfirm(
+          `Cột cuối ${removedTime} ngày ${removedDate} đã có dữ liệu. Bạn có chắc chắn muốn xóa toàn bộ dữ liệu tại cột này không?`,
+          { title: 'Xác nhận xóa cột có dữ liệu', confirmText: 'Xóa cột', danger: true }
+        );
+        if (!ok) return;
       }
-
+      state.slots.pop();
+      state.slots.forEach((slot, idx) => { slot.index = idx; });
+      const maxIdx = state.slots.length - 1;
+      if (state.activeSlotIndex > maxIdx) state.activeSlotIndex = maxIdx;
       state.events.forEach(ev => {
-        if (ev.time) ev.slotIndex = findClosestSlotIndexForTime(ev.time, false);
+        if (Number.isFinite(Number(ev.minuteOffset))) {
+          let best=0, bestDiff=Infinity;
+          state.slots.forEach((slot, idx) => { const d=Math.abs(Number(slot.minuteOffset)-Number(ev.minuteOffset)); if(d<bestDiff){best=idx;bestDiff=d;} });
+          ev.slotIndex=best;
+        }
       });
-
-      updateActiveSlotUI();
-      renderEvents();
-      calculateDurations();
-      drawVitalsChart();
-      saveState();
-      showToast(`−${step}p → Đã xóa cột ${removedTime}`);
+      updateActiveSlotUI(); renderEvents(); calculateDurations(); drawVitalsChart(); saveState();
+      showToast(`−${step}p → Đã xóa cột ${removedTime} ngày ${removedDate}`);
     }
 
     function selectVolatileAgent(agentName) {
@@ -4785,7 +4805,6 @@
         }
         return; // Enter giữ hành vi xác nhận mặc định của nút đang focus.
       }
-      if (state.isLocked) return;
       if (event.code === 'Space' || event.key === ' ') {
         if (document.activeElement === canvas) {
           event.preventDefault(); openChartQuickActions(state.activeSlotIndex);
@@ -5097,28 +5116,24 @@
       ['in-slot-vt','in-slot-pi','in-slot-peep'].forEach(id => {
         const input = document.getElementById(id);
         if (!input) return;
-        input.disabled = restrictiveMode || !!state.isLocked;
+        input.disabled = restrictiveMode;
         input.placeholder = restrictiveMode ? '--' : ({'in-slot-vt':'450','in-slot-pi':'14','in-slot-peep':'5'}[id]);
         input.closest('div')?.classList.toggle('vent-field-disabled', restrictiveMode);
         if (restrictiveMode) input.value = '';
       });
       ['in-slot-rr','in-slot-fio2'].forEach(id => {
         const input = document.getElementById(id);
-        if (input) input.disabled = !!state.isLocked;
+        if (input) input.disabled = false;
       });
 
       const bpRedToggle = document.getElementById('bp-red-toggle');
       if (bpRedToggle) {
         bpRedToggle.checked = slot.bpRed !== false; // Dữ liệu cũ mặc định giữ màu đỏ.
-        bpRedToggle.disabled = !!state.isLocked;
+        bpRedToggle.disabled = false;
       }
     }
 
     function setCurrentBpRed(isRed) {
-      if (state.isLocked) {
-        updateActiveSlotUI();
-        return;
-      }
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       state.slots[idx].bpRed = !!isRed;
@@ -5127,7 +5142,6 @@
     }
 
     function setQuickVitalValue(inputId, value) {
-      if (state.isLocked) return;
       const input = document.getElementById(inputId);
       if (!input) return;
       input.value = String(value);
@@ -5177,7 +5191,6 @@
       }
     }
     function setVentMode(mode) {
-      if (state.isLocked) return;
       const normalized = ['S','M','A','C'].includes(String(mode).toUpperCase()) ? String(mode).toUpperCase() : '';
       const idx = state.activeSlotIndex, slot = state.slots[idx];
       if (!slot) return;
@@ -5561,6 +5574,23 @@
       const xForOffset = (offset) => padLeft + ((Number(offset) - chartStartOffset) / maxOffset) * plotW;
       const xForSlot = (slot, idx) => xForOffset(Number(slot.minuteOffset ?? (startIdx + idx) * stepMinutes));
       const colW = plotW * stepMinutes / maxOffset;
+      // Highlight nhẹ cột đang được thao tác bằng menu chuột phải/chạm giữ.
+      if (!isPrintMode && canvas.id === 'vitals-canvas' &&
+          Number.isInteger(chartContextSlotIndex) &&
+          chartContextSlotIndex >= startIdx && chartContextSlotIndex <= endIdx) {
+        const local = chartContextSlotIndex - startIdx;
+        const x = xForSlot(visibleSlots[local], local);
+        ctx.save();
+        ctx.fillStyle = 'rgba(56,189,248,0.10)';
+        ctx.fillRect(Math.max(padLeft, x - Math.max(8, colW / 2)), padTop,
+          Math.min(width - padRight, x + Math.max(8, colW / 2)) - Math.max(padLeft, x - Math.max(8, colW / 2)),
+          height - padTop - 50);
+        ctx.strokeStyle = 'rgba(56,189,248,0.55)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(x,padTop); ctx.lineTo(x,height-50); ctx.stroke();
+        ctx.restore();
+      }
 
       // Xếp nhãn Khí mê/MAC thành nhiều tầng trên cả màn hình và bản in.
       const gasLabelLaneByIndex = new Map();
@@ -5915,7 +5945,6 @@
     }
     function openChartQuickActions(slotIndex) {
       // Khi khóa chỉnh sửa, không mở hộp thao tác nhanh từ biểu đồ.
-      if (state.isLocked) return;
       selectSlot(slotIndex);
       selectedChartSlotIndex = slotIndex;
       document.getElementById('quick-action-time').textContent = getSlotTimeLabel(slotIndex);
@@ -5927,7 +5956,7 @@
     }
     function focusChartNavigation() {
       const canvas = document.getElementById('vitals-canvas');
-      if (canvas && !state.isLocked) canvas.focus({ preventScroll: true });
+      if (canvas) canvas.focus({ preventScroll: true });
     }
     function closeChartQuickActions(returnToChart = true) {
       const modal = document.getElementById('chart-quick-actions');
@@ -5966,7 +5995,6 @@
 
     // Xóa riêng nhóm dữ liệu tại cột đang chọn; không ảnh hưởng nhóm còn lại.
     async function clearCurrentSlotVitals() {
-      if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       if (!(await openUniversalConfirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
@@ -5982,7 +6010,6 @@
     }
 
     async function clearCurrentSlotVent() {
-      if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       if (!(await openUniversalConfirm(`Xóa toàn bộ thông số máy thở tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
@@ -5996,7 +6023,6 @@
     }
 
     async function clearChartSlotVitals(slotIndex, askConfirmation = true) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
@@ -6015,7 +6041,6 @@
     }
 
     async function deleteChartQuickSelection(slotIndex, eventId = null) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
@@ -6073,7 +6098,6 @@
     }
 
     async function deleteGasMacAtSlot(slotIndex) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot || !String(slot.mac ?? '').trim()) return false;
@@ -6090,6 +6114,110 @@
       saveState();
       showToast(`Đã xóa nhãn Khí mê/MAC tại ${getSlotTimeLabel(idx)}`);
       return true;
+    }
+
+
+    // Menu thao tác nhanh theo cột dữ liệu trên biểu đồ.
+    let chartContextSlotIndex = null;
+    let chartContextClipboard = null;
+    const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bpRed'];
+    const CHART_VENT_KEYS = ['ventMode','vt','rr','pi','peep','fio2'];
+
+    function ensureChartContextMenu() {
+      let menu = document.getElementById('chart-column-context-menu');
+      if (menu) return menu;
+      menu = document.createElement('div');
+      menu.id = 'chart-column-context-menu';
+      menu.className = 'hidden';
+      menu.setAttribute('role','dialog');
+      menu.innerHTML = `
+        <div class="chart-context-title">Thao tác cột dữ liệu <span id="chart-context-time"></span></div>
+        <label class="chart-context-scope-label" for="chart-context-scope">Phạm vi</label>
+        <select id="chart-context-scope" aria-label="Phạm vi thao tác">
+          <option value="all">Tất cả (Sinh hiệu + Máy thở)</option>
+          <option value="vitals">Chỉ Sinh hiệu</option>
+          <option value="vent">Chỉ Thông số máy thở</option>
+        </select>
+        <div class="chart-context-actions">
+          <button type="button" data-action="copy">Sao chép</button>
+          <button type="button" data-action="paste">Dán</button>
+          <button type="button" data-action="delete">Xóa</button>
+          <button type="button" data-action="cancel">Hủy</button>
+        </div>`;
+      document.body.appendChild(menu);
+      menu.addEventListener('pointerdown', e => e.stopPropagation());
+      menu.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === 'cancel') { closeChartColumnMenu(); return; }
+        const idx = chartContextSlotIndex;
+        const slot = state.slots[idx];
+        if (!slot) { closeChartColumnMenu(); return; }
+        const scope = menu.querySelector('#chart-context-scope').value;
+        const keys = scope === 'vitals' ? CHART_VITAL_KEYS : scope === 'vent' ? CHART_VENT_KEYS : [...CHART_VITAL_KEYS,...CHART_VENT_KEYS];
+        if (action === 'copy') {
+          chartContextClipboard = Object.fromEntries(keys.map(key => [key, slot[key] ?? null]));
+          showToast('Đã sao chép dữ liệu cột');
+        } else if (action === 'paste') {
+          if (!chartContextClipboard) return;
+          const next = {...slot};
+          keys.forEach(key => { if (Object.prototype.hasOwnProperty.call(chartContextClipboard,key)) next[key] = chartContextClipboard[key]; });
+          state.slots[idx] = next;
+          selectSlot(idx); updateActiveSlotUI(); drawVitalsChart(); saveState();
+          showToast('Đã dán dữ liệu vào cột đang chọn');
+        } else if (action === 'delete') {
+          const next = {...slot};
+          keys.forEach(key => {
+            if (key === 'bpRed') next[key] = true;
+            else next[key] = null;
+          });
+          state.slots[idx] = next;
+          selectSlot(idx); updateActiveSlotUI(); drawVitalsChart(); saveState();
+          showToast(scope === 'all' ? 'Đã xóa sinh hiệu và thông số máy thở' : scope === 'vitals' ? 'Đã xóa sinh hiệu' : 'Đã xóa thông số máy thở');
+        }
+        closeChartColumnMenu();
+      });
+      document.addEventListener('pointerdown', e => {
+        if (!menu.classList.contains('hidden') && !menu.contains(e.target)) closeChartColumnMenu();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) closeChartColumnMenu();
+      });
+      return menu;
+    }
+
+    function openChartColumnMenu(slotIndex, clientX, clientY) {
+      const idx = Number(slotIndex);
+      if (!state.slots[idx] || document.body.classList.contains('admin-details-open')) return;
+      chartContextSlotIndex = idx;
+      selectedChartSlotIndex = idx;
+      selectedChartEventId = null;
+      selectedChartMacSlotIndex = null;
+      selectSlot(idx);
+      drawVitalsChart();
+      const menu = ensureChartContextMenu();
+      const fullscreenCard = document.getElementById('chart-workspace-card');
+      if (isChartFullscreenActive() && fullscreenCard) fullscreenCard.appendChild(menu);
+      else if (menu.parentElement !== document.body) document.body.appendChild(menu);
+      menu.querySelector('#chart-context-time').textContent = getSlotTimeLabel(idx);
+      menu.querySelector('[data-action="paste"]').disabled = !chartContextClipboard;
+      menu.classList.remove('hidden');
+      menu.style.visibility = 'hidden';
+      menu.style.left = '0px'; menu.style.top = '0px';
+      const r = menu.getBoundingClientRect();
+      const margin = 8;
+      const left = Math.max(margin, Math.min(window.innerWidth - r.width - margin, clientX));
+      const top = Math.max(margin, Math.min(window.innerHeight - r.height - margin, clientY));
+      menu.style.left = `${left}px`; menu.style.top = `${top}px`;
+      menu.style.visibility = 'visible';
+    }
+
+    function closeChartColumnMenu() {
+      const menu = document.getElementById('chart-column-context-menu');
+      if (menu) menu.classList.add('hidden');
+      chartContextSlotIndex = null;
+      drawVitalsChart();
     }
 
     function initCanvasInteractions() {
@@ -6200,32 +6328,38 @@
         return nearest;
       };
       let longPressTimer = null;
-      let longPressTarget = null;
-      canvas.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch' || state.isLocked) return;
-        const gasIdx = getGasMacSlotFromEvent(e);
-        const vitalIdx = gasIdx === null ? getVitalMarkerSlotFromEvent(e) : null;
-        const ev = gasIdx === null && vitalIdx === null ? getEventFromEvent(e) : null;
-        const slotIdx = getSlotFromEvent(e);
-        longPressTarget = gasIdx !== null
-          ? { type:'gas', index:gasIdx }
-          : (ev && vitalIdx === null
-            ? { type:'event', id:ev.id }
-            : { type:'vitals', index: vitalIdx !== null ? vitalIdx : slotIdx });
-        longPressTimer = window.setTimeout(async () => {
-          if (longPressTarget?.type === 'gas') await deleteGasMacAtSlot(longPressTarget.index);
-          else if (longPressTarget?.type === 'vitals') await clearChartSlotVitals(longPressTarget.index, true);
-          else if (longPressTarget?.type === 'event') {
-            const target = state.events.find(item => String(item.id) === String(longPressTarget.id));
-            if (target && await openUniversalConfirm(`Xóa marker “${target.label}” lúc ${target.time}?`,{confirmText:'Xóa'})) removeEvent(target.id);
-          }
-          longPressTarget = null;
-          longPressTimer = null;
-        }, 650);
+      let longPressStart = null;
+      let longPressFired = false;
+      canvas.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        const idx = getSlotFromEvent(e);
+        openChartColumnMenu(idx, e.clientX, e.clientY);
       });
-      ['pointerup','pointercancel','pointermove'].forEach(type => canvas.addEventListener(type, () => {
-        if (longPressTimer) window.clearTimeout(longPressTimer);
+      canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch') return;
+        longPressFired = false;
+        longPressStart = {x:e.clientX,y:e.clientY,index:getSlotFromEvent(e)};
+        if (longPressTimer) clearTimeout(longPressTimer);
+        longPressTimer = window.setTimeout(() => {
+          if (!longPressStart) return;
+          longPressFired = true;
+          if (e.cancelable) e.preventDefault();
+          openChartColumnMenu(longPressStart.index, longPressStart.x, longPressStart.y);
+          longPressTimer = null;
+        }, 500);
+      }, {passive:false});
+      canvas.addEventListener('pointermove', e => {
+        if (!longPressStart || e.pointerType !== 'touch') return;
+        if (Math.hypot(e.clientX-longPressStart.x,e.clientY-longPressStart.y) > 8) {
+          if (longPressTimer) clearTimeout(longPressTimer);
+          longPressTimer = null;
+          longPressStart = null;
+        }
+      }, {passive:true});
+      ['pointerup','pointercancel','pointerleave'].forEach(type => canvas.addEventListener(type, () => {
+        if (longPressTimer) clearTimeout(longPressTimer);
         longPressTimer = null;
+        longPressStart = null;
       }));
       const modeTooltip = document.getElementById('vent-mode-tooltip');
       canvas.addEventListener('pointermove', e => {
@@ -6274,13 +6408,12 @@
       });
       canvas.addEventListener('dblclick', async (e) => {
         e.preventDefault();
-        if (state.isLocked) return;
-        const gasIdx = getGasMacSlotFromEvent(e);
+          const gasIdx = getGasMacSlotFromEvent(e);
         if (gasIdx !== null) { await deleteGasMacAtSlot(gasIdx); return; }
         openChartQuickActions(getSlotFromEvent(e));
       });
       canvas.addEventListener('keydown', async (e) => {
-        if (state.isLocked || !['Delete','Backspace'].includes(e.key)) return;
+        if (!['Delete','Backspace'].includes(e.key)) return;
         if (selectedChartMacSlotIndex !== null) {
           e.preventDefault();
           await deleteGasMacAtSlot(selectedChartMacSlotIndex);
@@ -6295,7 +6428,7 @@
       });
       canvas.addEventListener('pointerup', (e) => {
         if (e.pointerType !== 'touch') return;
-        if (state.isLocked || getGasMacSlotFromEvent(e) !== null) { lastTapAt = 0; lastTapSlot = -1; return; }
+        if (getGasMacSlotFromEvent(e) !== null) { lastTapAt = 0; lastTapSlot = -1; return; }
         const idx = getSlotFromEvent(e);
         const now = Date.now();
         if (idx === lastTapSlot && now - lastTapAt < 380) {
@@ -6311,32 +6444,21 @@
     // =========================================================================
     // 3. MỐC SỰ KIỆN (BAO GỒM MỐC KHÁC), MÁY THỞ & GIỌNG NÓI
     // =========================================================================
-    function stampEvent(label, icon, customTimeStr = null) {
-      const slotIdx = customTimeStr ? findClosestSlotIndexForTime(customTimeStr) : state.activeSlotIndex;
-      const timeStr = customTimeStr || getSlotTimeLabel(slotIdx);
-      const startMins = timeToMinutes(state.startTime || '08:00');
-      let minuteOffset = timeToMinutes(timeStr) - startMins;
-      if (minuteOffset < -720) minuteOffset += 1440;
-      minuteOffset = Math.max(0, minuteOffset);
-      const duplicate = state.events.some(ev =>
-        String(ev.label || '').trim().toLocaleLowerCase() === String(label).trim().toLocaleLowerCase() &&
-        ev.time === timeStr
-      );
-      if (duplicate) {
-        showToast(`Mốc "${label}" lúc ${timeStr} đã tồn tại`, 'error');
-        return;
+    function stampEvent(label, icon, customTimeStr = null, customDateStr = null) {
+      const activeParts = getSlotDateTimeParts(state.activeSlotIndex);
+      const timeStr = customTimeStr || activeParts.time;
+      const dateStr = customDateStr || (customTimeStr ? getDateForTimeNearSlot(timeStr, state.activeSlotIndex) : activeParts.date);
+      const minuteOffset = getMinuteOffsetForDateTime(dateStr, timeStr);
+      if (!Number.isFinite(minuteOffset) || minuteOffset < 0) {
+        showToast('Ngày/giờ sự kiện không thể trước thời điểm bắt đầu biểu đồ', 'error'); return;
       }
-      state.events.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        label, icon, time: timeStr, minuteOffset,
-        slotIndex: slotIdx,
-        customTime: Boolean(customTimeStr)
-      });
-      renderEvents();
-      calculateDurations();
-      drawVitalsChart();
-      saveState();
-      showToast(`${icon} Đã gắn mốc "${label}" lúc ${timeStr}`);
+      const slotIdx = customTimeStr ? findClosestSlotIndexForDateTime(dateStr, timeStr) : state.activeSlotIndex;
+      const duplicate = state.events.some(ev => String(ev.label || '').trim().toLocaleLowerCase() === String(label).trim().toLocaleLowerCase() &&
+        ev.time === timeStr && (ev.date || getSlotDateLabel(ev.slotIndex || 0)) === dateStr);
+      if (duplicate) { showToast(`Mốc "${label}" lúc ${timeStr} ngày ${dateStr} đã tồn tại`, 'error'); return; }
+      state.events.push({ id: Date.now() + Math.floor(Math.random() * 1000), label, icon, time: timeStr, date: dateStr, minuteOffset, slotIndex: slotIdx, customTime: Boolean(customTimeStr) });
+      renderEvents(); calculateDurations(); drawVitalsChart(); saveState();
+      showToast(`${icon} Đã gắn mốc "${label}" lúc ${timeStr} ngày ${dateStr}`);
     }
 
     function openCustomEventModal() {
@@ -6374,21 +6496,22 @@
       const timeVal = document.getElementById('custom-event-time').value;
       const activeTime = getSlotTimeLabel(state.activeSlotIndex);
       const useCustomTime = timeVal && timeVal !== activeTime ? timeVal : null;
+      const eventDate = useCustomTime ? getDateForTimeNearSlot(useCustomTime, state.activeSlotIndex) : getSlotDateLabel(state.activeSlotIndex);
 
       closeCustomEventModal();
-      stampEvent(label, icon, useCustomTime);
+      stampEvent(label, icon, useCustomTime, eventDate);
     }
 
     async function editEventTime(eventId) {
-      const ev=state.events.find(item=>String(item.id)===String(eventId));if(!ev||state.isLocked)return;
-      const result=await openUniversalModal({title:'Sửa giờ mốc sự kiện',fields:[{name:'time',label:'Giờ mới (HH:MM)',type:'time',value:ev.time||''}]});
+      const ev=state.events.find(item=>String(item.id)===String(eventId));if(!ev)return;
+      const oldDate = ev.date || getSlotDateLabel(ev.slotIndex || 0);
+      const result=await openUniversalModal({title:'Sửa ngày và giờ mốc sự kiện',fields:[{name:'date',label:'Ngày',type:'date',value:oldDate},{name:'time',label:'Giờ mới (HH:MM)',type:'time',value:ev.time||''}]});
       if(result===null)return;
       const normalizedTime=result.time.trim();
-      if(!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(normalizedTime)){showToast('Giờ không hợp lệ. Vui lòng nhập HH:mm (00:00–23:59)','error');return;}
-      const [hours,minutes]=normalizedTime.split(':').map(Number);
-      ev.time=`${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`;
-      let offset=timeToMinutes(ev.time)-timeToMinutes(state.startTime||'08:00');if(offset < -720)offset+=1440;if(offset>720)offset-=1440;
-      ev.minuteOffset=Math.max(0,offset);ev.slotIndex=findClosestSlotIndexForTime(ev.time,false);ev.customTime=true;
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizedTime) || !/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
+      const offset=getMinuteOffsetForDateTime(result.date,normalizedTime);
+      if(!Number.isFinite(offset)||offset<0){showToast('Mốc sự kiện không thể trước thời điểm bắt đầu biểu đồ','error');return;}
+      ev.time=normalizedTime; ev.date=result.date; ev.minuteOffset=offset; ev.slotIndex=findClosestSlotIndexForDateTime(ev.date,ev.time,false); ev.customTime=true;
       renderEvents();calculateDurations();drawVitalsChart();saveState();showToast('Đã cập nhật giờ mốc sự kiện');
     }
 
@@ -6406,7 +6529,8 @@
       const ev = state.events.find(item => String(item.id) === String(eventId));
       if (!ev) return;
 
-      setActiveSlotTime(ev.time);
+      const eventDate = ev.date || getDateForTimeNearSlot(ev.time, ev.slotIndex || 0);
+      setActiveSlotDateTime(eventDate, ev.time);
 
       const target = document.getElementById('active-slot-label');
       if (target) {
@@ -6431,6 +6555,8 @@
           const match = String(time || '').match(/^(\d{1,2}):(\d{2})$/);
           return match ? Number(match[1]) * 60 + Number(match[2]) : Number.MAX_SAFE_INTEGER;
         };
+        const da = a.date || getSlotDateLabel(a.slotIndex || 0), db = b.date || getSlotDateLabel(b.slotIndex || 0);
+        const diffDate = da.localeCompare(db); if (diffDate) return diffDate;
         const diff = toMinutes(a.time) - toMinutes(b.time);
         if (diff !== 0) return diff;
         return (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0);
@@ -6439,14 +6565,14 @@
       container.innerHTML = sortedEvents.map(ev => {
         const theme = getEventColorTheme(ev);
         return `
-          <span role="button" tabindex="0" title="Chạm để đến mốc thời gian ${ev.time}"
+          <span role="button" tabindex="0" title="Chạm để đến mốc thời gian ${ev.time} ngày ${ev.date || getSlotDateLabel(ev.slotIndex || 0)}"
             onclick="jumpToEventTime(${ev.id})"
             onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();jumpToEventTime(${ev.id})}"
             class="inline-flex items-center gap-1.5 border ${theme.chipClass} px-2.5 py-1 rounded-lg text-xs cursor-pointer hover:ring-2 hover:ring-sky-400/60 transition">
             <span>${renderEventIcon(ev.icon)}</span>
             <button type="button" onclick="event.stopPropagation(); editEventTime(${ev.id})"
               class="font-mono ${theme.timeClass} underline decoration-dotted hover:text-sky-400"
-              title="Nhấn để sửa giờ mốc">${ev.time}</button>
+              title="Nhấn để xem và chỉnh sửa đầy đủ ngày, giờ">${ev.time}</button>
             <span>${ev.label}</span>
             <button onclick="event.stopPropagation(); removeEvent(${ev.id})" class="text-slate-300 hover:text-rose-400 ml-1 font-bold" title="Xóa mốc">×</button>
           </span>
@@ -6476,6 +6602,22 @@
       document.getElementById('duration-surg').textContent = formatMins(surgMins);
     }
 
+    function updateVentilatorModeFields() {
+      const mode = document.getElementById('vent-mode-select')?.value || state.ventilatorMode || '';
+      const vt = document.getElementById('vent-vt');
+      const pi = document.getElementById('vent-pi');
+      if (vt) {
+        vt.disabled = mode === 'PVC';
+        vt.closest('div')?.classList.toggle('vent-field-disabled', mode === 'PVC');
+        vt.setAttribute('aria-disabled', mode === 'PVC' ? 'true' : 'false');
+      }
+      if (pi) {
+        pi.disabled = mode === 'VCV';
+        pi.closest('div')?.classList.toggle('vent-field-disabled', mode === 'VCV');
+        pi.setAttribute('aria-disabled', mode === 'VCV' ? 'true' : 'false');
+      }
+    }
+
     function saveVentAndNotes() {
       state.ventilator = {
         vt: document.getElementById('vent-vt').value,
@@ -6498,6 +6640,8 @@
       };
       state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Draeger';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
+      state.ventilatorMode = document.getElementById('vent-mode-select')?.value || '';
+      updateVentilatorModeFields();
       saveState();
     }
 
@@ -6657,14 +6801,16 @@
 
     function recordBolusDose(amount) {
       if (!selectedDrugForModal) return;
-      const timeStr = getSlotTimeLabel(state.activeSlotIndex);
+      const slotDateTime = getSlotDateTimeParts(state.activeSlotIndex);
+      const timeStr = slotDateTime.time;
       state.bolusLogs.push({
         id: Date.now(),
         drugId: selectedDrugForModal.id,
         name: selectedDrugForModal.name,
         unit: selectedDrugForModal.unit,
         amount: amount,
-        time: timeStr
+        time: timeStr,
+        date: slotDateTime.date
       });
 
       const drugName = selectedDrugForModal.name;
@@ -6719,22 +6865,23 @@
     function startMedicationReminderMonitor(){if(reminderAlarmInterval)return;checkMedicationReminders();reminderAlarmInterval=setInterval(checkMedicationReminders,1000);}
     function completeMedicationReminder(){
       const r=(state.medicationReminders||[]).find(x=>x.id===activeMedicationReminderId);
-      if(r){state.bolusLogs.push({id:Date.now(),drugId:r.drugId,name:r.name,unit:r.unit,amount:r.amount,time:new Date(r.dueAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false})});state.medicationReminders=state.medicationReminders.filter(x=>x.id!==r.id);renderBolusSummary();saveState();showToast(`Đã ghi nhận ${r.name} ${r.amount}${r.unit} như thuốc đã tiêm`);}
+      if(r){state.bolusLogs.push({id:Date.now(),drugId:r.drugId,name:r.name,unit:r.unit,amount:r.amount,time:new Date(r.dueAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false}),date:new Date(r.dueAt).toLocaleDateString('en-CA')});state.medicationReminders=state.medicationReminders.filter(x=>x.id!==r.id);renderBolusSummary();saveState();showToast(`Đã ghi nhận ${r.name} ${r.amount}${r.unit} như thuốc đã tiêm`);}
       dismissMedicationReminderAlert();
     }
     function cancelMedicationReminder(){state.medicationReminders=(state.medicationReminders||[]).filter(x=>x.id!==activeMedicationReminderId);renderBolusSummary();saveState();dismissMedicationReminderAlert();showToast('Đã hủy mốc nhắc thuốc');}
     function dismissMedicationReminderAlert(){document.getElementById('medication-reminder-alert').classList.add('hidden');if(navigator.vibrate)navigator.vibrate(0);activeMedicationReminderId=null;checkMedicationReminders();}
 
-    function jumpToMedicationTime(timeValue) {
+    function jumpToMedicationTime(timeValue, dateValue = null) {
       const time = String(timeValue || '').trim();
       if (!/^\d{1,2}:\d{2}$/.test(time)) { showToast('Mốc giờ thuốc không hợp lệ', 'error'); return; }
-      const idx = findClosestSlotIndexForTime(time);
+      const date = dateValue || getDateForTimeNearSlot(time, state.activeSlotIndex);
+      const idx = findClosestSlotIndexForDateTime(date, time);
       selectSlot(idx);
       const section = document.getElementById('section-monitoring');
       if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const label = document.getElementById('active-slot-label');
       if (label) label.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast(`Đã chuyển đến cột theo dõi gần ${time}`);
+      showToast(`Đã chuyển đến cột theo dõi gần ${time} ngày ${date}`);
     }
 
     async function editBolusLogDose(id) {
@@ -6747,19 +6894,20 @@
 
     async function editBolusLogTime(id) {
       const log=state.bolusLogs.find(item=>item.id===id);if(!log)return;
-      const result=await openUniversalModal({title:'Sửa giờ tiêm',fields:[{name:'time',label:'Giờ tiêm',type:'time',value:log.time||''}]});
+      const result=await openUniversalModal({title:'Sửa ngày và giờ tiêm',fields:[{name:'date',label:'Ngày tiêm',type:'date',value:log.date || getDateForTimeNearSlot(log.time,0)},{name:'time',label:'Giờ tiêm',type:'time',value:log.time||''}]});
       if(result===null)return;const time=result.time.trim();
-      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)){showToast('Giờ không hợp lệ. Dùng định dạng HH:MM','error');return;}
-      log.time=time.padStart(5,'0');renderBolusSummary();saveState();jumpToMedicationTime(log.time);
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
+      log.time=time;log.date=result.date;renderBolusSummary();saveState();jumpToMedicationTime(log.time,log.date);
     }
 
     async function editInfusionTime(id,which) {
       const inf=state.infusions.find(item=>item.id===id);if(!inf)return;
       const key=which==='end'?'endTime':'startTime';
-      const result=await openUniversalModal({title:which==='end'?'Sửa giờ dừng truyền':'Sửa giờ bắt đầu truyền',fields:[{name:'time',label:'Giờ (HH:MM)',type:'time',value:inf[key]||''}]});
+      const dateKey=which==='end'?'endDate':'startDate';
+      const result=await openUniversalModal({title:which==='end'?'Sửa ngày/giờ dừng truyền':'Sửa ngày/giờ bắt đầu truyền',fields:[{name:'date',label:'Ngày',type:'date',value:inf[dateKey] || getMedicationRecordDate(inf,key,dateKey)},{name:'time',label:'Giờ (HH:MM)',type:'time',value:inf[key]||''}]});
       if(result===null)return;const time=result.time.trim();
-      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)){showToast('Giờ không hợp lệ. Dùng định dạng HH:MM','error');return;}
-      inf[key]=time.padStart(5,'0');renderInfusions();saveState();jumpToMedicationTime(inf[key]);
+      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
+      inf[key]=time.padStart(5,'0');inf[dateKey]=result.date;renderInfusions();saveState();jumpToMedicationTime(inf[key],inf[dateKey]);
     }
 
     function removeBolusLog(id) {
@@ -6768,14 +6916,55 @@
       saveState();
     }
 
-    // Chuẩn hóa thứ tự thuốc theo thời điểm thực hiện (HH:mm).
-    // Giữ thứ tự gốc nếu hai lần tiêm trùng giờ hoặc giờ không hợp lệ.
-    function getBolusTimeMinutes(log) {
-      const match = String(log?.time || '').match(/^(\d{1,2}):(\d{2})$/);
-      if (!match) return Number.POSITIVE_INFINITY;
-      const hours = Number(match[1]), minutes = Number(match[2]);
-      return hours <= 23 && minutes <= 59 ? hours * 60 + minutes : Number.POSITIVE_INFINITY;
+    // Chuẩn hóa thời điểm thực hiện theo ngày + giờ; dữ liệu cũ chỉ có HH:mm
+    // được suy ra ngày gần thời điểm bắt đầu biểu đồ để vẫn tương thích.
+    function getMedicationRecordDate(item, timeKey = 'time', dateKey = 'date') {
+      const explicit = String(item?.[dateKey] || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) return explicit;
+      const time = String(item?.[timeKey] || '').trim();
+      return /^\d{1,2}:\d{2}$/.test(time) ? getDateForTimeNearSlot(time, 0) : String(state.startDateTime || '').slice(0,10);
     }
+
+    function getMedicationRecordTimestamp(item, timeKey = 'time', dateKey = 'date') {
+      const time = String(item?.[timeKey] || '').trim();
+      const date = getMedicationRecordDate(item, timeKey, dateKey);
+      const point = getLocalDateTime(date, time);
+      return point ? point.getTime() : Number.POSITIVE_INFINITY;
+    }
+
+    function formatShortDate(dateValue) {
+      const parts = String(dateValue || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : '';
+    }
+
+    // Trong phần tổng hợp thuốc/dịch khi in: ngày của ca (ngày nền) được ẩn.
+    // Chỉ ghi ngày tại lần đầu tiên chuyển sang ngày khác; các lần tiếp theo
+    // trong cùng ngày chỉ hiển thị HH:mm.
+    function getPrintMedicationBaseDate() {
+      const raw = String(state.startDateTime || '').slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
+    }
+
+    function formatCompactDatedTimes(entries) {
+      const sorted = (entries || []).map((entry, index) => ({
+        entry,
+        index,
+        date: entry.date || getMedicationRecordDate(entry),
+        at: entry.sortAt ?? getMedicationRecordTimestamp(entry)
+      })).sort((a, b) => a.at - b.at || a.index - b.index);
+      const byDate = new Map();
+      sorted.forEach(({entry, date}) => {
+        if (!byDate.has(date)) byDate.set(date, []);
+        byDate.get(date).push(entry);
+      });
+      const baseDate = getPrintMedicationBaseDate();
+      return Array.from(byDate.entries()).map(([date, items]) => {
+        const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
+        return `<span class="whitespace-nowrap">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' &nbsp; | &nbsp; ');
+    }
+
+    function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
 
     function getChronologicalBolusLogs(logs = state.bolusLogs) {
       return (Array.isArray(logs) ? logs : []).map((log, index) => ({ log, index }))
@@ -6813,7 +7002,7 @@
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
       const actual = getChronologicalBolusGroups().map(g => `<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
         <div class="flex items-center gap-2"><strong class="text-white">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
-        <div class="text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap gap-1.5">${g.entries.map(e=>`<span class="inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
+        <div class="text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap gap-1.5">${g.entries.map(e=>`<span class="inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
@@ -6989,7 +7178,9 @@
         drug,
         rate,
         startTime: getSlotTimeLabel(state.activeSlotIndex),
+        startDate: getSlotDateLabel(state.activeSlotIndex),
         endTime: null,
+        endDate: null,
         active: true
       });
       document.getElementById('inf-rate').value = '';
@@ -7003,6 +7194,7 @@
       if (inf) {
         inf.active = false;
         inf.endTime = getSlotTimeLabel(state.activeSlotIndex);
+        inf.endDate = getSlotDateLabel(state.activeSlotIndex);
         renderInfusions();
         saveState();
         showToast(`Đã dừng truyền ${inf.drug} lúc ${inf.endTime}`);
@@ -7035,9 +7227,17 @@
 
       inf.drug = newDrug;
       inf.rate = newRate;
-      if (newStart) inf.startTime = newStart;
+      if (newStart) {
+        if (newStart !== inf.startTime || !inf.startDate) inf.startDate = getDateForTimeNearSlot(newStart, state.activeSlotIndex);
+        inf.startTime = newStart;
+      }
       inf.active = isActive;
-      inf.endTime = isActive ? null : (newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex));
+      if (isActive) { inf.endTime = null; inf.endDate = null; }
+      else {
+        const finalEnd = newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex);
+        if (finalEnd !== inf.endTime || !inf.endDate) inf.endDate = getDateForTimeNearSlot(finalEnd, state.activeSlotIndex);
+        inf.endTime = finalEnd;
+      }
 
       editingInfusionId = null;
       renderInfusions();
@@ -7070,7 +7270,8 @@
         container.innerHTML = '<p class="text-slate-500 italic py-4 text-center">Chưa có bơm tiêm điện nào được cài đặt</p>';
         return;
       }
-      container.innerHTML = state.infusions.map(inf => {
+      const chronologicalInfusions = state.infusions.map((inf,index)=>({inf,index})).sort((a,b)=>getMedicationRecordTimestamp(a.inf,'startTime','startDate')-getMedicationRecordTimestamp(b.inf,'startTime','startDate')||a.index-b.index).map(x=>x.inf);
+      container.innerHTML = chronologicalInfusions.map(inf => {
         if (editingInfusionId === inf.id) {
           return `
             <div class="bg-slate-900 border border-amber-400/60 rounded-xl p-2.5 space-y-2 shadow-lg">
@@ -7125,8 +7326,8 @@
             <div class="min-w-0">
               <div class="font-bold text-white truncate">${escapeHtmlAttr(inf.drug)}</div>
               <div class="text-[11px] font-mono text-slate-300 mt-0.5">
-                Mức: <strong class="text-amber-300">${inf.rate}</strong> | Bắt đầu: <button type="button" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}')" class="text-sky-300 underline">${escapeHtmlAttr(inf.startTime || '--:--')}</button> <button type="button" onclick="editInfusionTime(${inf.id}, 'start')" class="text-amber-300" title="Sửa giờ bắt đầu"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
-                ${inf.endTime ? ` → Dừng: <button type="button" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}')" class="text-sky-300 underline">${escapeHtmlAttr(inf.endTime)}</button> <button type="button" onclick="editInfusionTime(${inf.id}, 'end')" class="text-amber-300" title="Sửa giờ dừng"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>` : ''}
+                Mức: <strong class="text-amber-300">${inf.rate}</strong> | Bắt đầu: <button type="button" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}','${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}')" class="text-sky-300 underline">${escapeHtmlAttr(inf.startTime || '--:--')}</button> <button type="button" onclick="editInfusionTime(${inf.id}, 'start')" class="text-amber-300" title="Sửa giờ bắt đầu"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+                ${inf.endTime ? ` → Dừng: <button type="button" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}','${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}')" class="text-sky-300 underline">${escapeHtmlAttr(inf.endTime)}</button> <button type="button" onclick="editInfusionTime(${inf.id}, 'end')" class="text-amber-300" title="Sửa giờ dừng"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -7240,7 +7441,8 @@
         id: Date.now(),
         name,
         volume,
-        time: getSlotTimeLabel(state.activeSlotIndex)
+        time: getSlotTimeLabel(state.activeSlotIndex),
+        date: getSlotDateLabel(state.activeSlotIndex)
       });
       renderFluids();
       saveState();
@@ -7373,9 +7575,10 @@
       if (state.fluidsIn.length === 0) {
         inList.innerHTML = '<p class="text-slate-500 italic text-center py-1">Chưa ghi nhận dịch truyền vào</p>';
       } else {
-        inList.innerHTML = state.fluidsIn.map(f => `
+        const chronologicalFluids = state.fluidsIn.map((f,index)=>({f,index})).sort((a,b)=>getMedicationRecordTimestamp(a.f)-getMedicationRecordTimestamp(b.f)||a.index-b.index).map(x=>x.f);
+        inList.innerHTML = chronologicalFluids.map(f => `
           <div class="flex items-center justify-between bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/70">
-            <span><strong class="font-mono text-sky-300">${f.time}</strong> • ${f.name}</span>
+            <span><strong class="font-mono text-sky-300">${f.time}</strong> <small class="text-slate-400">${formatShortDate(getMedicationRecordDate(f))}</small> • ${f.name}</span>
             <div class="flex items-center gap-2">
               <strong class="font-mono text-white">${f.volume} mL</strong>
               <button onclick="editFluidInVolume(${f.id})" title="Sửa thể tích" class="text-amber-300"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
@@ -7483,84 +7686,6 @@
     // =========================================================================
     // 6. XEM TRƯỚC & XUẤT PHIẾU A4 / RESET CA MỚI
     // =========================================================================
-    function toggleRecordLock() {
-      state.isLocked = !state.isLocked;
-      saveState();
-      applyRecordLockUI();
-    }
-
-    function applyRecordLockUI() {
-      const btn = document.getElementById('record-lock-toggle');
-      if (btn) {
-        const locked = !!state.isLocked;
-        // Khóa đóng màu xanh lá = đã khóa; khóa mở màu đỏ = đang cho phép chỉnh sửa.
-        btn.classList.toggle('is-locked', locked);
-        btn.classList.toggle('is-unlocked', !locked);
-        btn.setAttribute('aria-label', locked ? 'Đã khóa chỉnh sửa. Nhấn để mở khóa' : 'Đang mở khóa chỉnh sửa. Nhấn để khóa');
-        btn.setAttribute('title', locked ? 'Đã khóa chỉnh sửa' : 'Đang mở khóa chỉnh sửa');
-        btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
-        btn.innerHTML = locked
-          ? `<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-               <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-               <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-               <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-               <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-             </svg>`
-          : `<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-               <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-               <path d="M8 10V7a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-               <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-               <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-             </svg>`;
-      }
-      document.body.classList.toggle('record-locked', !!state.isLocked);
-
-      // Khi khóa hồ sơ vẫn cho phép mở/đóng và di chuyển ngăn kéo,
-      // nhưng vô hiệu hóa các trường chọn/chỉnh sửa bên trong ngăn kéo.
-      const drawer = document.getElementById('clinical-drawer');
-      if (drawer) {
-        drawer.querySelectorAll('input, select, textarea, button[data-drawer-edit]').forEach(control => {
-          if (!control.hasAttribute('data-lock-original-disabled')) {
-            control.setAttribute('data-lock-original-disabled', control.disabled ? '1' : '0');
-          }
-          const originallyDisabled = control.getAttribute('data-lock-original-disabled') === '1';
-          control.disabled = !!state.isLocked || originallyDisabled;
-        });
-      }
-    }
-
-    // Khi khóa: vẫn cho phép các thao tác điều hướng/xem hồ sơ, đổi giao diện,
-    // mở/thu gọn hành chính, xuất phiếu và tạo phiếu mới.
-    document.addEventListener('click', function(event) {
-      if (!state.isLocked) return;
-      if (event.target.closest(
-        '#record-lock-toggle, #print-action-button, ' +
-        '#print-preview-modal, #archive-modal, #reset-modal, ' +
-        '#toggle-header-btn, #theme-toggle-btn, #header-swipe-reveal, ' +
-        '#clinical-drawer, #clinical-drawer-open, #clinical-drawer-backdrop, ' +
-        'button[onclick*="openPrintPreview"], ' +
-        'button[onclick*="openArchiveModal"], ' +
-        'button[onclick*="toggleHeaderDetails"], ' +
-        'button[onclick*="toggleTheme"], ' +
-        'button[onclick*="confirmResetCase"]'
-      )) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      showToast('Phiếu đang khóa. Nhấn “Mở khóa chỉnh sửa” để thay đổi dữ liệu.');
-    }, true);
-    document.addEventListener('keydown', function(event) {
-      if (!state.isLocked || event.target.closest?.('#record-lock-toggle, #archive-modal, #reset-modal, #print-preview-modal')) return;
-      if (['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName) || event.target.isContentEditable) {
-        event.preventDefault(); event.stopPropagation();
-      }
-    }, true);
-    document.addEventListener('beforeinput', function(event) {
-      if (state.isLocked && !event.target.closest?.('#archive-modal, #reset-modal, #print-preview-modal')) {
-        event.preventDefault(); event.stopPropagation();
-      }
-    }, true);
-
     function setPrintColorMode(mode) {
       printColorMode = mode === 'bw' ? 'bw' : 'color';
       const sheet = document.getElementById('printable-sheet');
@@ -7605,9 +7730,15 @@
       const notes = state.clinicalNotes || {};
       const allergyText = String(notes.allergy || '').trim();
       const allergyIsNotRecorded = !allergyText || /^(không|khong|chưa ghi nhận|chua ghi nhan|không rõ|khong ro)$/i.test(allergyText);
+      const printAllergy = document.getElementById('print-pt-allergy');
+      if (printAllergy) {
+        printAllergy.textContent = allergyIsNotRecorded ? 'Chưa ghi nhận' : allergyText;
+        printAllergy.style.textDecoration = allergyIsNotRecorded ? 'none' : 'underline';
+        printAllergy.style.textDecorationColor = allergyIsNotRecorded ? '' : '#dc2626';
+        printAllergy.style.textDecorationThickness = allergyIsNotRecorded ? '' : '2px';
+        printAllergy.style.textUnderlineOffset = allergyIsNotRecorded ? '' : '2px';
+      }
       const clinicalRows = [];
-      if (!allergyIsNotRecorded) clinicalRows.push(`<div><strong>Dị ứng:</strong> <span style="text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; text-underline-offset: 2px;">${escapeHtmlAttr(allergyText)}</span></div>`);
-      else clinicalRows.push('<div><strong>Dị ứng:</strong> Chưa ghi nhận</div>');
       if (String(notes.relatedFindings || '').trim()) clinicalRows.push(`<div><strong>Bất thường lâm sàng/cận lâm sàng liên quan GMHS:</strong> ${escapeHtmlAttr(notes.relatedFindings).replace(/\n/g, '<br>')}</div>`);
       if (String(notes.relatedHistory || '').trim()) clinicalRows.push(`<div><strong>Tiền sử/thuốc liên quan đến GMHS:</strong> ${escapeHtmlAttr(notes.relatedHistory).replace(/\n/g, '<br>')}</div>`);
       document.getElementById('print-clinical-notes').innerHTML = clinicalRows.join('');
@@ -7656,7 +7787,7 @@
       const allSlotItems = Array.from({ length: state.slots.length }, () => []);
 
       state.bolusLogs.forEach(log => {
-        const idx = findClosestSlotIndexForTime(log.time, false);
+        const idx = findClosestSlotIndexForDateTime(log.date || getDateForTimeNearSlot(log.time,0), log.time, false);
         allSlotItems[idx].push({
           type: 'bolus',
           text: `${log.name} ${log.amount}${log.unit}`,
@@ -7822,12 +7953,19 @@
           const medColsHtml = pageSlotItems.map((items, localIdx) => {
             const globalIdx = range.startIdx + localIdx;
             const timeLbl = getSlotTimeLabel(globalIdx);
+            const currentDate = getSlotDateLabel(globalIdx);
+            const previousDate = globalIdx > 0 ? getSlotDateLabel(globalIdx - 1) : getPrintMedicationBaseDate();
+            const baseDate = getPrintMedicationBaseDate();
+            // Ẩn ngày nền của ca (ví dụ 03/12); chỉ hiện ngày ở cột đầu tiên
+            // thực sự chuyển sang ngày mới (ví dụ 04/12), không lặp lại khi sang trang.
+            const compactTimeLbl = (currentDate && currentDate !== baseDate && currentDate !== previousDate)
+              ? `${formatShortDate(currentDate)} ${timeLbl}` : timeLbl;
             return `
               <div class="med-col flex flex-col items-stretch border-r border-slate-300 last:border-r-0 px-0.5 min-w-0 flex-1 text-[8.5px] leading-tight">
-                <span class="font-bold font-mono text-black border-b border-slate-300 w-full text-center pb-0.5 mb-0.5" style="font-size:7px;line-height:1.1">${timeLbl}</span>
+                <span class="font-bold font-mono text-black border-b border-slate-300 w-full text-center pb-0.5 mb-0.5" style="font-size:7px;line-height:1.1">${compactTimeLbl}</span>
                 ${items.length > 0
                   ? items.map(it => {
-                      const exactNote = it.time && it.time !== timeLbl ? ` (${it.time})` : '';
+                      const exactNote = '';
                       const badgeStyle = it.type === 'fluid'
                         ? 'bg-sky-50 text-sky-950 border-sky-300'
                         : it.type === 'inf-start'
@@ -7896,21 +8034,23 @@
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
             <div class="pl-2.5 text-[10px] font-mono text-slate-700">
-              ${info.entries.map(log => escapeHtmlAttr(`${log.time}: ${log.amount}${log.unit}`)).join(' • ')}
+              ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
         `).join('');
 
       if (state.infusions.length > 0) {
         drugsHtml += '<div class="mt-1 pt-1 border-t border-slate-300 font-semibold">Truyền liên tục (TCI / BTĐ):</div>';
-        drugsHtml += state.infusions
-          .map(inf => `
-            <div class="pl-1">
-              - <strong>${escapeHtmlAttr(inf.drug)}</strong>: ${inf.rate}
-              <span class="font-mono text-[10px] text-slate-700">(${escapeHtmlAttr(inf.startTime)} → ${inf.endTime ? escapeHtmlAttr(inf.endTime) : 'Đang chạy'})</span>
-            </div>
-          `)
-          .join('');
+        drugsHtml += state.infusions.map((inf,index)=>({inf,index}))
+          .sort((a,b)=>getMedicationRecordTimestamp(a.inf,'startTime','startDate')-getMedicationRecordTimestamp(b.inf,'startTime','startDate')||a.index-b.index)
+          .map(({inf}) => {
+            const startDate = getMedicationRecordDate(inf,'startTime','startDate');
+            const endDate = inf.endTime ? getMedicationRecordDate(inf,'endTime','endDate') : '';
+            const baseDate = getPrintMedicationBaseDate();
+            const startLabel = `${startDate && startDate !== baseDate ? formatShortDate(startDate)+' ' : ''}${inf.startTime || '--:--'}`;
+            const endLabel = inf.endTime ? `${endDate !== startDate && endDate !== baseDate ? formatShortDate(endDate)+' ' : ''}${inf.endTime}` : 'Đang chạy';
+            return `<div class="pl-1">- <strong>${escapeHtmlAttr(inf.drug)}</strong>: ${inf.rate} <span class="font-mono text-[10px] text-slate-700">(${escapeHtmlAttr(startLabel)} → ${escapeHtmlAttr(endLabel)})</span></div>`;
+          }).join('');
       }
       document.getElementById('print-drugs-summary').innerHTML = drugsHtml || '<p class="italic text-slate-500">Không ghi nhận thuốc</p>';
 
@@ -7921,7 +8061,7 @@
           groupedFluids[f.name] = { total: 0, entries: [] };
         }
         groupedFluids[f.name].total += f.volume;
-        groupedFluids[f.name].entries.push(`${f.time}: +${f.volume}mL`);
+        groupedFluids[f.name].entries.push({time:f.time,date:getMedicationRecordDate(f),label:`+${f.volume}mL`,sortAt:getMedicationRecordTimestamp(f)});
       });
       const totalIn = state.fluidsIn.reduce((s, f) => s + f.volume, 0);
       const customOutSum = Object.values(state.outputs.custom || {}).reduce((s, v) => s + (v || 0), 0);
@@ -7929,6 +8069,7 @@
       const bal = totalIn - totalOut;
 
       let fluidsHtml = Object.entries(groupedFluids)
+        .sort((a,b) => Math.min(...a[1].entries.map(x=>x.sortAt)) - Math.min(...b[1].entries.map(x=>x.sortAt)))
         .map(([name, info]) => `
           <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
             <div class="flex justify-between">
@@ -7936,7 +8077,7 @@
               <strong>${info.total} mL</strong>
             </div>
             <div class="pl-2.5 text-[10px] font-mono text-slate-700">
-              ${info.entries.map(e => escapeHtmlAttr(e)).join(' • ')}
+              ${formatCompactDatedTimes(info.entries.sort((a,b)=>a.sortAt-b.sortAt))}
             </div>
           </div>
         `)
@@ -7967,22 +8108,39 @@
 
       // 5. Cột 3: Mốc sự kiện & Thông số máy thở
       const v = state.ventilator;
-      const ventStr = (v.vt || v.rr || v.pi || v.peep || v.fio2)
-        ? `Vt: ${v.vt || '--'}mL | f: ${v.rr || '--'}l/p | Pi: ${v.pi || '--'}cmH₂O | PEEP: ${v.peep || '--'} | FiO₂: ${v.fio2 || '--'}%`
+      const ventModeLabel = ['PVC','VCV'].includes(state.ventilatorMode) ? `Kiểu thở: ${state.ventilatorMode} | ` : '';
+      const ventStr = (v.vt || v.rr || v.pi || v.peep || v.fio2 || ventModeLabel)
+        ? `${ventModeLabel}Vt: ${v.vt || '--'}mL | f: ${v.rr || '--'}l/p | Pi: ${v.pi || '--'}cmH₂O | PEEP: ${v.peep || '--'} | FiO₂: ${v.fio2 || '--'}%`
         : 'Tự thở / Chưa nhập thông số máy';
 
-      // Sắp xếp riêng danh sách dùng cho phiếu in theo giờ tăng dần;
-      // không thay đổi thứ tự hay dữ liệu trong state.events.
+      // Sắp xếp mốc sự kiện theo ngày + giờ thực tế. Trên bản in chỉ nhắc
+      // ngày ở mốc đầu tiên và tại những vị trí chuyển sang ngày mới.
+      const getPrintEventDate = e => e.date || getSlotDateLabel(Number(e.slotIndex) || 0);
+      const getPrintEventMinutes = e => {
+        const match = String(e.time || '').match(/^(\d{1,2}):(\d{2})$/);
+        return match ? Number(match[1]) * 60 + Number(match[2]) : Number.MAX_SAFE_INTEGER;
+      };
       const sortedPrintEvents = [...state.events].sort((a, b) => {
-        const toMinutes = (value) => {
-          const match = String(value || '').match(/^(\d{1,2}):(\d{2})$/);
-          return match ? Number(match[1]) * 60 + Number(match[2]) : Number.MAX_SAFE_INTEGER;
-        };
-        return toMinutes(a.time) - toMinutes(b.time);
+        const dateDiff = getPrintEventDate(a).localeCompare(getPrintEventDate(b));
+        if (dateDiff) return dateDiff;
+        const timeDiff = getPrintEventMinutes(a) - getPrintEventMinutes(b);
+        if (timeDiff) return timeDiff;
+        return (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0);
       });
 
+      // Ngày bắt đầu ca là ngày nền: ẩn ngày ở các mốc thuộc ngày này.
+      // Chỉ hiện ngày khi mốc sự kiện chuyển sang một ngày khác (và khi tiếp tục qua ngày mới).
+      const printEventBaseDate = String(state.startDateTime || '').slice(0, 10);
+      let previousPrintEventDate = printEventBaseDate;
       const eventsHtml = sortedPrintEvents.length > 0
-        ? sortedPrintEvents.map(e => `<div><strong>${escapeHtmlAttr(e.time)}</strong>: ${escapeHtmlAttr(e.label)}</div>`).join('')
+        ? sortedPrintEvents.map(e => {
+            const eventDate = getPrintEventDate(e);
+            const datePrefix = eventDate && eventDate !== previousPrintEventDate
+              ? `<span class="text-slate-600 font-normal">${escapeHtmlAttr(formatShortDate(eventDate))}</span> `
+              : '';
+            previousPrintEventDate = eventDate;
+            return `<div><strong>${datePrefix}${escapeHtmlAttr(e.time)}</strong>: ${escapeHtmlAttr(e.label)}</div>`;
+          }).join('')
         : '<div class="italic text-slate-500">Không có mốc sự kiện</div>';
 
       const handoverChecks = state.airwayNoteChecks || {};
@@ -8383,6 +8541,9 @@
       if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || 'Draeger');
       const machineOther = document.getElementById('vent-machine-other');
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
+      const ventilatorModeSelect = document.getElementById('vent-mode-select');
+      if (ventilatorModeSelect) ventilatorModeSelect.value = ['PVC','VCV'].includes(state.ventilatorMode) ? state.ventilatorMode : '';
+      updateVentilatorModeFields();
       document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Draeger') !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
       const airwayChecks = state.airwayNoteChecks || {};
@@ -8754,7 +8915,6 @@
     });
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
-    applyRecordLockUI();
     startMedicationReminderMonitor();
 
     // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
