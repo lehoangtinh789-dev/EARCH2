@@ -43,6 +43,12 @@
     .vent-mode-trigger{width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px dashed #14b8a6;background:transparent;color:#5eead4;font:800 11px/1 'Inter',sans-serif;cursor:pointer;touch-action:manipulation}
     .vent-mode-trigger.has-mode{border-style:solid;border-width:1.5px;background:rgba(13,148,136,.12)}
     .vent-mode-menu{position:absolute;left:0;top:calc(100% + 7px);z-index:150;min-width:142px;padding:5px;border:1px solid #475569;border-radius:11px;background:#0f172a;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+    /* Trên màn hình nhỏ, menu thoát khỏi vùng overflow của thẻ biểu đồ. */
+    @media (max-width: 640px){
+      .vent-mode-menu{position:fixed;left:8px;top:8px;z-index:9999;width:164px;min-width:164px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px}
+      .vent-mode-menu button{min-height:38px;padding:7px 9px;font-size:13px;gap:10px}
+      .vent-mode-menu button b{width:23px;height:23px;font-size:12px;flex:0 0 23px}
+    }
     .vent-mode-menu button{width:100%;min-height:31px;padding:5px 8px;border:0;border-radius:7px;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;color:#e2e8f0;font-size:11px;font-weight:600;cursor:pointer}
     .vent-mode-menu button:hover{background:#1e293b}
     .vent-mode-menu button b{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:50%;font-size:10px}
@@ -4982,6 +4988,38 @@
       const open = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
       menu.classList.toggle('hidden', !open);
       trigger.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        menu.style.removeProperty('left');
+        menu.style.removeProperty('top');
+        return;
+      }
+      // Đặt menu theo tọa độ viewport để không bị cắt bởi overflow của card/chart.
+      if (window.matchMedia('(max-width: 640px)').matches) {
+        menu.style.position = 'fixed';
+        menu.style.left = '8px';
+        menu.style.top = '8px';
+        requestAnimationFrame(() => {
+          if (menu.classList.contains('hidden')) return;
+          const rect = trigger.getBoundingClientRect();
+          const menuRect = menu.getBoundingClientRect();
+          const margin = 8;
+          const viewportHeight = window.visualViewport?.height || window.innerHeight;
+          const viewportTop = window.visualViewport?.offsetTop || 0;
+          const viewportBottom = viewportTop + viewportHeight;
+          const menuHeight = Math.min(menuRect.height, viewportHeight - margin * 2);
+          const below = viewportBottom - rect.bottom;
+          const above = rect.top - viewportTop;
+          let top = below >= menuHeight + margin ? rect.bottom + margin
+            : (above >= menuHeight + margin ? rect.top - menuHeight - margin
+            : (below >= above ? rect.bottom + margin : viewportTop + margin));
+          const left = Math.max(margin, Math.min(rect.left, window.innerWidth - menuRect.width - margin));
+          top = Math.max(viewportTop + margin, Math.min(top, viewportBottom - menuHeight - margin));
+          menu.style.left = `${left}px`;
+          menu.style.top = `${top}px`;
+        });
+      } else {
+        menu.style.position = '';
+      }
     }
     function setVentMode(mode) {
       if (state.isLocked) return;
