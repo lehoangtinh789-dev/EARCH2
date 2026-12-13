@@ -2740,7 +2740,7 @@
       </div>
       <p class="text-xs sm:text-sm text-slate-300 mb-3">Dùng ngón tay, bút cảm ứng hoặc chuột để ký trong khung bên dưới.</p>
       <div class="rounded-xl overflow-hidden border-2 border-dashed border-slate-500 bg-white">
-        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair">
+        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair;display:block;width:100%;height:auto;max-width:100%;user-select:none;-webkit-user-select:none">
           <path d="M20 190 H700" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
           <g id="signature-pad-preview-paths" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></g>
           <path id="signature-pad-current-path" d="" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7904,9 +7904,78 @@
     let signatureDrawing = false;
     let signatureCurrentPoints = [];
     let signatureWorkingPaths = [];
+    let signatureActivePointerId = null;
+    let signatureCurrentPointerType = 'mouse';
+
+    // Nét cảm ứng: tốc độ cao làm nét mảnh, tốc độ thấp làm nét đậm.
+    // Áp lực bút được phối hợp khi trình duyệt cung cấp giá trị hợp lệ.
+    function signaturePointWithStyle(event, point) {
+      const now = Number(event.timeStamp) || performance.now();
+      const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
+      let speed = 0;
+      if (previous) {
+        const dt = Math.max(1, now - (previous.time || now));
+        speed = Math.hypot(point.x - previous.x, point.y - previous.y) / dt;
+      }
+      const speedWidth = 4.9 - Math.min(1, speed / 1.35) * 2.65;
+      const pressure = Number(event.pressure);
+      const hasPressure = Number.isFinite(pressure) && pressure > 0.05 && pressure <= 1;
+      const pressureWidth = hasPressure ? 2.15 + pressure * 3.1 : 3.65;
+      const width = signatureCurrentPointerType === 'mouse'
+        ? 3.2
+        : Math.max(1.65, Math.min(5.8, speedWidth * 0.68 + pressureWidth * 0.32));
+      return { ...point, width, time: now };
+    }
+
+    // Chaikin một vòng: làm dịu góc gấp nhưng giữ nguyên hai đầu nét ký.
+    function signatureChaikin(points) {
+      if (points.length < 4) return points;
+      const result = [points[0]];
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        result.push({
+          x: a.x * 0.75 + b.x * 0.25,
+          y: a.y * 0.75 + b.y * 0.25,
+          width: (a.width || 3.2) * 0.75 + (b.width || 3.2) * 0.25
+        });
+        result.push({
+          x: a.x * 0.25 + b.x * 0.75,
+          y: a.y * 0.25 + b.y * 0.75,
+          width: (a.width || 3.2) * 0.25 + (b.width || 3.2) * 0.75
+        });
+      }
+      result.push(points[points.length - 1]);
+      return result;
+    }
+
+    // Tạo đường bao kín theo pháp tuyến để SVG thể hiện độ dày biến thiên.
+    function signatureVariableWidthPath(sourcePoints) {
+      if (!sourcePoints.length) return '';
+      if (sourcePoints.length === 1) {
+        const p = sourcePoints[0], r = (p.width || 3.2) / 2;
+        return `M${(p.x-r).toFixed(2)},${p.y.toFixed(2)} L${(p.x+r).toFixed(2)},${p.y.toFixed(2)} Z`;
+      }
+      const points = signatureChaikin(signatureChaikin(sourcePoints));
+      const left = [], right = [];
+      points.forEach((p, i) => {
+        const before = points[Math.max(0, i - 1)];
+        const after = points[Math.min(points.length - 1, i + 1)];
+        const dx = after.x - before.x, dy = after.y - before.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const half = (p.width || 3.2) / 2;
+        const nx = -dy / length, ny = dx / length;
+        left.push([p.x + nx * half, p.y + ny * half]);
+        right.push([p.x - nx * half, p.y - ny * half]);
+      });
+      const coords = [...left, ...right.reverse()];
+      return `M${coords.map(([x,y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' L')} Z`;
+    }
 
     function openSignaturePad() {
       signatureWorkingPaths = Array.isArray(state.signaturePaths) ? [...state.signaturePaths] : [];
+      signatureCurrentPoints = [];
+      signatureDrawing = false;
+      signatureActivePointerId = null;
       renderSignaturePadPaths();
       const modal = document.getElementById('signature-pad-modal');
       modal.classList.remove('hidden');
@@ -7918,33 +7987,68 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       signatureDrawing = false;
+      signatureActivePointerId = null;
+      signatureCurrentPoints = [];
     }
 
+    // Dùng ma trận biến đổi thực của SVG thay vì tỉ lệ bounding-rect.
+    // Cách này vẫn đúng khi responsive, zoom hoặc thay đổi hướng màn hình.
     function signaturePointFromEvent(event) {
       const svg = document.getElementById('signature-pad-svg');
+      if (!svg) return { x: 0, y: 0 };
+      const ctm = svg.getScreenCTM();
+      if (ctm && typeof DOMPoint !== 'undefined') {
+        const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+        return { x: Math.max(0, Math.min(720, p.x)), y: Math.max(0, Math.min(220, p.y)) };
+      }
       const rect = svg.getBoundingClientRect();
       return {
-        x: Math.max(0, Math.min(720, (event.clientX - rect.left) / rect.width * 720)),
-        y: Math.max(0, Math.min(220, (event.clientY - rect.top) / rect.height * 220))
+        x: Math.max(0, Math.min(720, (event.clientX - rect.left) / Math.max(1, rect.width) * 720)),
+        y: Math.max(0, Math.min(220, (event.clientY - rect.top) / Math.max(1, rect.height) * 220))
       };
     }
 
+    // Nội suy quadratic qua trung điểm các mẫu liên tiếp để loại bỏ góc gãy,
+    // đồng thời giữ nguyên định dạng chuỗi SVG path đang được lưu trong state.
     function signaturePointsToPath(points) {
       if (!points.length) return '';
-      return points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      if (points.length === 1) return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      if (points.length === 2) {
+        return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)} L${points[1].x.toFixed(2)},${points[1].y.toFixed(2)}`;
+      }
+      let d = `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const p = points[i], next = points[i + 1];
+        const mx = (p.x + next.x) / 2, my = (p.y + next.y) / 2;
+        d += ` Q${p.x.toFixed(2)},${p.y.toFixed(2)} ${mx.toFixed(2)},${my.toFixed(2)}`;
+      }
+      const last = points[points.length - 1];
+      d += ` L${last.x.toFixed(2)},${last.y.toFixed(2)}`;
+      return d;
     }
 
     function renderSignaturePadPaths() {
       const host = document.getElementById('signature-pad-preview-paths');
       if (!host) return;
-      host.innerHTML = signatureWorkingPaths.map(d => `<path d="${d}"/>`).join('');
+      host.innerHTML = signatureWorkingPaths.map(d => d.endsWith(' Z')
+        ? `<path d="${d}" fill="#111827" stroke="none"/>`
+        : `<path d="${d}" fill="none"/>`).join('');
       const current = document.getElementById('signature-pad-current-path');
-      if (current) current.setAttribute('d', signaturePointsToPath(signatureCurrentPoints));
+      if (current) {
+        const touchMode = signatureCurrentPointerType !== 'mouse';
+        current.setAttribute('d', touchMode
+          ? signatureVariableWidthPath(signatureCurrentPoints)
+          : signaturePointsToPath(signatureCurrentPoints));
+        current.setAttribute('fill', touchMode ? '#111827' : 'none');
+        current.setAttribute('stroke', touchMode ? 'none' : '#111827');
+      }
     }
 
     function clearSignaturePad() {
       signatureWorkingPaths = [];
       signatureCurrentPoints = [];
+      signatureDrawing = false;
+      signatureActivePointerId = null;
       renderSignaturePadPaths();
     }
 
@@ -7961,7 +8065,9 @@
       if (!host) return;
       const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
       host.innerHTML = paths.length
-        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => d.endsWith(' Z')
+            ? `<path d="${d}" fill="#111827" stroke="none"/>`
+            : `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
         : '';
     }
 
@@ -7969,28 +8075,49 @@
       const svg = document.getElementById('signature-pad-svg');
       if (!svg || svg.dataset.bound === '1') return;
       svg.dataset.bound = '1';
+
+      const appendPointerSamples = event => {
+        const samples = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
+        const batch = samples && samples.length ? samples : [event];
+        for (const sample of batch) {
+          const point = signaturePointFromEvent(sample);
+          const styledPoint = signaturePointWithStyle(sample, point);
+          const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
+          // Loại mẫu trùng do thiết bị phát nhiều pointermove cùng tọa độ,
+          // nhưng không bỏ các mẫu nhỏ cần thiết để giữ nét ký nhanh.
+          if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 0.08) {
+            signatureCurrentPoints.push(styledPoint);
+          }
+        }
+      };
+
       svg.addEventListener('pointerdown', event => {
+        if (signatureDrawing || (event.pointerType === 'mouse' && event.button !== 0)) return;
         event.preventDefault();
         signatureDrawing = true;
-        signatureCurrentPoints = [signaturePointFromEvent(event)];
+        signatureActivePointerId = event.pointerId;
+        signatureCurrentPointerType = event.pointerType || 'mouse';
+        signatureCurrentPoints = [signaturePointWithStyle(event, signaturePointFromEvent(event))];
         try { svg.setPointerCapture(event.pointerId); } catch (_) {}
         renderSignaturePadPaths();
       });
+
       svg.addEventListener('pointermove', event => {
-        if (!signatureDrawing) return;
+        if (!signatureDrawing || event.pointerId !== signatureActivePointerId) return;
         event.preventDefault();
-        signatureCurrentPoints.push(signaturePointFromEvent(event));
+        appendPointerSamples(event);
         renderSignaturePadPaths();
       });
+
       const finish = event => {
-        if (!signatureDrawing) return;
-        event.preventDefault();
+        if (!signatureDrawing || (event && event.pointerId !== signatureActivePointerId)) return;
+        if (event && event.type === 'pointerup') appendPointerSamples(event);
+        if (event) event.preventDefault();
         signatureDrawing = false;
-        if (signatureCurrentPoints.length === 1) {
-          const p = signatureCurrentPoints[0];
-          signatureCurrentPoints.push({ x: p.x + 0.2, y: p.y + 0.2 });
-        }
-        const d = signaturePointsToPath(signatureCurrentPoints);
+        signatureActivePointerId = null;
+        const d = signatureCurrentPointerType !== 'mouse'
+          ? signatureVariableWidthPath(signatureCurrentPoints)
+          : signaturePointsToPath(signatureCurrentPoints);
         if (d) signatureWorkingPaths.push(d);
         signatureCurrentPoints = [];
         renderSignaturePadPaths();
