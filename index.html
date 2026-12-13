@@ -1155,8 +1155,17 @@
       }
     }
 
+    /* Thứ tự lớp hiển thị thống nhất: nội dung < hành chính < hộp Hồ sơ/Mới < hộp nhập/xác nhận.
+       Bảo đảm modal luôn phủ lên header khi phần "Mở hành chính" đang bung ra. */
+    #archive-modal,
+    #reset-modal {
+      z-index: 200 !important;
+    }
+    #universal-input-modal {
+      z-index: 220 !important;
+    }
+
     /* Universal input/confirm modal */
-    #universal-input-modal { z-index: 120; }
     #universal-input-modal .universal-panel { max-height: min(88dvh, 760px); overflow:auto; }
     #universal-input-modal .universal-field { width:100%; min-height:42px; border:1px solid #475569; border-radius:10px; padding:9px 11px; background:#0f172a; color:#f8fafc; outline:none; }
     #universal-input-modal .universal-field:focus { border-color:#38bdf8; box-shadow:0 0 0 2px rgba(56,189,248,.18); }
