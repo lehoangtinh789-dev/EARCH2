@@ -2690,14 +2690,14 @@
   <div id="archive-modal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-4 sm:p-5 shadow-2xl">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <div><h3 class="text-base font-bold text-white">Lưu trữ hồ sơ theo Mã BN</h3>
+        <div><h3 class="text-base font-bold text-white">Lưu trữ hồ sơ</h3>
           <p class="text-xs text-slate-400">Chọn hồ sơ đã lưu trên trình duyệt này để mở lại.</p></div>
         <button type="button" onclick="closeArchiveModal()" aria-label="Đóng hộp thoại" title="Đóng" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xl leading-none">×</button>
       </div>
       <input id="archive-search" type="search" placeholder="Nhập Mã BN để tìm..." oninput="renderArchiveList()"
         class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white mb-3" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-        <button type="button" onclick="exportAllPatientRecords()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬇ Sao lưu tất cả hồ sơ</button>
+        <button type="button" onclick="exportAllPatientRecords()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬇ Sao lưu hồ sơ</button>
         <button type="button" onclick="document.getElementById('archive-import-file').click()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬆ Khôi phục / nhập file</button>
         <button type="button" onclick="deleteAllPatientRecords()" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2.5 rounded-xl sm:col-span-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg> Xóa tất cả hồ sơ lưu trên trình duyệt này</button>
       </div>
@@ -3511,20 +3511,32 @@
       return String(value || 'ho_so').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60) || 'ho_so';
     }
 
-    function exportSinglePatientRecord(patientId) {
+    async function exportSinglePatientRecord(patientId) {
       try {
         const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
         const item = archive[String(patientId)];
         if (!item || !item.state) { showToast('Không tìm thấy hồ sơ để xuất', 'error'); return; }
+        const answer = await openUniversalModal({
+          title: 'Sao lưu hồ sơ',
+          message: `Đặt tên file JSON cho hồ sơ Mã BN ${patientId}.`,
+          confirmText: 'Tải xuống',
+          fields: [{ name: 'filename', label: 'Tên file', type: 'text', required: true, value: archiveTimestampFilename() }]
+        });
+        if (!answer) return;
         downloadJsonFile({
           format: 'or-patient-record', version: 1, exportedAt: new Date().toISOString(),
           patientId: String(patientId), record: item
-        }, `Ho_so_${safeBackupFilename(patientId)}.json`);
+        }, `${safeBackupFilename(answer.filename)}.json`);
         showToast(`Đã xuất hồ sơ ${patientId}`);
       } catch (e) { console.error(e); showToast('Không thể xuất hồ sơ', 'error'); }
     }
 
-    function exportAllPatientRecords() {
+    function archiveTimestampFilename(date = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}${pad(date.getDate())}${pad(date.getMonth()+1)}${date.getFullYear()}`;
+    }
+
+    async function exportAllPatientRecords() {
       try {
         const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
         // Đưa cả phiếu đang mở vào bản sao lưu nếu có Mã BN.
@@ -3542,9 +3554,92 @@
           diagnosisOptions: JSON.parse(localStorage.getItem(DIAGNOSIS_OPTIONS_KEY) || 'null'),
           procedureOptions: JSON.parse(localStorage.getItem(PROCEDURE_OPTIONS_KEY) || 'null')
         };
-        downloadJsonFile(payload, `Sao_luu_ho_so_${new Date().toISOString().slice(0,10)}.json`);
+        const answer = await openUniversalModal({
+          title: 'Sao lưu hồ sơ',
+          message: 'Đặt tên cho file JSON trước khi tải xuống.',
+          confirmText: 'Tải xuống',
+          fields: [{ name: 'filename', label: 'Tên file', type: 'text', required: true, value: archiveTimestampFilename() }]
+        });
+        if (!answer) return;
+        const filename = safeBackupFilename(answer.filename);
+        downloadJsonFile(payload, `${filename}.json`);
         showToast(`Đã tạo bản sao lưu ${Object.keys(archive).length} hồ sơ`);
       } catch (e) { console.error(e); showToast('Sao lưu thất bại. Kiểm tra dung lượng lưu trữ.', 'error'); }
+    }
+
+    function getImportedRecordState(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+      const legacyPatient = value.patientData || value.patientInfo || value.patient_info;
+      const candidates = [
+        value.state, value.record?.state, value.data?.state,
+        value.record, value.data, value.formData, value.patientData,
+        legacyPatient && { ...value, patient: legacyPatient },
+        value.currentDraft, value
+      ];
+      return candidates.find(candidate => {
+        if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false;
+        // patient.id is deliberately NOT required: a draft without Mã BN is valid.
+        return !!(candidate.patient && typeof candidate.patient === 'object') ||
+          ['slots','events','infusions','fluidsIn','clinicalNotes','team','startDateTime','startTime','bolusLogs']
+            .some(key => Object.prototype.hasOwnProperty.call(candidate, key));
+      }) || null;
+    }
+
+    function getImportedPatientId(value, fallback = '') {
+      const recordState = getImportedRecordState(value);
+      const candidates = [
+        value?.patientId, value?.patient_id, value?.maBN, value?.patient?.id,
+        recordState?.patient?.id, recordState?.patientId, fallback
+      ];
+      const found = candidates.find(v => v !== undefined && v !== null && String(v).trim() !== '');
+      return found === undefined ? '' : String(found).trim();
+    }
+
+    function collectImportedRecords(source, target = {}, drafts = []) {
+      if (!source) return { records: target, drafts };
+      const add = (value, fallback = '') => {
+        const recordState = getImportedRecordState(value);
+        if (!recordState) return;
+        const id = getImportedPatientId(value, fallback);
+        const wrapper = {
+          state: recordState,
+          savedAt: value?.savedAt || value?.updatedAt || value?.saved_at || new Date().toISOString()
+        };
+        if (id) target[id] = wrapper;
+        else drafts.push(wrapper.state);
+      };
+      if (Array.isArray(source)) {
+        source.forEach(item => add(item));
+      } else if (typeof source === 'object') {
+        if (getImportedRecordState(source)) add(source);
+        else Object.entries(source).forEach(([id, item]) => {
+          // Numeric array-like keys are not treated as Mã BN.
+          add(item, /^\d+$/.test(id) ? '' : id);
+        });
+      }
+      return { records: target, drafts };
+    }
+
+    function normalizeImportedState(imported) {
+      const initial = getInitialState();
+      const incoming = imported && typeof imported === 'object' ? imported : {};
+      const merged = { ...initial, ...incoming };
+      merged.patient = { ...initial.patient, ...(incoming.patient || {}) };
+      merged.team = { ...initial.team, ...(incoming.team || {}) };
+      merged.clinicalNotes = { ...initial.clinicalNotes, ...(incoming.clinicalNotes || {}) };
+      merged.outputs = { blood: 0, urine: 0, custom: {}, ...(incoming.outputs || {}) };
+      merged.airwayNoteChecks = { ...initial.airwayNoteChecks, ...(incoming.airwayNoteChecks || {}) };
+      merged.airwayAccessNotes = { ...initial.airwayAccessNotes, ...(incoming.airwayAccessNotes || {}) };
+      merged.slots = Array.isArray(incoming.slots) ? incoming.slots : initial.slots;
+      merged.events = Array.isArray(incoming.events) ? incoming.events : [];
+      merged.bolusLogs = Array.isArray(incoming.bolusLogs) ? incoming.bolusLogs : [];
+      merged.infusions = Array.isArray(incoming.infusions) ? incoming.infusions : [];
+      merged.fluidsIn = Array.isArray(incoming.fluidsIn) ? incoming.fluidsIn : [];
+      merged.medicationReminders = Array.isArray(incoming.medicationReminders) ? incoming.medicationReminders : [];
+      merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths : [];
+      if (!merged.startDateTime) merged.startDateTime = incoming.startTime
+        ? `${getRoundedCurrentDateTime().slice(0,10)}T${incoming.startTime}` : getRoundedCurrentDateTime();
+      return merged;
     }
 
     async function importPatientBackupFile(input) {
@@ -3553,37 +3648,86 @@
       try {
         if (file.size > 50 * 1024 * 1024) throw new Error('File vượt quá giới hạn 50 MB');
         const parsed = JSON.parse(await file.text());
-        let importedRecords = {};
-        let importedDrugs = null;
-        let importedFluids = null;
-        let importedDrugOverrides = null;
-        let importedFluidOverrides = null;
-        let importedStaffDirectory = null;
-        let importedDiagnosisOptions = null;
-        let importedProcedureOptions = null;
-        if (parsed?.format === 'or-patient-record' && parsed.record?.state && parsed.patientId) {
-          importedRecords[String(parsed.patientId)] = parsed.record;
-        } else if (parsed?.format === 'or-patient-archive-backup' && parsed.records && typeof parsed.records === 'object') {
-          importedRecords = parsed.records;
-          importedDrugs = Array.isArray(parsed.customDrugs) ? parsed.customDrugs : null;
-          importedFluids = Array.isArray(parsed.customFluids) ? parsed.customFluids : null;
-          importedDrugOverrides = parsed.drugOverrides && typeof parsed.drugOverrides === 'object' ? parsed.drugOverrides : null;
-          importedFluidOverrides = parsed.fluidOverrides && typeof parsed.fluidOverrides === 'object' ? parsed.fluidOverrides : null;
-          importedStaffDirectory = parsed.staffDirectory && typeof parsed.staffDirectory === 'object' ? parsed.staffDirectory : null;
-          importedDiagnosisOptions = Array.isArray(parsed.diagnosisOptions) ? parsed.diagnosisOptions : null;
-          importedProcedureOptions = Array.isArray(parsed.procedureOptions) ? parsed.procedureOptions : null;
-        } else {
-          throw new Error('Định dạng file không đúng hoặc không được hỗ trợ');
+        if (!parsed || typeof parsed !== 'object') throw new Error('Nội dung JSON không hợp lệ');
+
+        const importedRecords = {};
+        const drafts = [];
+        let importedDrugs = null, importedFluids = null;
+        let importedDrugOverrides = null, importedFluidOverrides = null;
+        let importedStaffDirectory = null, importedDiagnosisOptions = null, importedProcedureOptions = null;
+
+        // Nhận diện các kiểu đóng gói hồ sơ đơn, danh sách, backup cũ/mới và bản nháp hiện tại.
+        const containers = [
+          parsed.records, parsed.patients, parsed.archive, parsed.patientRecords,
+          parsed.patient_records, parsed.hoSo, parsed.hoSoList,
+          parsed.data?.records, parsed.data?.patients, parsed.data?.archive,
+          parsed.data?.patientRecords
+        ].filter(Boolean);
+        if (parsed.record || parsed.patientRecord) {
+          collectImportedRecords(parsed.record || parsed.patientRecord, importedRecords, drafts);
         }
-        const validEntries = Object.entries(importedRecords).filter(([id, item]) =>
-          String(id).trim() && item && item.state && typeof item.state === 'object' && item.state.patient
-        );
-        if (!validEntries.length) throw new Error('File không chứa hồ sơ hợp lệ');
-        const count = validEntries.length;
-        if (!(await openUniversalConfirm(`Nhập ${count} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file. Phiếu đang mở không bị thay đổi.`))) return;
-        const existing = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-        validEntries.forEach(([id, item]) => { existing[String(id)] = item; });
-        localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(existing));
+        if (parsed.currentDraft) {
+          const draftState = getImportedRecordState(parsed.currentDraft);
+          if (draftState) drafts.push(draftState);
+        }
+        containers.forEach(container => collectImportedRecords(container, importedRecords, drafts));
+
+        // File JSON có thể chính là state hoặc bọc state trong data/formData/patientData.
+        if (!Object.keys(importedRecords).length && !drafts.length) {
+          const direct = getImportedRecordState(parsed);
+          if (direct) {
+            const id = getImportedPatientId(parsed);
+            if (id) importedRecords[id] = { state: direct, savedAt: new Date().toISOString() };
+            else drafts.push(direct);
+          }
+        }
+        // Một số bản cũ đặt dữ liệu trong data mà không có khóa records.
+        if (!Object.keys(importedRecords).length && !drafts.length && parsed.data) {
+          const direct = getImportedRecordState(parsed.data);
+          if (direct) {
+            const id = getImportedPatientId(parsed.data);
+            if (id) importedRecords[id] = { state: direct, savedAt: new Date().toISOString() };
+            else drafts.push(direct);
+          }
+        }
+
+        const config = parsed.data && typeof parsed.data === 'object' ? { ...parsed, ...parsed.data } : parsed;
+        importedDrugs = Array.isArray(config.customDrugs) ? config.customDrugs : (Array.isArray(config.drugs) ? config.drugs : null);
+        importedFluids = Array.isArray(config.customFluids) ? config.customFluids : (Array.isArray(config.fluids) ? config.fluids : null);
+        importedDrugOverrides = config.drugOverrides && typeof config.drugOverrides === 'object' ? config.drugOverrides : null;
+        importedFluidOverrides = config.fluidOverrides && typeof config.fluidOverrides === 'object' ? config.fluidOverrides : null;
+        importedStaffDirectory = config.staffDirectory && typeof config.staffDirectory === 'object' ? config.staffDirectory : null;
+        importedDiagnosisOptions = Array.isArray(config.diagnosisOptions) ? config.diagnosisOptions : null;
+        importedProcedureOptions = Array.isArray(config.procedureOptions) ? config.procedureOptions : null;
+
+        const validEntries = Object.entries(importedRecords).filter(([id, item]) => id.trim() && getImportedRecordState(item));
+        if (!validEntries.length && !drafts.length) {
+          throw new Error('Không tìm thấy dữ liệu phiếu gây mê hợp lệ trong file JSON.');
+        }
+        const count = validEntries.length + drafts.length;
+        const message = drafts.length
+          ? `Tìm thấy ${validEntries.length} hồ sơ có Mã BN và ${drafts.length} phiếu không có Mã BN. Hồ sơ trùng Mã BN sẽ được cập nhật. ${drafts.length ? 'Phiếu không có Mã BN sẽ được mở thành phiếu hiện tại, không đưa vào danh sách lưu trữ.' : ''}`
+          : `Nhập ${validEntries.length} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file.`;
+        if (!(await openUniversalConfirm(message))) return;
+
+        if (validEntries.length) {
+          const existing = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
+          validEntries.forEach(([id, item]) => { existing[String(id)] = item; });
+          localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(existing));
+        }
+
+        // Nếu file có phiếu không mã, phục hồi phiếu đầu tiên vào màn hình hiện tại.
+        // Không tạo Mã BN giả và không đưa phiếu này vào kho lưu trữ theo Mã BN.
+        if (drafts.length) {
+          state = normalizeImportedState(drafts[0]);
+          state.patient.id = '';
+          activeArchiveId = '';
+          saveState();
+          syncInputsFromState();
+          drawVitalsChart();
+          closeArchiveModal();
+        }
+
         if (importedDrugs) { localStorage.setItem(CUSTOM_DRUGS_KEY, JSON.stringify(importedDrugs)); customDrugs = importedDrugs; }
         if (importedFluids) { localStorage.setItem(CUSTOM_FLUIDS_KEY, JSON.stringify(importedFluids)); customFluids = importedFluids; }
         if (importedDrugOverrides) localStorage.setItem(DRUG_OVERRIDES_KEY, JSON.stringify(importedDrugOverrides));
@@ -3593,7 +3737,9 @@
         if (importedProcedureOptions) localStorage.setItem(PROCEDURE_OPTIONS_KEY, JSON.stringify(importedProcedureOptions));
         renderClinicalOptionLists();
         renderArchiveList();
-        showToast(`Đã nhập ${count} hồ sơ thành công`);
+        showToast(drafts.length
+          ? `Đã nhập ${validEntries.length} hồ sơ có Mã BN và mở 1 phiếu không có Mã BN`
+          : `Đã nhập ${validEntries.length} hồ sơ thành công`);
       } catch (e) {
         console.error(e);
         alert(`Không thể nhập file: ${e.message || 'File không hợp lệ'}`);
