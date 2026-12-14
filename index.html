@@ -266,6 +266,34 @@
       }
     }
 
+    /* Nội dung tổng hợp thuốc phải luôn nằm trong cột của nó.
+       Đặc biệt bỏ nowrap để Safari iPhone/iPad tự ngắt các mốc giờ khi in. */
+    #printable-sheet #print-drugs-summary,
+    #printable-sheet #print-drugs-summary > *,
+    #printable-sheet #print-drugs-summary .print-drug-item,
+    #printable-sheet #print-drugs-summary .print-drug-times {
+      min-width:0 !important;
+      max-width:100% !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      word-break:normal !important;
+      box-sizing:border-box !important;
+    }
+    #printable-sheet #print-drugs-summary .print-drug-heading {
+      min-width:0 !important;
+      max-width:100% !important;
+      flex-wrap:wrap !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-group {
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-separator {
+      white-space:normal !important;
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -1648,6 +1676,341 @@
         gap: 7px !important;
       }
       #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
+    }
+
+
+
+    /* ================================================================
+       RESPONSIVE MULTI-DEVICE LAYER
+       Dùng breakpoint theo viewport, không phụ thuộc hãng/thiết bị.
+       Chỉ tác động giao diện màn hình; quy tắc @media print phía trên giữ nguyên.
+       ================================================================ */
+    :root {
+      --app-safe-top: env(safe-area-inset-top, 0px);
+      --app-safe-right: env(safe-area-inset-right, 0px);
+      --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --app-safe-left: env(safe-area-inset-left, 0px);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    html { min-height:100%; scroll-behavior:smooth; }
+    body { min-width:320px; min-height:100%; overscroll-behavior-y:contain; }
+    #app-workspace { min-height:100vh; min-height:100dvh; padding-bottom:calc(5rem + var(--app-safe-bottom)); }
+    #app-workspace > header { padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
+    #main-workspace, #section-monitoring, #section-meds-fluids,
+    #chart-workspace-card, #chart-container { min-width:0; }
+    #chart-container { max-width:100%; overscroll-behavior-x:contain; }
+    #print-preview-modal { padding-top:max(.75rem,var(--app-safe-top)); padding-bottom:max(.75rem,var(--app-safe-bottom)); padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
+    #printable-sheet { box-sizing:border-box; }
+    button, [role="button"], input, select, textarea, summary { touch-action:manipulation; }
+    button, [role="button"] { -webkit-tap-highlight-color:transparent; }
+    :focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+
+    /* Điện thoại: một cột, tránh co ép các panel và giữ thao tác cuộn tự nhiên. */
+    @media screen and (max-width: 767px) {
+      #app-workspace { padding-bottom:calc(4.5rem + var(--app-safe-bottom)); }
+      #main-workspace { display:flex !important; flex-direction:column !important; gap:.75rem !important; padding:.5rem !important; }
+      #section-monitoring, #section-meds-fluids { width:100% !important; max-width:100% !important; }
+      #section-monitoring, #section-meds-fluids { scroll-margin-top:calc(5rem + var(--app-safe-top)); }
+      #chart-workspace-card { width:100% !important; max-width:100% !important; }
+      #chart-container { width:100%; }
+      #clinical-drawer { max-width:min(92vw,420px) !important; padding-bottom:var(--app-safe-bottom); }
+      #print-preview-modal { overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
+      /* Giữ tỷ lệ và bố cục A4 của phiếu; cho phép vuốt ngang để đọc rõ thay vì bóp méo. */
+      #printable-sheet { min-width:700px; max-width:none !important; margin-left:auto !important; margin-right:auto !important; }
+      input, select, textarea { max-width:100%; }
+    }
+
+    /* Điện thoại rất hẹp và điện thoại gập ở trạng thái gập. */
+    @media screen and (max-width: 380px) {
+      #main-workspace { padding:.375rem !important; gap:.5rem !important; }
+      #section-monitoring, #section-meds-fluids { padding:.625rem !important; }
+      #printable-sheet { min-width:660px; }
+    }
+
+    /* Máy tính bảng và màn hình gập mở: hai panel khi đủ rộng; một cột ở portrait hẹp. */
+    @media screen and (min-width:768px) and (max-width:1180px) {
+      #main-workspace { gap:.75rem !important; padding:.75rem !important; }
+      #section-monitoring, #section-meds-fluids { min-width:0 !important; }
+      #clinical-drawer { max-width:min(88vw,460px); }
+      #print-preview-modal { overflow:auto !important; -webkit-overflow-scrolling:touch; }
+      #printable-sheet { max-width:min(100%,1122px) !important; }
+    }
+    @media screen and (min-width:768px) and (max-width:1023px) and (orientation:portrait) {
+      #main-workspace { display:flex !important; flex-direction:column !important; }
+      #section-monitoring, #section-meds-fluids { width:100% !important; }
+    }
+
+    /* Màn hình ngang thấp (điện thoại/tablet): không khóa chiều cao, cho phép cuộn. */
+    @media screen and (orientation:landscape) and (max-height:520px) {
+      #app-workspace { min-height:100dvh; }
+      #main-workspace { padding:.5rem !important; }
+      #clinical-drawer, [role="dialog"] { max-height:calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 12px); overflow-y:auto; overscroll-behavior:contain; }
+    }
+
+    /* Thiết bị cảm ứng có màn hình lớn: tăng vùng chạm mà không phóng to các nút vi mô trên biểu đồ. */
+    @media (pointer:coarse) and (min-width:768px) {
+      #section-meds-fluids button,
+      #clinical-drawer button,
+      #app-workspace > header button { min-height:40px; }
+      #section-meds-fluids input, #section-meds-fluids select,
+      #section-meds-fluids textarea,
+      #clinical-drawer input, #clinical-drawer select,
+      #clinical-drawer textarea { min-height:40px; }
+    }
+
+    /* Giảm chuyển động nếu người dùng đã bật tùy chọn trợ năng hệ thống. */
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto !important; }
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+
+
+    /* ================================================================
+       FINAL FIX — A4 print pagination + iPhone landscape signature pad
+       ================================================================ */
+
+    /* Print preview is only a screen container. The printable sheet itself
+       must remain unconstrained vertically so Safari can paginate every node. */
+    @media screen {
+      #print-preview-modal {
+        box-sizing: border-box !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #printable-sheet {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+
+    @media print {
+      html, body {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #print-preview-modal,
+      #print-preview-modal * {
+        visibility: visible !important;
+      }
+      #print-preview-modal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: auto !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+      }
+      #printable-sheet {
+        display: block !important;
+        position: static !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        contain: none !important;
+        transform: none !important;
+      }
+      #print-monitoring-pages,
+      #print-monitoring-pages > *,
+      .print-monitoring-page,
+      .print-summary-page,
+      #print-drugs-summary,
+      #print-fluids-summary,
+      #print-events-summary,
+      #print-clinical-notes {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        contain: none !important;
+      }
+      /* Summary is allowed to flow onto as many A4 pages as necessary.
+         Do not keep a tall 3-column CSS grid as one unbreakable print row. */
+      .print-summary-page {
+        display: block !important;
+        position: static !important;
+        break-before: page !important;
+        page-break-before: always !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        overflow: visible !important;
+      }
+      .print-summary-page > .grid.grid-cols-3 {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      .print-summary-page > .grid.grid-cols-3 > div {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 0 3mm !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        overflow: visible !important;
+      }
+      .print-summary-page > .flex.justify-between {
+        display: flex !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-top: 3mm !important;
+      }
+      #print-anes1-signature-svg {
+        min-height: 18mm !important;
+        height: 18mm !important;
+        overflow: visible !important;
+      }
+      .print-chart-page-break,
+      .print-summary-page {
+        -webkit-column-break-before: page !important;
+      }
+      .print-monitoring-page,
+      .print-vent-vertical-strip,
+      .print-meds-fluids-strip {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 5mm;
+      }
+    }
+
+    /* iPhone landscape: edge-to-edge signature dialog. Safe-area padding is
+       deliberately zero so the signing surface uses the entire physical view. */
+    @media screen and (orientation: landscape) and (max-width: 900px) {
+      #signature-pad-modal {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        border-radius: 0 !important;
+        z-index: 2147483600 !important;
+      }
+      #signature-pad-modal > .signature-pad-panel {
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        width: 100vw !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 3px 5px !important;
+        gap: 0 !important;
+        overflow: hidden !important;
+        border-radius: 0 !important;
+        border: 0 !important;
+      }
+      #signature-pad-modal .signature-pad-header {
+        flex: 0 0 30px !important;
+        min-height: 30px !important;
+        margin: 0 0 2px !important;
+        gap: 6px !important;
+      }
+      #signature-pad-modal #signature-pad-title {
+        font-size: 13px !important;
+        line-height: 1.1 !important;
+      }
+      #signature-pad-modal .signature-pad-header button {
+        flex: 0 0 auto !important;
+        min-height: 28px !important;
+        height: 28px !important;
+        padding: 2px 10px !important;
+        font-size: 11px !important;
+      }
+      #signature-pad-modal .signature-pad-instructions {
+        display: none !important;
+      }
+      #signature-pad-modal .signature-pad-surface {
+        box-sizing: border-box !important;
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        border-radius: 5px !important;
+      }
+      #signature-pad-modal #signature-pad-svg {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        max-height: none !important;
+        touch-action: none !important;
+      }
+      #signature-pad-modal .signature-pad-actions {
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex: 0 0 36px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        min-height: 36px !important;
+        margin: 3px 0 0 !important;
+        padding: 0 !important;
+        gap: 6px !important;
+      }
+      #signature-pad-modal .signature-pad-actions > button,
+      #signature-pad-modal .signature-pad-actions > div,
+      #signature-pad-modal .signature-pad-actions > div button {
+        min-width: 0 !important;
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 3px 9px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+      }
+      #signature-pad-modal .signature-pad-actions > div {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        gap: 5px !important;
+        margin-left: auto !important;
+      }
     }
 
 </style>
@@ -7381,8 +7744,10 @@
       const baseDate = getPrintMedicationBaseDate();
       return Array.from(byDate.entries()).map(([date, items]) => {
         const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
-        return `<span class="whitespace-nowrap">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
-      }).join(' &nbsp; | &nbsp; ');
+        // Không khóa cả nhóm thời gian trên một dòng: Safari iOS cần được phép
+        // ngắt dòng bên trong nhóm khi cột thuốc hẹp.
+        return `<span class="print-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' <span class="print-time-separator">|</span> ');
     }
 
     function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
@@ -8449,12 +8814,12 @@
       // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
       // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
       let drugsHtml = getChronologicalBolusGroups().map(info => `
-          <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
-            <div class="flex justify-between">
+          <div class="print-drug-item border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
+            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
-            <div class="pl-2.5 text-[10px] font-mono text-slate-700">
+            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700">
               ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
