@@ -1768,117 +1768,124 @@
 </style>
 
 <style id="print-summary-and-signature-mobile-fix">
-/* Safari iOS/iPadOS: tránh lỗi phân mảnh CSS Grid và overflow khi in A4 ngang.
-   Chỉ tác động luồng in trên WebKit; màn hình và bố cục in desktop giữ nguyên. */
+/* iOS Safari/iPadOS: buộc phần tổng kết trở thành luồng in độc lập sau các trang theo dõi.
+   Gỡ mọi giới hạn chiều cao/overflow/contain có thể khiến WebKit bỏ trang cuối. */
 @supports (-webkit-touch-callout: none) {
   @media print {
     @page { size:A4 landscape; margin:5mm; }
-    #printable-sheet { height:auto !important; overflow:visible !important; }
-    #printable-sheet #print-monitoring-pages {
-      height:auto !important; max-height:none !important; overflow:visible !important;
+    html, body, #print-preview-modal, #print-preview-modal > *, #printable-sheet,
+    #print-monitoring-pages {
+      height:auto !important; min-height:0 !important; max-height:none !important;
+      overflow:visible !important; position:static !important; contain:none !important;
+      transform:none !important;
     }
-    #printable-sheet .print-summary-page {
-      display:block !important;
-      height:auto !important; max-height:none !important;
-      overflow:visible !important;
-      break-before:page !important; page-break-before:always !important;
+    #printable-sheet {
+      display:block !important; width:100% !important; max-width:none !important;
+      box-sizing:border-box !important; padding:3mm !important;
+    }
+    #printable-sheet #print-monitoring-pages {
+      display:block !important; margin-bottom:0 !important;
+    }
+    #printable-sheet #print-monitoring-pages > * {
+      height:auto !important; max-height:none !important; overflow:visible !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
+    #printable-sheet .print-summary-page {
+      display:flow-root !important; position:static !important; float:none !important;
+      clear:both !important; width:100% !important; height:auto !important;
+      min-height:0 !important; max-height:none !important; overflow:visible !important;
+      contain:none !important; transform:none !important;
+      break-before:page !important; page-break-before:always !important;
+      break-after:auto !important; page-break-after:auto !important;
+      break-inside:auto !important; page-break-inside:auto !important;
+      visibility:visible !important; opacity:1 !important;
+    }
+    #printable-sheet .print-summary-page,
+    #printable-sheet .print-summary-page * {
+      max-height:none !important; overflow:visible !important;
+    }
     #printable-sheet .print-summary-page > .grid.grid-cols-3 {
-      display:block !important;
-      height:auto !important; overflow:visible !important;
+      display:block !important; height:auto !important; overflow:visible !important;
+      break-inside:auto !important; page-break-inside:auto !important;
     }
     #printable-sheet .print-summary-page > .grid.grid-cols-3 > div {
-      display:block !important;
-      width:100% !important; max-width:100% !important;
-      height:auto !important; max-height:none !important;
-      overflow:visible !important;
-      margin:0 0 3mm !important;
+      display:block !important; width:100% !important; max-width:100% !important;
+      height:auto !important; min-height:0 !important; max-height:none !important;
+      overflow:visible !important; box-sizing:border-box !important;
+      margin:0 0 3mm !important; padding:2mm !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
     #printable-sheet .print-summary-page > .flex.justify-between.items-start {
-      display:flex !important;
-      align-items:flex-start !important;
-      height:auto !important; max-height:none !important;
-      overflow:visible !important;
+      display:block !important; height:auto !important; min-height:0 !important;
+      max-height:none !important; overflow:visible !important;
       break-inside:auto !important; page-break-inside:auto !important;
+    }
+    #printable-sheet .print-summary-page > .flex.justify-between.items-start > div {
+      display:block !important; width:100% !important; max-width:100% !important;
+      float:none !important; margin:0 0 3mm !important;
     }
     #printable-sheet #print-anes1-signature-svg,
     #printable-sheet #print-anes1-signature-name {
       break-inside:avoid !important; page-break-inside:avoid !important;
     }
+    #printable-sheet .print-summary-page h3,
+    #printable-sheet .print-summary-page p { break-after:avoid !important; page-break-after:avoid !important; }
   }
 }
-/* iPhone/iPad ngang: dùng toàn bộ chiều cao vùng nhìn thấy, dành phần còn lại cho nét ký. */
+
+/* iPhone/iPad ngang: full-bleed sát cả bốn cạnh; gần như toàn bộ chiều cao dành cho vùng ký. */
 @media screen and (orientation:landscape) and (max-width:1024px) {
   #signature-pad-modal {
-    position:fixed !important;
-    inset:0 !important;
-    width:100vw !important;
-    height:100vh !important;
-    height:100dvh !important;
-    min-height:0 !important;
-    padding:
-      max(3px, env(safe-area-inset-top))
-      max(4px, env(safe-area-inset-right))
-      max(3px, env(safe-area-inset-bottom))
-      max(4px, env(safe-area-inset-left)) !important;
-    align-items:stretch !important;
-    justify-content:stretch !important;
-    overflow:hidden !important;
+    position:fixed !important; inset:0 !important;
+    width:100vw !important; height:100vh !important;
+    height:100dvh !important; min-height:0 !important; max-height:none !important;
+    margin:0 !important; padding:0 !important;
+    align-items:stretch !important; justify-content:stretch !important;
+    overflow:hidden !important; border:0 !important; border-radius:0 !important;
+    box-sizing:border-box !important; background:rgba(0,0,0,.82) !important;
   }
   #signature-pad-modal > .signature-pad-panel {
-    width:100% !important;
-    max-width:none !important;
-    height:100% !important;
-    max-height:100% !important;
-    min-height:0 !important;
-    margin:0 !important;
-    padding:5px 7px !important;
-    display:flex !important;
-    flex-direction:column !important;
-    gap:0 !important;
-    overflow:hidden !important;
+    position:relative !important; inset:0 !important;
+    width:100vw !important; max-width:none !important;
+    height:100vh !important; height:100dvh !important;
+    min-height:0 !important; max-height:none !important;
+    margin:0 !important; padding:2px 3px !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    display:flex !important; flex-direction:column !important;
+    gap:0 !important; overflow:hidden !important; box-sizing:border-box !important;
   }
   #signature-pad-modal .signature-pad-header {
-    flex:0 0 auto !important;
-    margin:0 0 2px !important;
+    flex:0 0 auto !important; min-height:24px !important;
+    margin:0 0 1px !important; padding:0 !important;
   }
-  #signature-pad-modal #signature-pad-title { font-size:14px !important; line-height:1.15 !important; }
+  #signature-pad-modal #signature-pad-title { font-size:12px !important; line-height:1 !important; }
   #signature-pad-modal .signature-pad-header button {
-    min-height:28px !important; padding:3px 9px !important;
+    min-height:22px !important; padding:1px 8px !important;
+    font-size:11px !important; line-height:1 !important;
   }
   #signature-pad-modal .signature-pad-instructions {
-    flex:0 0 auto !important;
-    margin:0 0 3px !important;
-    font-size:10px !important; line-height:1.15 !important;
+    flex:0 0 auto !important; margin:0 0 2px !important;
+    font-size:9px !important; line-height:1.05 !important;
   }
   #signature-pad-modal .signature-pad-surface {
-    flex:1 1 0 !important;
-    min-height:0 !important;
-    width:100% !important;
-    height:auto !important;
-    margin:0 !important;
-    overflow:hidden !important;
+    flex:1 1 0 !important; min-height:0 !important; min-width:0 !important;
+    width:100% !important; height:auto !important; margin:0 !important;
+    border-radius:2px !important; border-width:1px !important;
+    overflow:hidden !important; box-sizing:border-box !important;
   }
   #signature-pad-modal #signature-pad-svg {
-    display:block !important;
-    width:100% !important;
-    height:100% !important;
-    max-width:none !important;
-    max-height:none !important;
+    display:block !important; width:100% !important; height:100% !important;
+    min-height:0 !important; max-width:none !important; max-height:none !important;
     touch-action:none !important;
   }
   #signature-pad-modal .signature-pad-actions {
-    flex:0 0 auto !important;
-    margin:4px 0 0 !important;
-    padding:0 0 1px !important;
-    gap:5px !important;
+    flex:0 0 auto !important; min-height:27px !important;
+    margin:2px 0 0 !important; padding:0 !important; gap:4px !important;
+    align-items:center !important;
   }
   #signature-pad-modal .signature-pad-actions button {
-    min-height:30px !important;
-    padding:4px 10px !important;
-    font-size:11px !important;
+    min-height:25px !important; padding:2px 8px !important;
+    font-size:10px !important; line-height:1 !important; white-space:nowrap !important;
   }
 }
 </style>
@@ -8866,7 +8873,16 @@
         showToast('Đang mở phiếu trong Safari. Tại Safari, bấm In / Lưu file PDF để hiện tùy chọn in.');
         return;
       }
-      window.print();
+      // Safari iOS đôi khi chụp bản in trước khi hoàn tất phân trang DOM động.
+      // Ép cập nhật layout, sau đó mới gọi print ở frame kế tiếp.
+      const printable = document.getElementById('printable-sheet');
+      if (printable) {
+        printable.getBoundingClientRect();
+        void printable.offsetHeight;
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => window.print());
+      });
     }
 
     let signatureDrawing = false;
