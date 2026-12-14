@@ -83,6 +83,20 @@
     .vital-quick-select[open] > summary{border-color:#38bdf8;color:#7dd3fc}
     .vital-quick-select[open] > summary svg{transform:rotate(180deg)}
     .vital-quick-options{position:absolute;left:0;top:calc(100% + 5px);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;width:max-content;max-width:min(250px,80vw);padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
+    .vital-quick-options.vital-menu-viewport{
+      position:fixed !important;left:8px;top:8px;right:auto;bottom:auto;
+      z-index:2147483000 !important;width:max-content;max-width:calc(100vw - 16px);
+      max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;box-sizing:border-box;
+    }
+    #fullscreen-inputs-dropdown > summary .dropdown-chevron{
+      flex:0 0 auto;display:block;width:18px;height:18px;transition:transform .2s ease;
+      transform:rotate(0deg);color:currentColor;
+    }
+    #fullscreen-inputs-dropdown[open] > summary .dropdown-chevron{transform:rotate(180deg)}
+    #fullscreen-inputs-dropdown > summary{list-style:none;-webkit-tap-highlight-color:transparent}
+    #fullscreen-inputs-dropdown > summary::-webkit-details-marker{display:none}
+
     .vital-quick-options button{min-width:31px;min-height:28px;padding:4px 6px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#f8fafc;font:700 11px/1.1 'Inter',sans-serif;touch-action:manipulation}
     .vital-quick-options button:active{background:#075985;border-color:#38bdf8;transform:scale(.96)}
     body.light-mode .vital-quick-select > summary{background:#f8fafc;color:#334155;border-color:#cbd5e1}
@@ -369,7 +383,6 @@
       list-style:none; -webkit-tap-highlight-color:transparent;
     }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #fullscreen-inputs-dropdown > summary::-webkit-details-marker { display:none; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #fullscreen-inputs-dropdown[open] .dropdown-chevron { transform:rotate(180deg); }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { flex:0 0 auto !important; }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar:not(:has(#fullscreen-inputs-dropdown[open])) #chart-container { min-height:220px !important; }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar,
@@ -2438,7 +2451,7 @@
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
               <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
-                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true">⌄</span>
+                <span>Nhập sinh hiệu & thông số máy thở</span><svg class="dropdown-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
               <div class="pt-2">
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
@@ -9742,6 +9755,85 @@
         if (!isTouchLandscape()) scheduleAdjustment(350);
       });
     })();
+    // Menu chọn nhanh được đưa ra body và tự căn trong visual viewport (đặc biệt Safari/iPhone).
+    (() => {
+      const selector = '.vital-quick-select';
+      const openedMenus = new Set();
+      function placeQuickMenu(details) {
+        const summary = details.querySelector(':scope > summary');
+        const menu = details.querySelector(':scope > .vital-quick-options') ||
+          Array.from(document.body.children).find(el => el.dataset.quickMenuOwner === details.dataset.quickMenuId);
+        if (!summary || !menu || !details.open) return;
+        if (menu.parentElement !== document.body) document.body.appendChild(menu);
+        menu.classList.add('vital-menu-viewport');
+        const rect = summary.getBoundingClientRect();
+        const vv = window.visualViewport;
+        const viewportLeft = vv ? vv.offsetLeft : 0;
+        const viewportTop = vv ? vv.offsetTop : 0;
+        const viewportWidth = vv ? vv.width : window.innerWidth;
+        const viewportHeight = vv ? vv.height : window.innerHeight;
+        const margin = 8;
+        const maxWidth = Math.max(120, viewportWidth - margin * 2);
+        menu.style.maxWidth = maxWidth + 'px';
+        menu.style.visibility = 'hidden';
+        menu.style.left = '0px';
+        menu.style.top = '0px';
+        const menuRect = menu.getBoundingClientRect();
+        const width = Math.min(menuRect.width, maxWidth);
+        const left = Math.min(
+          Math.max(rect.left, viewportLeft + margin),
+          viewportLeft + viewportWidth - width - margin
+        );
+        const below = viewportTop + viewportHeight - rect.bottom - margin - 5;
+        const above = rect.top - viewportTop - margin - 5;
+        const placeAbove = menuRect.height > below && above > below;
+        const top = placeAbove
+          ? Math.max(viewportTop + margin, rect.top - Math.min(menuRect.height, above) - 5)
+          : Math.min(rect.bottom + 5, viewportTop + viewportHeight - menuRect.height - margin);
+        menu.style.left = Math.round(left) + 'px';
+        menu.style.top = Math.round(Math.max(viewportTop + margin, top)) + 'px';
+        menu.style.visibility = 'visible';
+      }
+      function restoreQuickMenu(details) {
+        const menu = Array.from(document.body.children).find(el => el.dataset.quickMenuOwner === details.dataset.quickMenuId);
+        if (!menu) return;
+        menu.classList.remove('vital-menu-viewport');
+        menu.removeAttribute('style');
+        menu.removeAttribute('data-quick-menu-owner');
+        details.appendChild(menu);
+        openedMenus.delete(details);
+      }
+      document.querySelectorAll(selector).forEach((details, index) => {
+        details.dataset.quickMenuId = 'quick-vital-' + index;
+        details.addEventListener('toggle', () => {
+          if (details.open) {
+            const menu = details.querySelector(':scope > .vital-quick-options');
+            if (!menu) return;
+            menu.dataset.quickMenuOwner = details.dataset.quickMenuId;
+            document.body.appendChild(menu);
+            openedMenus.add(details);
+            requestAnimationFrame(() => placeQuickMenu(details));
+          } else {
+            restoreQuickMenu(details);
+          }
+        });
+      });
+      const reposition = () => openedMenus.forEach(details => placeQuickMenu(details));
+      window.addEventListener('resize', reposition, {passive:true});
+      window.addEventListener('orientationchange', () => requestAnimationFrame(reposition), {passive:true});
+      window.addEventListener('scroll', reposition, true);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', reposition, {passive:true});
+        window.visualViewport.addEventListener('scroll', reposition, {passive:true});
+      }
+      document.addEventListener('pointerdown', event => {
+        openedMenus.forEach(details => {
+          const menu = Array.from(document.body.children).find(el => el.dataset.quickMenuOwner === details.dataset.quickMenuId);
+          if (!details.contains(event.target) && menu && !menu.contains(event.target)) details.open = false;
+        });
+      }, true);
+    })();
+
     initializeSignaturePad();
     renderPrintedSignature();
 </script>
