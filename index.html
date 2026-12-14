@@ -266,6 +266,34 @@
       }
     }
 
+    /* Nội dung tổng hợp thuốc phải luôn nằm trong cột của nó.
+       Đặc biệt bỏ nowrap để Safari iPhone/iPad tự ngắt các mốc giờ khi in. */
+    #printable-sheet #print-drugs-summary,
+    #printable-sheet #print-drugs-summary > *,
+    #printable-sheet #print-drugs-summary .print-drug-item,
+    #printable-sheet #print-drugs-summary .print-drug-times {
+      min-width:0 !important;
+      max-width:100% !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      word-break:normal !important;
+      box-sizing:border-box !important;
+    }
+    #printable-sheet #print-drugs-summary .print-drug-heading {
+      min-width:0 !important;
+      max-width:100% !important;
+      flex-wrap:wrap !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-group {
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-separator {
+      white-space:normal !important;
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -7381,8 +7409,10 @@
       const baseDate = getPrintMedicationBaseDate();
       return Array.from(byDate.entries()).map(([date, items]) => {
         const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
-        return `<span class="whitespace-nowrap">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
-      }).join(' &nbsp; | &nbsp; ');
+        // Không khóa cả nhóm thời gian trên một dòng: Safari iOS cần được phép
+        // ngắt dòng bên trong nhóm khi cột thuốc hẹp.
+        return `<span class="print-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' <span class="print-time-separator">|</span> ');
     }
 
     function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
@@ -8449,12 +8479,12 @@
       // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
       // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
       let drugsHtml = getChronologicalBolusGroups().map(info => `
-          <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
-            <div class="flex justify-between">
+          <div class="print-drug-item border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
+            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
-            <div class="pl-2.5 text-[10px] font-mono text-slate-700">
+            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700">
               ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
