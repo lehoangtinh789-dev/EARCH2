@@ -266,6 +266,34 @@
       }
     }
 
+    /* Nội dung tổng hợp thuốc phải luôn nằm trong cột của nó.
+       Đặc biệt bỏ nowrap để Safari iPhone/iPad tự ngắt các mốc giờ khi in. */
+    #printable-sheet #print-drugs-summary,
+    #printable-sheet #print-drugs-summary > *,
+    #printable-sheet #print-drugs-summary .print-drug-item,
+    #printable-sheet #print-drugs-summary .print-drug-times {
+      min-width:0 !important;
+      max-width:100% !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      word-break:normal !important;
+      box-sizing:border-box !important;
+    }
+    #printable-sheet #print-drugs-summary .print-drug-heading {
+      min-width:0 !important;
+      max-width:100% !important;
+      flex-wrap:wrap !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-group {
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+    }
+    #printable-sheet #print-drugs-summary .print-time-separator {
+      white-space:normal !important;
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -1651,124 +1679,90 @@
     }
 
 
-    /* Modern Clinical bottom sheet: dùng chung cho sinh hiệu và thông số máy thở. */
-    .clinical-entry-sheet:not([open]) > .pt-2 { display:none; }
-    .clinical-sheet-header { list-style:none; -webkit-tap-highlight-color:transparent; }
-    .clinical-sheet-header::-webkit-details-marker { display:none; }
-    .clinical-sheet-title-wrap { display:flex; flex-direction:column; gap:3px; text-align:left; }
-    .clinical-sheet-title { font-size:13px; letter-spacing:.035em; font-weight:800; color:#e2f7ff; }
-    .clinical-sheet-subtitle { font-size:11px; font-weight:500; color:#9fb4c8; }
-    .clinical-sheet-subtitle strong { color:#67e8f9; font-family:'JetBrains Mono',monospace; }
-    .clinical-sheet-handle { display:none; }
-    .clinical-sheet-close { display:none; }
-    .clinical-sheet-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px 2px; margin-top:12px; border-top:1px solid rgba(148,163,184,.22); }
-    .clinical-sheet-footnote { color:#94a3b8; font-size:11px; }
-    .clinical-sheet-done { min-height:44px; padding:0 18px; border-radius:14px; color:#fff; font-weight:800; font-size:13px; background:linear-gradient(110deg,#0891b2,#2563eb 65%,#7c3aed); box-shadow:0 5px 18px rgba(14,165,233,.22); touch-action:manipulation; }
-    .clinical-sheet-done span { margin-right:5px; }
-    @media (max-width: 767px) {
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet {
-        position:fixed !important; inset:0 !important; z-index:10050 !important;
-        display:flex !important; flex-direction:column !important; justify-content:flex-end !important;
-        margin:0 !important; padding:0 !important; border:0 !important;
-        background:rgba(2,8,23,.58) !important;
-        -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
-        overflow:hidden !important; overscroll-behavior:contain !important;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary {
-        order:1; flex:0 0 auto; width:100%; box-sizing:border-box;
-        padding:14px 18px 13px !important; border:0 !important;
-        border-radius:24px 24px 0 0 !important;
-        background:#f1f7fb !important; color:#0f172a !important;
-        box-shadow:0 -12px 35px rgba(2,8,23,.18);
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 {
-        order:2; display:block !important; width:100%; box-sizing:border-box;
-        max-height:calc(88dvh - 70px); overflow-y:auto !important; overflow-x:hidden !important;
-        padding:14px 16px calc(14px + env(safe-area-inset-bottom)) !important;
-        margin:0 !important; background:#f1f7fb !important; color:#0f172a !important;
-        border-radius:0 0 0 0; -webkit-overflow-scrolling:touch;
-        overscroll-behavior:contain; touch-action:pan-y;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-handle {
-        display:block; width:38px; height:4px; border-radius:99px;
-        background:#b8c7d3; margin:0 auto 10px;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-title { color:#0f172a; font-size:14px; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-subtitle { color:#526477; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-subtitle strong { color:#087f9d; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-close {
-        display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center;
-        border-radius:50%; background:#e2eaf0; color:#526477; font-size:25px; font-weight:400;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .vital-field,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet #additional-vitals-fields > div,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .grid.grid-cols-5 > div {
-        background:rgba(255,255,255,.82) !important; border-color:#d6e2eb !important;
-        box-shadow:0 3px 10px rgba(15,23,42,.055);
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet label,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .text-teal-400 { color:#087f9d; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet input { color:#0f172a !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-footer {
-        position:sticky; bottom:calc(-14px - env(safe-area-inset-bottom));
-        margin:14px -16px calc(-14px - env(safe-area-inset-bottom));
-        padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-        background:rgba(241,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-        border-top:1px solid #d7e2ea;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-footnote { display:none; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-done { width:100%; min-height:50px; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .text-white { color:#0f172a !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .text-slate-300,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .text-slate-400 { color:#526477 !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .bg-slate-800\\/80 { background:rgba(255,255,255,.88) !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .border-slate-700 { border-color:#d6e2eb !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 > .grid.grid-cols-3 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .pt-2 .grid.grid-cols-5 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-      body.clinical-sheet-open { overflow:hidden !important; }
+
+    /* ================================================================
+       RESPONSIVE MULTI-DEVICE LAYER
+       Dùng breakpoint theo viewport, không phụ thuộc hãng/thiết bị.
+       Chỉ tác động giao diện màn hình; quy tắc @media print phía trên giữ nguyên.
+       ================================================================ */
+    :root {
+      --app-safe-top: env(safe-area-inset-top, 0px);
+      --app-safe-right: env(safe-area-inset-right, 0px);
+      --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --app-safe-left: env(safe-area-inset-left, 0px);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
-    @media (min-width: 768px) {
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet {
-        position:fixed !important; inset:0 !important; z-index:10050 !important;
-        display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important;
-        margin:0 !important; padding:24px !important; box-sizing:border-box;
-        background:rgba(2,8,23,.62) !important; -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
-        overflow:hidden !important;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 {
-        width:min(960px, calc(100vw - 48px)); box-sizing:border-box;
-        background:#111c2d; border-color:#334155;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary { border-radius:22px 22px 0 0; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 {
-        display:block !important; max-height:78dvh; overflow:auto !important;
-        padding:16px; border:1px solid #334155; border-top:0; border-radius:0 0 22px 22px;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-close { display:inline-flex; font-size:23px; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-close::before { content:""; }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet .clinical-sheet-footer { position:sticky; bottom:-16px; background:#111c2d; padding-bottom:16px; }
+    html { min-height:100%; scroll-behavior:smooth; }
+    body { min-width:320px; min-height:100%; overscroll-behavior-y:contain; }
+    #app-workspace { min-height:100vh; min-height:100dvh; padding-bottom:calc(5rem + var(--app-safe-bottom)); }
+    #app-workspace > header { padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
+    #main-workspace, #section-monitoring, #section-meds-fluids,
+    #chart-workspace-card, #chart-container { min-width:0; }
+    #chart-container { max-width:100%; overscroll-behavior-x:contain; }
+    #print-preview-modal { padding-top:max(.75rem,var(--app-safe-top)); padding-bottom:max(.75rem,var(--app-safe-bottom)); padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
+    #printable-sheet { box-sizing:border-box; }
+    button, [role="button"], input, select, textarea, summary { touch-action:manipulation; }
+    button, [role="button"] { -webkit-tap-highlight-color:transparent; }
+    :focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+
+    /* Điện thoại: một cột, tránh co ép các panel và giữ thao tác cuộn tự nhiên. */
+    @media screen and (max-width: 767px) {
+      #app-workspace { padding-bottom:calc(4.5rem + var(--app-safe-bottom)); }
+      #main-workspace { display:flex !important; flex-direction:column !important; gap:.75rem !important; padding:.5rem !important; }
+      #section-monitoring, #section-meds-fluids { width:100% !important; max-width:100% !important; }
+      #section-monitoring, #section-meds-fluids { scroll-margin-top:calc(5rem + var(--app-safe-top)); }
+      #chart-workspace-card { width:100% !important; max-width:100% !important; }
+      #chart-container { width:100%; }
+      #clinical-drawer { max-width:min(92vw,420px) !important; padding-bottom:var(--app-safe-bottom); }
+      #print-preview-modal { overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
+      /* Giữ tỷ lệ và bố cục A4 của phiếu; cho phép vuốt ngang để đọc rõ thay vì bóp méo. */
+      #printable-sheet { min-width:700px; max-width:none !important; margin-left:auto !important; margin-right:auto !important; }
+      input, select, textarea { max-width:100%; }
     }
-    /* Máy tính bảng cảm ứng: giữ đúng hành vi bottom sheet, chỉ tăng bề rộng. */
-    @media (min-width:768px) and (pointer:coarse) {
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet {
-        justify-content:flex-end !important; padding:0 18px !important;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 {
-        width:min(960px, calc(100vw - 36px));
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary {
-        border-radius:24px 24px 0 0;
-      }
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 {
-        max-height:78dvh; border-radius:0; 
-      }
+
+    /* Điện thoại rất hẹp và điện thoại gập ở trạng thái gập. */
+    @media screen and (max-width: 380px) {
+      #main-workspace { padding:.375rem !important; gap:.5rem !important; }
+      #section-monitoring, #section-meds-fluids { padding:.625rem !important; }
+      #printable-sheet { min-width:660px; }
     }
-    @media (prefers-reduced-motion:no-preference) {
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > summary,
-      #fullscreen-inputs-dropdown[open].clinical-entry-sheet > .pt-2 { animation:clinicalSheetIn .22s ease-out both; }
-      @keyframes clinicalSheetIn { from { transform:translateY(18px); opacity:.8; } to { transform:translateY(0); opacity:1; } }
+
+    /* Máy tính bảng và màn hình gập mở: hai panel khi đủ rộng; một cột ở portrait hẹp. */
+    @media screen and (min-width:768px) and (max-width:1180px) {
+      #main-workspace { gap:.75rem !important; padding:.75rem !important; }
+      #section-monitoring, #section-meds-fluids { min-width:0 !important; }
+      #clinical-drawer { max-width:min(88vw,460px); }
+      #print-preview-modal { overflow:auto !important; -webkit-overflow-scrolling:touch; }
+      #printable-sheet { max-width:min(100%,1122px) !important; }
+    }
+    @media screen and (min-width:768px) and (max-width:1023px) and (orientation:portrait) {
+      #main-workspace { display:flex !important; flex-direction:column !important; }
+      #section-monitoring, #section-meds-fluids { width:100% !important; }
+    }
+
+    /* Màn hình ngang thấp (điện thoại/tablet): không khóa chiều cao, cho phép cuộn. */
+    @media screen and (orientation:landscape) and (max-height:520px) {
+      #app-workspace { min-height:100dvh; }
+      #main-workspace { padding:.5rem !important; }
+      #clinical-drawer, [role="dialog"] { max-height:calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 12px); overflow-y:auto; overscroll-behavior:contain; }
+    }
+
+    /* Thiết bị cảm ứng có màn hình lớn: tăng vùng chạm mà không phóng to các nút vi mô trên biểu đồ. */
+    @media (pointer:coarse) and (min-width:768px) {
+      #section-meds-fluids button,
+      #clinical-drawer button,
+      #app-workspace > header button { min-height:40px; }
+      #section-meds-fluids input, #section-meds-fluids select,
+      #section-meds-fluids textarea,
+      #clinical-drawer input, #clinical-drawer select,
+      #clinical-drawer textarea { min-height:40px; }
+    }
+
+    /* Giảm chuyển động nếu người dùng đã bật tùy chọn trợ năng hệ thống. */
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto !important; }
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
 
 </style>
@@ -2268,6 +2262,10 @@
                   <span>IBP</span>
                 </label>
 
+                <button onclick="clonePreviousVitals()"
+                  class="quick-clone-btn min-w-0 flex-1 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2 py-1.5 rounded-xl active:scale-95 transition flex items-center justify-center gap-1">
+                  <span><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span>Giữ nguyên mức trước</span>
+                </button>
                 <div id="active-slot-step-controls" class="inline-flex shrink-0 items-center bg-slate-800 border border-slate-600 rounded-xl overflow-hidden">
                   <select id="time-step-select" onchange="changeTimeStep(this.value)" title="Chọn bước nhảy thời gian (phút)"
                     class="bg-slate-900 text-amber-300 font-mono text-xs font-bold px-2 py-1.5 border-r border-slate-700 focus:outline-none cursor-pointer">
@@ -2304,25 +2302,11 @@
               </div>
             </div>
 
-            <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown clinical-entry-sheet mt-2">
-              <summary class="clinical-sheet-header flex items-center justify-between gap-2 px-3 py-3 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
-                <span class="flex items-center gap-2 min-w-0">
-                  <span class="clinical-sheet-handle" aria-hidden="true"></span>
-                  <span class="clinical-sheet-title-wrap">
-                    <span class="clinical-sheet-title">GHI NHẬN THEO MỐC THỜI GIAN</span>
-                    <span class="clinical-sheet-subtitle">Sinh hiệu & thông số máy thở · Mốc <strong id="clinical-sheet-time">--:--</strong></span>
-                  </span>
-                </span>
-                <span class="clinical-sheet-close" aria-hidden="true">×</span>
+            <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
+              <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
+                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true">⌄</span>
               </summary>
               <div class="pt-2">
-            <div class="mb-2 flex justify-end">
-              <button type="button" onclick="clonePreviousVitals()"
-                class="quick-clone-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/15 hover:bg-emerald-600/30 px-3 py-2 text-xs font-semibold text-emerald-300 active:scale-[.99] transition">
-                <svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg>
-                <span>Giữ nguyên mức trước (sinh hiệu)</span>
-              </button>
-            </div>
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
             <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
               <div class="vital-field relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
@@ -2485,12 +2469,6 @@
                     class="w-full bg-transparent text-center font-mono text-xs sm:text-sm font-bold text-white focus:outline-none" />
                 </div>
               </div>
-                </div>
-                <div class="clinical-sheet-footer">
-                  <span class="clinical-sheet-footnote">Dữ liệu được ghi theo mốc thời gian đang chọn.</span>
-                  <button type="button" class="clinical-sheet-done" onclick="saveCurrentSlotVitals(); document.getElementById('fullscreen-inputs-dropdown').open=false;">
-                    <span aria-hidden="true">✓</span> Lưu mốc & cập nhật
-                  </button>
                 </div>
             </details>
           </div>
@@ -5953,7 +5931,7 @@
         if (active) placeUniversalModalInFullscreen(); else restoreUniversalModalHome();
       }
       const inputsDropdown = document.getElementById('fullscreen-inputs-dropdown');
-      if (inputsDropdown && active && window.matchMedia('(max-width: 1023px)').matches) inputsDropdown.open = false;
+      if (inputsDropdown) inputsDropdown.open = active && window.matchMedia('(max-width: 1023px)').matches ? false : true;
       requestAnimationFrame(() => {
         if (typeof setChartDisplayMode === 'function') setChartDisplayMode(chartDisplayMode);
         else drawVitalsChart();
@@ -7518,8 +7496,10 @@
       const baseDate = getPrintMedicationBaseDate();
       return Array.from(byDate.entries()).map(([date, items]) => {
         const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
-        return `<span class="whitespace-nowrap">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
-      }).join(' &nbsp; | &nbsp; ');
+        // Không khóa cả nhóm thời gian trên một dòng: Safari iOS cần được phép
+        // ngắt dòng bên trong nhóm khi cột thuốc hẹp.
+        return `<span class="print-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' <span class="print-time-separator">|</span> ');
     }
 
     function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
@@ -8586,12 +8566,12 @@
       // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
       // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
       let drugsHtml = getChronologicalBolusGroups().map(info => `
-          <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
-            <div class="flex justify-between">
+          <div class="print-drug-item border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
+            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
-            <div class="pl-2.5 text-[10px] font-mono text-slate-700">
+            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700">
               ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
@@ -9580,145 +9560,5 @@
     initializeSignaturePad();
     renderPrintedSignature();
 </script>
-<script>
-
-    // Bottom sheet nhập sinh hiệu + máy thở: đóng khi chạm backdrop hoặc nhấn ESC.
-    (() => {
-      const sheet = document.getElementById('fullscreen-inputs-dropdown');
-      if (!sheet) return;
-      const timeLabel = document.getElementById('clinical-sheet-time');
-      const updateTime = () => {
-        const input = document.getElementById('active-slot-label');
-        if (timeLabel) timeLabel.textContent = input?.value || '--:--';
-      };
-      sheet.addEventListener('toggle', () => {
-        document.body.classList.toggle('clinical-sheet-open', sheet.open);
-        if (sheet.open) updateTime();
-      });
-      sheet.addEventListener('pointerdown', event => {
-        if (event.target === sheet) sheet.open = false;
-      });
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && sheet.open) {
-          sheet.open = false;
-          event.stopPropagation();
-        }
-      }, true);
-      document.getElementById('active-slot-label')?.addEventListener('change', updateTime);
-      document.getElementById('active-slot-label')?.addEventListener('input', updateTime);
-      updateTime();
-    })();
-
-</script>
-
-<style id="numeric-slider-stepper-styles">
-  .numeric-control-enhanced{display:flex!important;flex-direction:column!important;gap:5px!important;width:100%;min-width:0}
-  .numeric-control-enhanced > input[type="number"]{width:100%!important;min-width:0!important;box-sizing:border-box}
-  .numeric-control-tools{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;gap:7px;width:100%;min-width:0}
-  .numeric-control-tools .numeric-step-btn{height:28px;min-height:28px!important;width:32px;padding:0;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#e2e8f0;font:800 18px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-  .numeric-control-tools .numeric-step-btn:active{transform:scale(.94);background:#075985;border-color:#38bdf8}
-  .numeric-control-tools input[type="range"]{width:100%;min-width:0;height:22px;min-height:22px!important;margin:0;padding:0;accent-color:#38bdf8;background:transparent;cursor:pointer;touch-action:pan-y}
-  body.light-mode .numeric-control-tools .numeric-step-btn{background:#f8fafc;color:#334155;border-color:#cbd5e1}
-  body.light-mode .numeric-control-tools .numeric-step-btn:active{background:#e0f2fe;border-color:#0284c7}
-  @media(max-width:640px){.numeric-control-tools{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}.numeric-control-tools .numeric-step-btn{width:30px;height:30px;min-height:30px!important}}
-  @media print{.numeric-control-tools{display:none!important}}
-</style>
-<script id="numeric-slider-stepper-script">
-(() => {
-  const scopes = ['#fullscreen-inputs-dropdown', '#section-meds-fluids'];
-  const isTarget = input => input instanceof HTMLInputElement &&
-    input.type === 'number' &&
-    scopes.some(selector => input.closest(selector)) &&
-    !input.closest('[data-no-numeric-stepper]');
-
-  const numeric = (value, fallback) => {
-    const n = Number(value);
-    return Number.isFinite(n) ? n : fallback;
-  };
-
-  function enhance(input) {
-    if (!isTarget(input) || input.dataset.numericEnhanced === 'true') return;
-    input.dataset.numericEnhanced = 'true';
-
-    const step = input.step && input.step !== 'any' ? Math.abs(numeric(input.step, 1)) : 1;
-    const current = numeric(input.value, numeric(input.placeholder, 0));
-    let min = input.min !== '' ? numeric(input.min, 0) : 0;
-    let max = input.max !== '' ? numeric(input.max, Math.max(current * 2, 100)) : Math.max(current * 2, step * 100, 100);
-    if (max <= min) max = min + Math.max(step * 100, 100);
-    // Chừa biên trượt hợp lý cho các trường thuốc/dịch không khai báo max.
-    if (input.max === '' && current > max) max = current + Math.max(current, 100);
-    const decimals = Math.min(4, Math.max(
-      (String(step).split('.')[1] || '').length,
-      (String(min).split('.')[1] || '').length,
-      (String(max).split('.')[1] || '').length
-    ));
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'numeric-control-enhanced';
-    input.parentNode.insertBefore(wrapper, input);
-    wrapper.appendChild(input);
-
-    const tools = document.createElement('div');
-    tools.className = 'numeric-control-tools';
-    tools.innerHTML = '<button type="button" class="numeric-step-btn" data-step="-1" aria-label="Giảm giá trị">−</button><input type="range" aria-label="Thanh trượt điều chỉnh giá trị"><button type="button" class="numeric-step-btn" data-step="1" aria-label="Tăng giá trị">+</button>';
-    wrapper.appendChild(tools);
-
-    const range = tools.querySelector('input[type="range"]');
-    range.min = String(min);
-    range.max = String(max);
-    range.step = String(step);
-
-    const clamp = value => Math.min(max, Math.max(min, value));
-    const setNumber = (value, commit = false) => {
-      const next = clamp(value);
-      input.value = Number(next.toFixed(decimals)).toString();
-      range.value = String(next);
-      input.dispatchEvent(new Event('input', {bubbles:true}));
-      if (commit) input.dispatchEvent(new Event('change', {bubbles:true}));
-    };
-    const syncRange = () => {
-      const value = Number(input.value);
-      if (input.value !== '' && Number.isFinite(value)) {
-        if (value > max && input.max === '') { max = value + Math.max(value, 100); range.max = String(max); }
-        range.value = String(clamp(value));
-      }
-    };
-
-    input.addEventListener('input', syncRange);
-    input.addEventListener('change', syncRange);
-    range.value = String(clamp(current));
-    range.addEventListener('input', () => setNumber(numeric(range.value, current), false));
-    range.addEventListener('change', () => {
-      setNumber(numeric(range.value, current), true);
-    });
-    tools.querySelectorAll('button[data-step]').forEach(button => {
-      button.addEventListener('click', () => {
-        const base = numeric(input.value, current);
-        setNumber(base + Number(button.dataset.step) * step, true);
-      });
-    });
-  }
-
-  function scan(root = document) {
-    if (root instanceof HTMLInputElement) enhance(root);
-    root.querySelectorAll?.('input[type="number"]').forEach(enhance);
-  }
-
-  const start = () => {
-    scopes.forEach(selector => document.querySelectorAll(selector).forEach(scan));
-    const observer = new MutationObserver(records => {
-      for (const record of records) {
-        record.addedNodes.forEach(node => {
-          if (node.nodeType === 1) scan(node);
-        });
-      }
-    });
-    observer.observe(document.body, {childList:true,subtree:true});
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
-  else start();
-})();
-</script>
-
 </body>
 </html>
