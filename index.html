@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101d31" />
   <title>Phiếu Theo Dõi Gây Mê Điện Tử (OR Anesthesia Record)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1764,6 +1765,161 @@
       html { scroll-behavior:auto !important; }
       *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
+
+
+
+/* =====================================================================
+   MODERN CLINICAL UI — responsive shell + mobile bottom-sheet system
+   Visual-only layer: preserves existing IDs, controls and clinical logic.
+   ===================================================================== */
+:root{
+  --clinical-bg:#eef3f8; --clinical-surface:#ffffff; --clinical-surface-2:#f7faff;
+  --clinical-border:#d8e2ee; --clinical-ink:#15243a; --clinical-muted:#64748b;
+  --clinical-accent:#0e9fb0; --clinical-accent-2:#5369d8;
+  --clinical-shadow:0 12px 32px rgba(28,52,84,.09);
+  --clinical-radius:20px; --clinical-safe-top:env(safe-area-inset-top,0px);
+  --clinical-safe-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+html,body{min-height:100%;overscroll-behavior-x:none;}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+button,[role="button"],input,select,textarea{touch-action:manipulation;}
+button{ -webkit-tap-highlight-color:transparent; }
+input,select,textarea{max-width:100%;}
+
+/* Desktop/tablet clinical workspace shell */
+#app-workspace{width:100%;min-width:0;isolation:isolate;}
+#app-workspace>header{
+  padding-top:max(.55rem,var(--clinical-safe-top));
+  padding-left:max(.85rem,env(safe-area-inset-left));
+  padding-right:max(.85rem,env(safe-area-inset-right));
+  background:linear-gradient(115deg,#101d31 0%,#14263d 58%,#15364a 100%)!important;
+  border-color:rgba(148,181,207,.22)!important;
+  box-shadow:0 8px 28px rgba(3,13,27,.22)!important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#main-workspace{min-width:0;align-items:start;gap:clamp(10px,1.2vw,18px);padding:clamp(10px,1.2vw,18px);}
+#main-workspace>section{min-width:0;}
+#chart-workspace-card,#section-monitoring>div,#main-workspace article{
+  border-radius:var(--clinical-radius)!important;
+  box-shadow:var(--clinical-shadow);
+}
+#chart-workspace-card{overflow:hidden;}
+#clinical-drawer{
+  padding-top:max(.75rem,var(--clinical-safe-top));
+  padding-bottom:max(.75rem,var(--clinical-safe-bottom));
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+
+/* Clinical controls: consistent, legible, touch-friendly */
+:where(button,select,input[type="button"],input[type="submit"],.patient-choice-btn){
+  min-height:40px;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  border-radius:11px;
+}
+:where(button):focus-visible,:where(input,select,textarea):focus-visible{
+  outline:3px solid rgba(45,190,205,.48)!important;outline-offset:2px;
+}
+.patient-choice-btn{min-height:42px!important;border-radius:12px!important;}
+
+/* Modal backdrops */
+#chart-quick-actions,#custom-event-modal,#dose-modal,#medication-reminder-modal,
+#medication-reminder-alert,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,
+#archive-modal,#reset-modal,#signature-pad-modal,#universal-input-modal{
+  padding:clamp(12px,2vw,24px);
+  padding-top:max(12px,var(--clinical-safe-top));
+  padding-bottom:max(12px,var(--clinical-safe-bottom));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  background:rgba(5,15,30,.58)!important;
+}
+#chart-quick-actions>div,#custom-event-modal>div,#dose-modal>div,
+#medication-reminder-modal>div,#medication-reminder-alert>div,
+#add-drug-modal>div,#add-fluid-modal>div,#fluid-volume-modal>div,
+#archive-modal>div,#reset-modal>div,#signature-pad-modal>div,
+#universal-input-modal>.universal-panel{
+  border:1px solid rgba(148,190,215,.25)!important;
+  border-radius:22px!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.32),0 2px 8px rgba(0,0,0,.12)!important;
+  max-height:min(88dvh,900px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+}
+
+/* Tablet: use the available width before switching to the phone stack. */
+@media (min-width:760px) and (max-width:1023px){
+  #main-workspace{grid-template-columns:minmax(0,7fr) minmax(300px,5fr)!important;}
+  #section-monitoring{grid-column:span 7!important;}
+  #main-workspace>section:not(#section-monitoring){grid-column:span 5!important;}
+  #chart-workspace-card{padding:clamp(12px,1.6vw,18px)!important;}
+  #clinical-drawer{width:min(440px,72vw)!important;}
+}
+
+/* Phone shell: compact header, single-column workspace, bottom sheets. */
+@media (max-width:759px){
+  body{padding-bottom:var(--clinical-safe-bottom);}
+  #app-workspace{padding-bottom:calc(68px + var(--clinical-safe-bottom));}
+  #app-workspace>header{position:sticky;top:0;z-index:35;padding:calc(7px + var(--clinical-safe-top)) 10px 9px!important;}
+  #app-workspace>header>div{gap:7px!important;}
+  #main-workspace{display:flex!important;flex-direction:column!important;padding:9px!important;gap:11px!important;}
+  #main-workspace>section{width:100%;min-width:0;}
+  #chart-workspace-card{padding:10px!important;border-radius:17px!important;}
+  #chart-toolbar-actions{width:100%;justify-content:flex-start!important;}
+  #chart-toolbar-actions>*{max-width:100%;}
+  #clinical-drawer{width:min(92vw,420px)!important;max-width:calc(100vw - 22px)!important;}
+  #clinical-drawer-open{top:48%!important;}
+  /* Bottom sheet presentation matching the supplied clinical reference. */
+  #chart-quick-actions,#custom-event-modal,#dose-modal,#medication-reminder-modal,
+  #medication-reminder-alert,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,
+  #archive-modal,#reset-modal,#signature-pad-modal,#universal-input-modal{
+    align-items:flex-end!important;justify-content:center!important;
+    padding:0!important;padding-top:var(--clinical-safe-top)!important;
+    overflow:hidden!important;
+  }
+  #chart-quick-actions>div,#custom-event-modal>div,#dose-modal>div,
+  #medication-reminder-modal>div,#medication-reminder-alert>div,
+  #add-drug-modal>div,#add-fluid-modal>div,#fluid-volume-modal>div,
+  #archive-modal>div,#reset-modal>div,#signature-pad-modal>div,
+  #universal-input-modal>.universal-panel{
+    width:100%!important;max-width:none!important;max-height:min(91dvh,920px)!important;
+    margin:0!important;margin-top:auto!important;
+    border-radius:25px 25px 0 0!important;
+    padding:17px 16px calc(18px + var(--clinical-safe-bottom))!important;
+    transform:translateY(0);animation:clinical-sheet-in .24s cubic-bezier(.2,.75,.25,1) both;
+  }
+  #chart-quick-actions>div::before,#custom-event-modal>div::before,#dose-modal>div::before,
+  #medication-reminder-modal>div::before,#medication-reminder-alert>div::before,
+  #add-drug-modal>div::before,#add-fluid-modal>div::before,#fluid-volume-modal>div::before,
+  #archive-modal>div::before,#reset-modal>div::before,#signature-pad-modal>div::before,
+  #universal-input-modal>.universal-panel::before{
+    content:"";display:block;width:38px;height:4px;border-radius:99px;
+    background:rgba(148,163,184,.55);margin:-7px auto 13px;
+  }
+  #signature-pad-modal>div{max-height:94dvh!important;}
+  #signature-pad-svg{max-height:36dvh;}
+  /* iOS Safari zooms inputs smaller than 16px; keep the viewport stable. */
+  input,select,textarea{font-size:16px!important;}
+  input[type="checkbox"],input[type="radio"]{width:20px;height:20px;}
+  :where(button,.patient-choice-btn){min-height:44px;}
+  .vent-mode-menu{max-height:calc(100dvh - 24px)!important;}
+}
+@keyframes clinical-sheet-in{from{transform:translateY(28px);opacity:.75}to{transform:translateY(0);opacity:1}}
+
+/* Wide foldables and landscape phones: avoid over-stretching clinical cards. */
+@media (max-width:900px) and (orientation:landscape){
+  #main-workspace{grid-template-columns:minmax(0,1fr) minmax(280px,.78fr)!important;display:grid!important;}
+  #section-monitoring{grid-column:1!important;}
+  #main-workspace>section:not(#section-monitoring){grid-column:2!important;}
+  #app-workspace{padding-bottom:calc(12px + var(--clinical-safe-bottom));}
+  #clinical-drawer{max-height:100dvh;}
+}
+@media (max-width:600px) and (orientation:landscape){
+  #main-workspace{display:flex!important;flex-direction:column!important;}
+  #main-workspace>section{width:100%;}
+}
+
+/* Respect reduced motion and preserve print layout exactly. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 
 </style>
 </head>
