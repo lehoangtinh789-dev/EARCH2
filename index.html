@@ -224,6 +224,14 @@
 
     /* Hai chế độ màu chỉ tác động nội dung phiếu, không can thiệp giao diện ứng dụng. */
     #printable-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #print-summary-sheet { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    #print-summary-sheet.print-mode-bw,
+    #print-summary-sheet.print-mode-bw * {
+      color:#000 !important; background-color:#fff !important;
+      border-color:#000 !important; box-shadow:none !important; text-shadow:none !important;
+      print-color-adjust:exact; -webkit-print-color-adjust:exact;
+    }
+
     #printable-sheet.print-mode-color {
       color:#000 !important;
       print-color-adjust:exact;
@@ -352,8 +360,30 @@
       }
       /* Chuyển toàn bộ phần tổng kết và ký tên sang trang riêng khi in A4 ngang */
       .print-summary-page {
-        break-before: page !important;
-        page-break-before: always !important;
+        break-before: auto !important;
+        page-break-before: auto !important;
+      }
+      #print-summary-sheet {
+        display:block !important;
+        position:static !important;
+        float:none !important;
+        clear:both !important;
+        width:100% !important;
+        max-width:none !important;
+        height:auto !important;
+        min-height:0 !important;
+        max-height:none !important;
+        margin:0 !important;
+        padding:3mm !important;
+        overflow:visible !important;
+        contain:none !important;
+        transform:none !important;
+        break-before:page !important;
+        page-break-before:always !important;
+        break-inside:auto !important;
+        page-break-inside:auto !important;
+        visibility:visible !important;
+        opacity:1 !important;
       }
       @page {
         size: A4 landscape;
@@ -1794,17 +1824,18 @@
       height:auto !important; max-height:none !important; overflow:visible !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
-
-    /* Phần tử ngắt trang rỗng luôn nằm sau tất cả trang theo dõi. */
-    #printable-sheet .print-summary-page-break {
+    #print-summary-sheet {
       display:block !important; position:static !important; float:none !important;
-      clear:both !important; width:100% !important; height:0 !important;
-      min-height:0 !important; margin:0 !important; padding:0 !important;
-      border:0 !important; overflow:hidden !important;
+      clear:both !important; width:100% !important; max-width:none !important;
+      height:auto !important; min-height:0 !important; max-height:none !important;
+      margin:0 !important; padding:3mm !important; overflow:visible !important;
+      contain:none !important; transform:none !important;
       break-before:page !important; page-break-before:always !important;
-      break-after:avoid !important; page-break-after:avoid !important;
+      break-inside:auto !important; page-break-inside:auto !important;
+      visibility:visible !important; opacity:1 !important;
     }
-    #printable-sheet .print-summary-page {
+
+    #print-summary-sheet .print-summary-page {
       display:block !important; position:static !important; float:none !important;
       clear:both !important; width:100% !important; height:auto !important;
       min-height:0 !important; max-height:none !important; overflow:visible !important;
@@ -1814,40 +1845,40 @@
       break-inside:auto !important; page-break-inside:auto !important;
       visibility:visible !important; opacity:1 !important;
     }
-    #printable-sheet .print-summary-page * {
+    #print-summary-sheet .print-summary-page * {
       max-height:none !important; overflow:visible !important;
     }
     /* Giữ ba cột tổng hợp để nội dung gọn, tránh kéo chữ ký xuống quá nhiều trang. */
-    #printable-sheet .print-summary-page > .grid.grid-cols-3 {
+    #print-summary-sheet .print-summary-page > .grid.grid-cols-3 {
       display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
       align-items:start !important; gap:3mm !important;
       height:auto !important; overflow:visible !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
-    #printable-sheet .print-summary-page > .grid.grid-cols-3 > div {
+    #print-summary-sheet .print-summary-page > .grid.grid-cols-3 > div {
       display:block !important; width:auto !important; max-width:none !important;
       height:auto !important; min-height:0 !important; max-height:none !important;
       min-width:0 !important; overflow:visible !important; box-sizing:border-box !important;
       margin:0 !important; padding:2mm !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
-    #printable-sheet .print-summary-page > .flex.justify-between.items-start {
+    #print-summary-sheet .print-summary-page > .flex.justify-between.items-start {
       display:flex !important; flex-direction:row !important;
       align-items:flex-start !important; justify-content:space-between !important;
       gap:4mm !important; width:100% !important; height:auto !important;
       min-height:0 !important; max-height:none !important; overflow:visible !important;
       break-inside:auto !important; page-break-inside:auto !important;
     }
-    #printable-sheet .print-summary-page > .flex.justify-between.items-start > div {
+    #print-summary-sheet .print-summary-page > .flex.justify-between.items-start > div {
       display:block !important; width:50% !important; max-width:50% !important;
       min-width:0 !important; float:none !important; margin:0 !important;
     }
-    #printable-sheet #print-anes1-signature-svg,
-    #printable-sheet #print-anes1-signature-name {
+    #print-summary-sheet #print-anes1-signature-svg,
+    #print-summary-sheet #print-anes1-signature-name {
       break-inside:avoid !important; page-break-inside:avoid !important;
     }
-    #printable-sheet .print-summary-page h3,
-    #printable-sheet .print-summary-page p {
+    #print-summary-sheet .print-summary-page h3,
+    #print-summary-sheet .print-summary-page p {
       break-after:avoid !important; page-break-after:avoid !important;
     }
   }
@@ -3456,8 +3487,9 @@
       <!-- Vùng render động các trang biểu đồ sinh hiệu + máy thở + thuốc/dịch (tối đa 2 giờ / trang) -->
       <div id="print-monitoring-pages" class="space-y-3 mb-3"></div>
 
-      <!-- Ngắt trang tường minh trước phần tổng kết; Safari iOS xử lý ổn định hơn break-before trên chính phần tử nội dung. -->
-      <div class="print-summary-page-break" aria-hidden="true"></div>
+    </div><!-- Kết thúc tờ theo dõi; phần tổng kết được tách thành một tờ in độc lập để Safari không cắt mất. -->
+
+    <div id="print-summary-sheet" class="max-w-5xl mx-auto bg-white text-black p-6 rounded-xl shadow-2xl border border-slate-300 text-xs">
       <!-- Trang tổng kết và ký tên -->
       <div class="print-summary-page">
       <!-- Bảng tổng hợp 3 cột: Thuốc, Dịch & Sự kiện/Máy thở -->
@@ -8869,6 +8901,11 @@
       previewModal.dataset.printMode = printColorMode;
       printableSheet.classList.toggle('print-mode-bw', printColorMode === 'bw');
       printableSheet.classList.toggle('print-mode-color', printColorMode === 'color');
+      const summarySheet = document.getElementById('print-summary-sheet');
+      if (summarySheet) {
+        summarySheet.classList.toggle('print-mode-bw', printColorMode === 'bw');
+        summarySheet.classList.toggle('print-mode-color', printColorMode === 'color');
+      }
       const colorBtn = document.getElementById('print-mode-color');
       const bwBtn = document.getElementById('print-mode-bw');
       [[colorBtn, 'color'], [bwBtn, 'bw']].forEach(([button, modeName]) => {
