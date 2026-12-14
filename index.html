@@ -317,27 +317,87 @@
         display: block !important;
       }
       #printable-sheet {
-        max-width: 100% !important;
+        /* Khóa khổ trang theo vùng in A4 ngang, không phụ thuộc max-width
+           của bản xem trước trên màn hình. */
+        box-sizing: border-box !important;
+        max-width: none !important;
         width: 100% !important;
+        min-width: 0 !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        padding: 3mm !important;
+        padding: 0 !important;
         margin: 0 !important;
+        overflow: visible !important;
+      }
+      #print-monitoring-pages {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      /* Mỗi khối theo dõi là một đơn vị trang. Không để Safari cắt riêng
+         dải máy thở/thuốc-dịch sang một trang trắng hoặc chỉ có vài dòng. */
+      #print-monitoring-pages > .print-monitoring-page {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        overflow: visible !important;
+        margin: 0 !important;
+      }
+      #print-monitoring-pages > .print-monitoring-page:not(:first-child) {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      #print-monitoring-pages:empty + .print-summary-page {
+        break-before: auto !important;
+        page-break-before: auto !important;
+      }
+      .print-summary-page {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        break-before: page !important;
+        page-break-before: always !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        margin: 0 !important;
+        padding-top: 0 !important;
+      }
+      .print-summary-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        align-items: stretch !important;
+        gap: 3mm !important;
+        width: 100% !important;
+      }
+      .print-summary-grid > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-summary-signature {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
       .print-vent-vertical-strip,
       .print-meds-fluids-strip {
         overflow: visible !important;
       }
       .print-meds-fluids-strip {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+        /* Không đẩy riêng dải thuốc/dịch sang trang kế tiếp, tạo trang chỉ có
+           một hàng thời gian như lỗi gặp trên Safari iPhone. */
+        break-inside: auto !important;
+        page-break-inside: auto !important;
         margin-top: 2px !important;
         padding-top: 2px !important;
       }
       .print-meds-fluids-strip .med-col {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
       }
       .print-vent-vertical-strip .vent-col,
       .print-meds-fluids-strip .med-col {
@@ -350,7 +410,7 @@
         break-before: page !important;
         page-break-before: always !important;
       }
-      /* Chuyển toàn bộ phần tổng kết và ký tên sang trang riêng khi in A4 ngang */
+      /* Safari iOS: giữ trang tổng kết sau toàn bộ các trang theo dõi. */
       .print-summary-page {
         break-before: page !important;
         page-break-before: always !important;
@@ -3219,7 +3279,7 @@
       <!-- Trang 2: Toàn bộ phần tổng kết và ký tên -->
       <div class="print-summary-page">
       <!-- Bảng tổng hợp 3 cột: Thuốc, Dịch & Sự kiện/Máy thở -->
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-3 gap-3 print-summary-grid">
         <div class="border border-black p-2">
           <h3 class="font-bold uppercase border-b border-black pb-1 mb-1">1. Thuốc đã sử dụng (Chi tiết & Tổng liều)</h3>
           <div id="print-drugs-summary" class="space-y-1 text-[11px]"></div>
@@ -3236,7 +3296,7 @@
         </div>
       </div>
 
-      <div class="flex justify-between items-start gap-4 mt-4 pt-2 text-[11px]">
+      <div class="flex justify-between items-start gap-4 mt-4 pt-2 text-[11px] print-summary-signature">
         <div id="print-clinical-notes" class="w-1/2 space-y-1 text-left"></div>
         <div class="w-1/2 text-center">
           <p class="font-bold">BÁC SĨ GÂY MÊ HỒI SỨC</p>
@@ -8455,7 +8515,7 @@
         ` : '';
 
         return `
-          <div class="border border-black p-2 bg-white ${pageBreakClass}">
+          <div class="print-monitoring-page border border-black p-2 bg-white ${pageBreakClass}">
             ${miniHeaderHtml}
             <div class="flex justify-between text-[11px] font-bold mb-1">
               <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
