@@ -1596,20 +1596,26 @@
       touch-action:pan-x; padding-bottom:2px;
     }
     #bolus-summary-list .bolus-time-item {
-      flex:0 0 88px; width:88px; min-width:88px; max-width:88px;
-      box-sizing:border-box; font-size:9px; line-height:1.15;
+      flex:0 0 auto; width:auto; min-width:0; max-width:none;
+      box-sizing:border-box; white-space:nowrap; font-size:9px; line-height:1.15;
+      gap:5px !important;
     }
+    #bolus-summary-list .bolus-time-clock,
+    #bolus-summary-list .bolus-time-dose,
+    #bolus-summary-list .bolus-time-actions { flex:0 0 auto; white-space:nowrap; }
     #bolus-summary-list .bolus-time-item button {
-      min-height:20px !important; padding:1px 2px !important; font-size:9px !important;
+      min-height:20px !important; padding:1px 1px !important; font-size:9px !important;
       line-height:1.1 !important; white-space:nowrap;
     }
-    #bolus-summary-list .bolus-time-item > span:last-child { gap:3px !important; }
+    #bolus-summary-list .bolus-time-actions { gap:4px !important; }
     @media (max-width:640px) {
       #bolus-summary-list { overflow-x:hidden; }
       #bolus-summary-list .bolus-summary-card { padding:6px !important; }
       #bolus-summary-list .bolus-summary-heading { gap:3px 6px !important; font-size:10px; }
       #bolus-summary-list .bolus-time-row { gap:4px !important; margin-top:4px !important; }
-      #bolus-summary-list .bolus-time-item { flex-basis:88px; width:88px; min-width:88px; padding:4px !important; }
+      #bolus-summary-list .bolus-time-item { flex:0 0 auto; width:auto; min-width:0; padding:4px 5px !important; gap:5px !important; }
+      #bolus-summary-list .bolus-time-item button { font-size:9px !important; }
+      #bolus-summary-list .bolus-time-actions { gap:3px !important; }
     }
 
     /* Cột tổng kết thuốc phải tự co nội dung, không đẩy tràn sang hai cột bên cạnh. */
@@ -7432,7 +7438,7 @@
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
       const actual = getChronologicalBolusGroups().map(g => `<div class="bolus-summary-card bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 min-w-0">
         <div class="bolus-summary-heading flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0"><strong class="text-white min-w-0 break-words">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
-        <div class="bolus-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain">${g.entries.map(e=>`<span class="bolus-time-item inline-flex flex-col items-start justify-center gap-0.5 bg-slate-900 px-1.5 py-1 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="text-sky-300 underline font-bold">${e.time}</button><span class="whitespace-nowrap">${e.amount}${escapeHtmlAttr(e.unit)}</span><span class="flex items-center gap-1"><button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span></span>`).join('')}</div></div>`).join('');
+        <div class="bolus-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain">${g.entries.map(e=>`<span class="bolus-time-item inline-flex flex-row items-center justify-start gap-1 bg-slate-900 px-1.5 py-1 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="bolus-time-clock text-sky-300 underline font-bold">${e.time}</button><span class="bolus-time-dose whitespace-nowrap">${e.amount}${escapeHtmlAttr(e.unit)}</span><span class="bolus-time-actions inline-flex items-center gap-1"><button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
