@@ -1666,115 +1666,109 @@
       #print-drugs-summary .print-med-time-group + .print-med-time-group::before { content:" | "; }
     }
 
-    /* iPhone ngang: hộp ký tràn sát mép màn hình; vùng ký chiếm phần lớn diện tích,
-       các nút chức năng xếp thành thanh dọc bên phải để luôn nhìn thấy. */
-    @media screen and (orientation: landscape) and (max-width: 767px) and (max-height: 500px) {
+    /* iPhone ngang: hộp ký tràn viền, ưu tiên diện tích chữ ký và gom nút chức năng. */
+    @media screen and (orientation: landscape) and (max-width: 932px) and (max-height: 600px) {
+      body.signature-pad-open { overflow:hidden !important; }
       #signature-pad-modal {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        align-items: stretch !important;
-        justify-content: stretch !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: hidden !important;
-        border-radius: 0 !important;
+        position:fixed !important;
+        inset:0 !important;
+        width:100vw !important;
+        height:100vh !important;
+        height:100dvh !important;
+        min-height:0 !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        align-items:stretch !important;
+        justify-content:stretch !important;
+        padding:0 !important;
+        margin:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        overflow:hidden !important;
+        background:rgba(0,0,0,.94) !important;
+        z-index:2147483600 !important;
       }
       #signature-pad-modal > .signature-pad-panel {
-        box-sizing: border-box !important;
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) auto !important;
-        grid-template-rows: auto minmax(0, 1fr) !important;
-        gap: 4px 6px !important;
-        width: 100vw !important;
-        max-width: none !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        max-height: none !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 4px !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        overflow: hidden !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:column !important;
+        flex:1 1 auto !important;
+        width:100vw !important;
+        max-width:none !important;
+        height:100% !important;
+        max-height:100% !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding: max(3px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left)) !important;
+        gap:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        box-shadow:none !important;
+        overflow:hidden !important;
       }
       #signature-pad-modal .signature-pad-header {
-        grid-column: 1 / -1 !important;
-        grid-row: 1 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        gap: 6px !important;
+        flex:0 0 29px !important;
+        min-height:29px !important;
+        height:29px !important;
+        margin:0 0 3px !important;
+        gap:6px !important;
       }
       #signature-pad-modal #signature-pad-title {
-        font-size: 13px !important;
-        line-height: 1.15 !important;
+        font-size:12px !important;
+        line-height:1 !important;
       }
       #signature-pad-modal .signature-pad-header button {
-        min-height: 30px !important;
-        padding: 3px 10px !important;
-        font-size: 11px !important;
+        min-height:27px !important;
+        height:27px !important;
+        padding:2px 10px !important;
+        font-size:11px !important;
       }
-      #signature-pad-modal .signature-pad-instructions {
-        display: none !important;
-      }
+      #signature-pad-modal .signature-pad-instructions { display:none !important; }
       #signature-pad-modal .signature-pad-surface {
-        grid-column: 1 !important;
-        grid-row: 2 !important;
-        align-self: stretch !important;
-        min-width: 0 !important;
-        min-height: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
-        margin: 0 !important;
-        border-radius: 6px !important;
-        overflow: hidden !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        height:auto !important;
+        margin:0 !important;
+        border-radius:4px !important;
+        border-width:1px !important;
+        overflow:hidden !important;
       }
       #signature-pad-modal #signature-pad-svg {
-        display: block !important;
-        width: 100% !important;
-        height: 100% !important;
-        max-width: none !important;
-        max-height: none !important;
-        touch-action: none !important;
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        touch-action:none !important;
       }
       #signature-pad-modal .signature-pad-actions {
-        grid-column: 2 !important;
-        grid-row: 2 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        flex-wrap: nowrap !important;
-        align-items: stretch !important;
-        justify-content: center !important;
-        gap: 6px !important;
-        min-width: 82px !important;
-        width: 82px !important;
-        margin: 0 !important;
-        padding: 0 !important;
+        flex:0 0 35px !important;
+        min-height:35px !important;
+        height:35px !important;
+        display:flex !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:5px !important;
+        margin:4px 0 0 !important;
+        padding:0 !important;
       }
       #signature-pad-modal .signature-pad-actions > div {
-        display: contents !important;
+        display:flex !important;
+        flex:0 0 auto !important;
+        gap:5px !important;
+        margin-left:auto !important;
       }
       #signature-pad-modal .signature-pad-actions button {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 36px !important;
-        padding: 5px 4px !important;
-        white-space: normal !important;
-        text-align: center !important;
-        font-size: 10px !important;
-        line-height: 1.15 !important;
+        min-height:31px !important;
+        height:31px !important;
+        padding:3px 9px !important;
+        border-radius:7px !important;
+        font-size:11px !important;
+        line-height:1 !important;
+        white-space:nowrap !important;
       }
     }
 
