@@ -9607,5 +9607,115 @@
     })();
 
 </script>
+
+<style id="numeric-slider-stepper-styles">
+  .numeric-control-enhanced{display:flex!important;flex-direction:column!important;gap:5px!important;width:100%;min-width:0}
+  .numeric-control-enhanced > input[type="number"]{width:100%!important;min-width:0!important;box-sizing:border-box}
+  .numeric-control-tools{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;gap:7px;width:100%;min-width:0}
+  .numeric-control-tools .numeric-step-btn{height:28px;min-height:28px!important;width:32px;padding:0;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#e2e8f0;font:800 18px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+  .numeric-control-tools .numeric-step-btn:active{transform:scale(.94);background:#075985;border-color:#38bdf8}
+  .numeric-control-tools input[type="range"]{width:100%;min-width:0;height:22px;min-height:22px!important;margin:0;padding:0;accent-color:#38bdf8;background:transparent;cursor:pointer;touch-action:pan-y}
+  body.light-mode .numeric-control-tools .numeric-step-btn{background:#f8fafc;color:#334155;border-color:#cbd5e1}
+  body.light-mode .numeric-control-tools .numeric-step-btn:active{background:#e0f2fe;border-color:#0284c7}
+  @media(max-width:640px){.numeric-control-tools{grid-template-columns:30px minmax(0,1fr) 30px;gap:6px}.numeric-control-tools .numeric-step-btn{width:30px;height:30px;min-height:30px!important}}
+  @media print{.numeric-control-tools{display:none!important}}
+</style>
+<script id="numeric-slider-stepper-script">
+(() => {
+  const scopes = ['#fullscreen-inputs-dropdown', '#section-meds-fluids'];
+  const isTarget = input => input instanceof HTMLInputElement &&
+    input.type === 'number' &&
+    scopes.some(selector => input.closest(selector)) &&
+    !input.closest('[data-no-numeric-stepper]');
+
+  const numeric = (value, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  };
+
+  function enhance(input) {
+    if (!isTarget(input) || input.dataset.numericEnhanced === 'true') return;
+    input.dataset.numericEnhanced = 'true';
+
+    const step = input.step && input.step !== 'any' ? Math.abs(numeric(input.step, 1)) : 1;
+    const current = numeric(input.value, numeric(input.placeholder, 0));
+    let min = input.min !== '' ? numeric(input.min, 0) : 0;
+    let max = input.max !== '' ? numeric(input.max, Math.max(current * 2, 100)) : Math.max(current * 2, step * 100, 100);
+    if (max <= min) max = min + Math.max(step * 100, 100);
+    // Chừa biên trượt hợp lý cho các trường thuốc/dịch không khai báo max.
+    if (input.max === '' && current > max) max = current + Math.max(current, 100);
+    const decimals = Math.min(4, Math.max(
+      (String(step).split('.')[1] || '').length,
+      (String(min).split('.')[1] || '').length,
+      (String(max).split('.')[1] || '').length
+    ));
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'numeric-control-enhanced';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+
+    const tools = document.createElement('div');
+    tools.className = 'numeric-control-tools';
+    tools.innerHTML = '<button type="button" class="numeric-step-btn" data-step="-1" aria-label="Giảm giá trị">−</button><input type="range" aria-label="Thanh trượt điều chỉnh giá trị"><button type="button" class="numeric-step-btn" data-step="1" aria-label="Tăng giá trị">+</button>';
+    wrapper.appendChild(tools);
+
+    const range = tools.querySelector('input[type="range"]');
+    range.min = String(min);
+    range.max = String(max);
+    range.step = String(step);
+
+    const clamp = value => Math.min(max, Math.max(min, value));
+    const setNumber = (value, commit = false) => {
+      const next = clamp(value);
+      input.value = Number(next.toFixed(decimals)).toString();
+      range.value = String(next);
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      if (commit) input.dispatchEvent(new Event('change', {bubbles:true}));
+    };
+    const syncRange = () => {
+      const value = Number(input.value);
+      if (input.value !== '' && Number.isFinite(value)) {
+        if (value > max && input.max === '') { max = value + Math.max(value, 100); range.max = String(max); }
+        range.value = String(clamp(value));
+      }
+    };
+
+    input.addEventListener('input', syncRange);
+    input.addEventListener('change', syncRange);
+    range.value = String(clamp(current));
+    range.addEventListener('input', () => setNumber(numeric(range.value, current), false));
+    range.addEventListener('change', () => {
+      setNumber(numeric(range.value, current), true);
+    });
+    tools.querySelectorAll('button[data-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const base = numeric(input.value, current);
+        setNumber(base + Number(button.dataset.step) * step, true);
+      });
+    });
+  }
+
+  function scan(root = document) {
+    if (root instanceof HTMLInputElement) enhance(root);
+    root.querySelectorAll?.('input[type="number"]').forEach(enhance);
+  }
+
+  const start = () => {
+    scopes.forEach(selector => document.querySelectorAll(selector).forEach(scan));
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === 1) scan(node);
+        });
+      }
+    });
+    observer.observe(document.body, {childList:true,subtree:true});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
+</script>
+
 </body>
 </html>
