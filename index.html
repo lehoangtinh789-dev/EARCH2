@@ -1297,6 +1297,152 @@
     body.light-mode .chart-context-actions button { background:#fff; color:#334155; border-color:#cbd5e1; }
     body.light-mode .chart-context-actions button[data-action="delete"] { color:#be123c; border-color:#fda4af; }
     @media print { #chart-column-context-menu { display:none !important; } }
+
+
+    /* Responsive refinement: compact event controls on iPhone portrait. */
+    @media screen and (max-width: 480px) and (orientation: portrait) {
+      #event-vent-card { padding: 10px !important; }
+      #event-vent-card > div:nth-of-type(1) {
+        gap: 4px !important;
+        margin-bottom: 8px !important;
+      }
+      #event-vent-card > div:nth-of-type(1) > span:first-child {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+      }
+      #event-vent-card > div:nth-of-type(1) > span:last-child {
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+      }
+      #event-vent-card > div.grid.grid-cols-2 {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        margin-bottom: 8px !important;
+      }
+      #event-vent-card > div.grid.grid-cols-2 > button {
+        grid-column: auto !important;
+        min-width: 0 !important;
+        min-height: 38px !important;
+        padding: 5px 3px !important;
+        border-radius: 10px !important;
+        gap: 4px !important;
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        text-align: center !important;
+      }
+      #event-vent-card > div.grid.grid-cols-2 > button svg,
+      #event-vent-card > div.grid.grid-cols-2 > button [data-event-icon] svg {
+        width: 14px !important;
+        height: 14px !important;
+        flex: 0 0 14px !important;
+      }
+      #events-list { gap: 5px !important; margin-bottom: 8px !important; }
+      #events-list > * { max-width: 100%; font-size: 10px !important; padding: 5px 7px !important; }
+
+      /* Machine and breathing mode share one compact row; numeric fields remain below. */
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 {
+        grid-template-columns: minmax(0, 1.55fr) minmax(76px, .75fr) !important;
+        gap: 6px !important;
+        padding: 7px !important;
+      }
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 > div:nth-child(1),
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 > div:nth-child(2) {
+        grid-column: auto !important;
+        min-width: 0 !important;
+      }
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 > div:nth-child(3) {
+        grid-column: 1 / -1 !important;
+        padding: 6px !important;
+        gap: 4px !important;
+      }
+      #event-vent-card #vent-machine,
+      #event-vent-card #vent-mode-select {
+        min-width: 0 !important;
+        width: 100% !important;
+        height: 34px !important;
+        padding: 4px 6px !important;
+        border-radius: 8px !important;
+        font-size: 16px !important;
+      }
+      #event-vent-card label[for="vent-machine"],
+      #event-vent-card label[for="vent-mode-select"] {
+        margin-bottom: 3px !important;
+        font-size: 9px !important;
+        line-height: 1.1 !important;
+      }
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 > div:nth-child(3) label {
+        font-size: 9px !important;
+        line-height: 1.1 !important;
+      }
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 > div:nth-child(3) input {
+        min-width: 0 !important;
+        height: 34px !important;
+        padding: 3px 2px !important;
+        text-align: center !important;
+        font-size: 16px !important;
+      }
+    }
+
+    /* Landscape phones and tablets: dialogs fit the visible viewport and scroll internally. */
+    @media screen and (orientation: landscape) and (max-width: 1024px) {
+      #chart-quick-actions,
+      #custom-event-modal,
+      #dose-modal,
+      #medication-reminder-modal,
+      #medication-reminder-alert,
+      #add-drug-modal,
+      #add-fluid-modal,
+      #fluid-volume-modal,
+      #archive-modal,
+      #reset-modal,
+      #signature-pad-modal,
+      #universal-input-modal {
+        box-sizing: border-box !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-top: max(8px, env(safe-area-inset-top)) !important;
+        padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      }
+      #chart-quick-actions > div,
+      #custom-event-modal > div,
+      #dose-modal > div,
+      #medication-reminder-modal > div,
+      #medication-reminder-alert > div,
+      #add-drug-modal > div,
+      #add-fluid-modal > div,
+      #fluid-volume-modal > div,
+      #archive-modal > div,
+      #reset-modal > div,
+      #signature-pad-modal > div,
+      #universal-input-modal > .universal-panel {
+        box-sizing: border-box !important;
+        max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        margin-top: auto !important;
+        margin-bottom: auto !important;
+      }
+    }
+
+    /* Tablet portrait and compact landscape: never let the ventilator card overflow its column. */
+    @media screen and (min-width: 481px) and (max-width: 1024px) {
+      #event-vent-card > div.grid.grid-cols-1.md\:grid-cols-12 { min-width: 0; }
+      #event-vent-card #vent-machine,
+      #event-vent-card #vent-mode-select,
+      #event-vent-card #vent-vt,
+      #event-vent-card #vent-rr,
+      #event-vent-card #vent-pi,
+      #event-vent-card #vent-peep,
+      #event-vent-card #vent-fio2 { min-width: 0 !important; max-width: 100% !important; }
+    }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -2027,36 +2173,36 @@
           <!-- Lưới nút sự kiện 1 chạm + Mốc khác -->
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-3">
             <button onclick="stampEvent('Bắt đầu mê', '🟢')"
-              class="bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Bắt đầu mê
+              class="bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Bắt đầu mê"></span> Bắt đầu mê
             </button>
             <button onclick="stampEvent('Đặt NKQ', '🔵')"
-              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đặt NKQ
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Đặt NKQ"></span> Đặt NKQ
             </button>
             <button onclick="stampEvent('Gây tê', '🔵')"
-              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/></svg> Gây tê
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Gây tê"></span> Gây tê
             </button>
             <button onclick="stampEvent('Rạch da', '🔴')"
-              class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Rạch da
+              class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Rạch da"></span> Rạch da
             </button>
             <button onclick="stampEvent('Đóng da', '🟠')"
-              class="bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đóng da
+              class="bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Đóng da"></span> Đóng da
             </button>
             <button onclick="stampEvent('Rút NKQ', '🟣')"
-              class="bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Rút NKQ
+              class="bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Rút NKQ"></span> Rút NKQ
             </button>
             <button onclick="stampEvent('Chuyển hồi tỉnh', '🏁')"
-              class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Hồi tỉnh
+              class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Chuyển hồi tỉnh"></span> Hồi tỉnh
             </button>
             <button onclick="openCustomEventModal()"
-              class="col-span-2 sm:col-span-2 md:col-span-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 rounded-xl py-2 px-2 text-xs font-bold active:scale-95 transition text-center">
-              ＋ Mốc khác
+              class="col-span-2 sm:col-span-2 md:col-span-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 rounded-xl py-2 px-2 text-xs font-bold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <span data-event-icon="Mốc khác"></span> Mốc khác
             </button>
           </div>
 
@@ -3005,13 +3151,39 @@
       return `<svg class="svg-ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.clipboard}</svg>`;
     }
 
-    function renderEventIcon(icon, size = 15) {
-      const isFlag = icon === '🏁';
-      const body = isFlag
+    function renderEventIcon(icon, label = '', size = 15) {
+      // Một nguồn SVG duy nhất cho nút 1 chạm, chip thời gian và danh sách mốc.
+      const name = String(label || '').trim().toLocaleLowerCase('vi');
+      const icons = [
+        { test: ['bắt đầu mê', 'khởi mê'], body: '<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 12h6M9 16h6"/>' },
+        { test: ['đặt nkq', 'đặt nội khí quản'], body: '<path d="M7 3v5a5 5 0 0 0 10 0V6"/><path d="M12 13v7m-3-3 3 3 3-3M17 6h3"/>' },
+        { test: ['rút nkq', 'rút nội khí quản'], body: '<path d="M17 3v5a5 5 0 0 1-10 0V6"/><path d="M12 13v7m-3-3 3 3 3-3M4 6h3"/>' },
+        { test: ['gây tê'], body: '<path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/>' },
+        { test: ['rạch da'], body: '<path d="m5 19 14-14m-11 0 7 7M4 20l4-1-3-3-1 4Z"/>' },
+        { test: ['đóng da'], body: '<path d="M4 7h16M4 17h16"/><path d="m7 7 4 10m2-10 4 10"/>' },
+        { test: ['chuyển hồi tỉnh', 'hồi tỉnh', 'bàn giao hồi sức'], body: '<path d="M3 12h4l2-5 4 10 2-5h6"/><path d="M12 3v3m0 12v3"/>' },
+        { test: ['đặt mask thanh quản', 'đặt lma'], body: '<path d="M8 4c-2 2-3 5-3 8 0 4 3 7 7 7s7-3 7-7c0-3-1-6-3-8"/><path d="M9 9h6m-3 0v10"/>' },
+        { test: ['kẹp mạch máu', 'thả clamp mạch'], body: '<path d="m5 5 14 14M19 5 5 19M8 8l8 8m0-8-8 8"/>' },
+        { test: ['chạy máy tim phổi', 'cpb', 'cai máy tim phổi'], body: '<path d="M3 12h4l2-5 4 10 2-5h6"/><path d="M6 4h12M6 20h12"/>' },
+        { test: ['truyền máu', 'chế phẩm'], body: '<path d="M9 3h6v3l2 2v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-2V3Z"/><path d="M9 12h6m-3-3v6"/>' },
+        { test: ['đặt dẫn lưu'], body: '<path d="M8 3v6a4 4 0 0 0 8 0V3M12 13v8"/><path d="M9 18h6"/>' },
+        { test: ['giảm đau hậu phẫu'], body: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>' }
+      ];
+      const match = icons.find(item => item.test.some(term => name.includes(term)));
+      const body = match ? match.body : (icon === '🏁'
         ? '<path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/>'
-        : '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>';
-      return `<svg class="svg-ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+        : '<circle cx="12" cy="12" r="8"/><path d="M8 12h8m-4-4v8"/>');
+      return `<svg class="svg-ui-icon inline-block align-middle shrink-0" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
     }
+
+    function renderQuickEventButtonIcons() {
+      document.querySelectorAll('[data-event-icon]').forEach(node => {
+        const label = node.getAttribute('data-event-icon') || '';
+        node.innerHTML = renderEventIcon('', label, 15);
+        node.classList.add('inline-flex', 'items-center', 'justify-center');
+      });
+    }
+    renderQuickEventButtonIcons();
 
     // Danh mục thuốc gây mê phân loại màu theo chuẩn quốc tế ISO 26825
     const ISO_DRUGS = [
@@ -6507,8 +6679,8 @@
       const chipsEl = document.getElementById('preset-event-chips');
       chipsEl.innerHTML = PRESET_OTHER_EVENTS.map(item => `
         <button type="button" onclick="selectPresetOtherEvent('${item.label.replace(/'/g, "\\'")}', '${item.icon}')"
-          class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold active:scale-95 transition">
-          ${renderEventIcon(item.icon)} ${item.label}
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold active:scale-95 transition inline-flex items-center gap-1.5">
+          ${renderEventIcon(item.icon, item.label)} ${item.label}
         </button>
       `).join('');
 
@@ -6611,7 +6783,7 @@
             onclick="jumpToEventTime(${ev.id})"
             onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();jumpToEventTime(${ev.id})}"
             class="inline-flex items-center gap-1.5 border ${theme.chipClass} px-2.5 py-1 rounded-lg text-xs cursor-pointer hover:ring-2 hover:ring-sky-400/60 transition">
-            <span>${renderEventIcon(ev.icon)}</span>
+            <span>${renderEventIcon(ev.icon, ev.label)}</span>
             <button type="button" onclick="event.stopPropagation(); editEventTime(${ev.id})"
               class="font-mono ${theme.timeClass} underline decoration-dotted hover:text-sky-400"
               title="Nhấn để xem và chỉnh sửa đầy đủ ngày, giờ">${ev.time}</button>
@@ -8965,6 +9137,12 @@
       const isMobileLayout = () =>
         window.matchMedia('(max-width: 1023px)').matches ||
         (navigator.maxTouchPoints > 0 && window.innerWidth < 1200);
+      // iOS Safari landscape: visualViewport emits several resize/scroll events
+      // while the keyboard animates. Repositioning the page on each event causes
+      // a visible up/down bounce during typing. Let Safari handle the focused
+      // field natively in this orientation; modal panels already scroll internally.
+      const isTouchLandscape = () => navigator.maxTouchPoints > 0 &&
+        window.matchMedia('(orientation: landscape) and (max-width: 1024px)').matches;
 
       let activeField = null;
       let adjustQueued = false;
@@ -8981,7 +9159,7 @@
         adjustQueued = false;
         const field = activeField;
         if (!field || !field.isConnected || document.activeElement !== field ||
-            !isMobileLayout() || field.type === 'hidden') return;
+            !isMobileLayout() || isTouchLandscape() || field.type === 'hidden') return;
 
         const viewport = getVisibleViewport();
         const rect = field.getBoundingClientRect();
@@ -9027,6 +9205,9 @@
         if (!(target instanceof HTMLElement) ||
             !target.matches('input:not([type="hidden"]), textarea, select')) return;
         activeField = target;
+        // Ở iPhone ngang không tự cuộn theo visualViewport: tránh giật trang
+        // khi bàn phím ảo thay đổi chiều cao trong lúc nhập liên tục.
+        if (isTouchLandscape()) return;
         // Safari thường cập nhật visualViewport sau khi focus và sau khi bàn phím xuất hiện.
         scheduleAdjustment(250);
         window.setTimeout(() => scheduleAdjustment(80), 500);
@@ -9041,10 +9222,16 @@
       }, true);
 
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => scheduleAdjustment(80));
-        window.visualViewport.addEventListener('scroll', () => scheduleAdjustment(80));
+        window.visualViewport.addEventListener('resize', () => {
+          if (!isTouchLandscape()) scheduleAdjustment(100);
+        });
+        window.visualViewport.addEventListener('scroll', () => {
+          if (!isTouchLandscape()) scheduleAdjustment(100);
+        });
       }
-      window.addEventListener('orientationchange', () => scheduleAdjustment(350));
+      window.addEventListener('orientationchange', () => {
+        if (!isTouchLandscape()) scheduleAdjustment(350);
+      });
     })();
     initializeSignaturePad();
     renderPrintedSignature();
