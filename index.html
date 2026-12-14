@@ -266,34 +266,6 @@
       }
     }
 
-    /* Nội dung tổng hợp thuốc phải luôn nằm trong cột của nó.
-       Đặc biệt bỏ nowrap để Safari iPhone/iPad tự ngắt các mốc giờ khi in. */
-    #printable-sheet #print-drugs-summary,
-    #printable-sheet #print-drugs-summary > *,
-    #printable-sheet #print-drugs-summary .print-drug-item,
-    #printable-sheet #print-drugs-summary .print-drug-times {
-      min-width:0 !important;
-      max-width:100% !important;
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-      word-break:normal !important;
-      box-sizing:border-box !important;
-    }
-    #printable-sheet #print-drugs-summary .print-drug-heading {
-      min-width:0 !important;
-      max-width:100% !important;
-      flex-wrap:wrap !important;
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-    }
-    #printable-sheet #print-drugs-summary .print-time-group {
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-    }
-    #printable-sheet #print-drugs-summary .print-time-separator {
-      white-space:normal !important;
-    }
-
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -1676,93 +1648,6 @@
         gap: 7px !important;
       }
       #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
-    }
-
-
-
-    /* ================================================================
-       RESPONSIVE MULTI-DEVICE LAYER
-       Dùng breakpoint theo viewport, không phụ thuộc hãng/thiết bị.
-       Chỉ tác động giao diện màn hình; quy tắc @media print phía trên giữ nguyên.
-       ================================================================ */
-    :root {
-      --app-safe-top: env(safe-area-inset-top, 0px);
-      --app-safe-right: env(safe-area-inset-right, 0px);
-      --app-safe-bottom: env(safe-area-inset-bottom, 0px);
-      --app-safe-left: env(safe-area-inset-left, 0px);
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-    }
-    html { min-height:100%; scroll-behavior:smooth; }
-    body { min-width:320px; min-height:100%; overscroll-behavior-y:contain; }
-    #app-workspace { min-height:100vh; min-height:100dvh; padding-bottom:calc(5rem + var(--app-safe-bottom)); }
-    #app-workspace > header { padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
-    #main-workspace, #section-monitoring, #section-meds-fluids,
-    #chart-workspace-card, #chart-container { min-width:0; }
-    #chart-container { max-width:100%; overscroll-behavior-x:contain; }
-    #print-preview-modal { padding-top:max(.75rem,var(--app-safe-top)); padding-bottom:max(.75rem,var(--app-safe-bottom)); padding-left:max(.75rem,var(--app-safe-left)); padding-right:max(.75rem,var(--app-safe-right)); }
-    #printable-sheet { box-sizing:border-box; }
-    button, [role="button"], input, select, textarea, summary { touch-action:manipulation; }
-    button, [role="button"] { -webkit-tap-highlight-color:transparent; }
-    :focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
-
-    /* Điện thoại: một cột, tránh co ép các panel và giữ thao tác cuộn tự nhiên. */
-    @media screen and (max-width: 767px) {
-      #app-workspace { padding-bottom:calc(4.5rem + var(--app-safe-bottom)); }
-      #main-workspace { display:flex !important; flex-direction:column !important; gap:.75rem !important; padding:.5rem !important; }
-      #section-monitoring, #section-meds-fluids { width:100% !important; max-width:100% !important; }
-      #section-monitoring, #section-meds-fluids { scroll-margin-top:calc(5rem + var(--app-safe-top)); }
-      #chart-workspace-card { width:100% !important; max-width:100% !important; }
-      #chart-container { width:100%; }
-      #clinical-drawer { max-width:min(92vw,420px) !important; padding-bottom:var(--app-safe-bottom); }
-      #print-preview-modal { overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
-      /* Giữ tỷ lệ và bố cục A4 của phiếu; cho phép vuốt ngang để đọc rõ thay vì bóp méo. */
-      #printable-sheet { min-width:700px; max-width:none !important; margin-left:auto !important; margin-right:auto !important; }
-      input, select, textarea { max-width:100%; }
-    }
-
-    /* Điện thoại rất hẹp và điện thoại gập ở trạng thái gập. */
-    @media screen and (max-width: 380px) {
-      #main-workspace { padding:.375rem !important; gap:.5rem !important; }
-      #section-monitoring, #section-meds-fluids { padding:.625rem !important; }
-      #printable-sheet { min-width:660px; }
-    }
-
-    /* Máy tính bảng và màn hình gập mở: hai panel khi đủ rộng; một cột ở portrait hẹp. */
-    @media screen and (min-width:768px) and (max-width:1180px) {
-      #main-workspace { gap:.75rem !important; padding:.75rem !important; }
-      #section-monitoring, #section-meds-fluids { min-width:0 !important; }
-      #clinical-drawer { max-width:min(88vw,460px); }
-      #print-preview-modal { overflow:auto !important; -webkit-overflow-scrolling:touch; }
-      #printable-sheet { max-width:min(100%,1122px) !important; }
-    }
-    @media screen and (min-width:768px) and (max-width:1023px) and (orientation:portrait) {
-      #main-workspace { display:flex !important; flex-direction:column !important; }
-      #section-monitoring, #section-meds-fluids { width:100% !important; }
-    }
-
-    /* Màn hình ngang thấp (điện thoại/tablet): không khóa chiều cao, cho phép cuộn. */
-    @media screen and (orientation:landscape) and (max-height:520px) {
-      #app-workspace { min-height:100dvh; }
-      #main-workspace { padding:.5rem !important; }
-      #clinical-drawer, [role="dialog"] { max-height:calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom) - 12px); overflow-y:auto; overscroll-behavior:contain; }
-    }
-
-    /* Thiết bị cảm ứng có màn hình lớn: tăng vùng chạm mà không phóng to các nút vi mô trên biểu đồ. */
-    @media (pointer:coarse) and (min-width:768px) {
-      #section-meds-fluids button,
-      #clinical-drawer button,
-      #app-workspace > header button { min-height:40px; }
-      #section-meds-fluids input, #section-meds-fluids select,
-      #section-meds-fluids textarea,
-      #clinical-drawer input, #clinical-drawer select,
-      #clinical-drawer textarea { min-height:40px; }
-    }
-
-    /* Giảm chuyển động nếu người dùng đã bật tùy chọn trợ năng hệ thống. */
-    @media (prefers-reduced-motion:reduce) {
-      html { scroll-behavior:auto !important; }
-      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
 
 </style>
@@ -7496,10 +7381,8 @@
       const baseDate = getPrintMedicationBaseDate();
       return Array.from(byDate.entries()).map(([date, items]) => {
         const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
-        // Không khóa cả nhóm thời gian trên một dòng: Safari iOS cần được phép
-        // ngắt dòng bên trong nhóm khi cột thuốc hẹp.
-        return `<span class="print-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
-      }).join(' <span class="print-time-separator">|</span> ');
+        return `<span class="whitespace-nowrap">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' &nbsp; | &nbsp; ');
     }
 
     function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
@@ -8566,12 +8449,12 @@
       // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
       // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
       let drugsHtml = getChronologicalBolusGroups().map(info => `
-          <div class="print-drug-item border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
-            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
+            <div class="flex justify-between">
               <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
               <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
-            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700">
+            <div class="pl-2.5 text-[10px] font-mono text-slate-700">
               ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
