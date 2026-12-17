@@ -9793,7 +9793,7 @@ function toggleHeaderDetails() {
         const chartDataUrl = offscreenCanvas.toDataURL('image/png');
         const bpLegendColor = printColorMode === 'bw' ? '#111827' : '#be123c';
         const bpLegendMark = `<svg aria-hidden="true" width="22" height="12" viewBox="0 0 22 12" style="display:inline-block;vertical-align:-2px;margin:0 2px 0 3px"><path d="M1 2 L5 6 L1 10 M5 6 H17 M21 2 L17 6 L21 10" fill="none" stroke="${bpLegendColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
-        const nibpLegendMark = `<svg aria-hidden="true" width="22" height="12" viewBox="0 0 22 12" style="display:inline-block;vertical-align:-2px;margin:0 2px 0 8px"><path d="M1 2 L5 6 L1 10 M17 2 L21 6 L17 10" fill="none" stroke="${bpLegendColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6 H17" fill="none" stroke="${bpLegendColor}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2"/></svg>`;
+        const nibpLegendMark = `<svg aria-hidden="true" width="22" height="12" viewBox="0 0 22 12" style="display:inline-block;vertical-align:-2px;margin:0 2px 0 8px"><path d="M1 2 L5 6 L1 10 M21 2 L17 6 L21 10" fill="none" stroke="${bpLegendColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 6 H17" fill="none" stroke="${bpLegendColor}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2"/></svg>`;
         const chartLegend = `${bpLegendMark}IBP&nbsp;&nbsp; ${nibpLegendMark}NIBP&nbsp;&nbsp; | &nbsp;~ HATB&nbsp;&nbsp; | &nbsp;● Mạch&nbsp;&nbsp; | &nbsp;■ SpO₂&nbsp;&nbsp; | &nbsp;× EtCO₂`;
 
         const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
