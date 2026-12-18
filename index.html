@@ -2908,6 +2908,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
     #fullscreen-inputs-dropdown #active-slot-quick-controls { flex-wrap:wrap; }
 </style>
+<style id="quick-dose-modal-in-chart-fullscreen">
+#chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #dose-modal {
+  position:fixed !important; inset:0 !important; z-index:2147483000 !important;
+}
+#chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #dose-modal.hidden { display:none !important; }
+</style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -4026,16 +4032,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <div class="text-xs font-bold text-sky-200 mb-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/></svg> Dấu hiệu sinh tồn</div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="quickKeepPreviousVitals()" class="flex-1 rounded-lg bg-sky-900/70 border border-sky-500/40 px-3 py-2.5 text-xs font-bold text-sky-200">Giữ nguyên mốc trước</button>
-            <button type="button" onclick="runChartQuickAction('vitals')" class="flex-1 rounded-lg bg-slate-800 border border-slate-600 px-3 py-2.5 text-xs font-semibold text-slate-200">Nhập / sửa chỉ số</button>
-            <button type="button" onclick="clearCurrentSlotVitals()" class="w-full rounded-lg bg-rose-950/60 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-200">Xóa chỉ số</button>
           </div>
         </section>
         <section class="rounded-xl border border-teal-500/40 bg-teal-500/5 p-2">
           <div class="text-xs font-bold text-teal-200 mb-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11V3m0 8c-2-4-4-5-5-4-2 2-4 7-4 10 0 3 2 5 5 5 3 0 4-2 4-5v-6Zm0 0c2-4 4-5 5-4 2 2 4 7 4 10 0 3-2 5-5 5-3 0-4-2-4-5v-6Z"/></svg> Thông số máy thở</div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="quickInheritVent()" class="flex-1 rounded-lg bg-teal-900/70 border border-teal-500/40 px-3 py-2.5 text-xs font-bold text-teal-200">Lấy mốc trước</button>
-            <button type="button" onclick="runChartQuickAction('vent')" class="flex-1 rounded-lg bg-slate-800 border border-slate-600 px-3 py-2.5 text-xs font-semibold text-slate-200">Nhập / sửa thông số</button>
-            <button type="button" onclick="clearCurrentSlotVent()" class="w-full rounded-lg bg-rose-950/60 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-200">Xóa thông số</button>
           </div>
         </section>
       </div>
@@ -8022,6 +8024,23 @@ function toggleHeaderDetails() {
 
     let quickActionsHome = null;
     let quickActionsPlaceholder = null;
+    let doseModalPlaceholder = null;
+    function placeDoseModalInFullscreen() {
+      const modal = document.getElementById('dose-modal');
+      const card = document.getElementById('chart-workspace-card');
+      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
+      doseModalPlaceholder = document.createComment('dose-modal-home');
+      modal.parentElement.insertBefore(doseModalPlaceholder, modal);
+      card.appendChild(modal);
+      modal.style.zIndex = '2147483000';
+    }
+    function restoreDoseModalHome() {
+      const modal = document.getElementById('dose-modal');
+      if (modal && doseModalPlaceholder?.parentNode) doseModalPlaceholder.parentNode.insertBefore(modal, doseModalPlaceholder);
+      doseModalPlaceholder?.remove();
+      doseModalPlaceholder = null;
+      if (modal) modal.style.removeProperty('z-index');
+    }
     function placeQuickActionsInFullscreen() {
       const modal = document.getElementById('chart-quick-actions');
       const card = document.getElementById('chart-workspace-card');
@@ -8039,6 +8058,8 @@ function toggleHeaderDetails() {
       quickActionsHome = null;
     }
     function openChartQuickActions(slotIndex) {
+      // Ẩn Inspector để không chồng lấp với hộp thao tác nhanh.
+      closeChartInspector();
       // Khi khóa chỉnh sửa, không mở hộp thao tác nhanh từ biểu đồ.
       selectSlot(slotIndex);
       selectedChartSlotIndex = slotIndex;
@@ -8064,8 +8085,13 @@ function toggleHeaderDetails() {
     function quickSelectDrug(drugId) {
       const exists = getAllBolusDrugs().some(d => d.id === drugId);
       if (!exists) { showToast('Không tìm thấy thuốc trong danh mục', 'error'); return; }
+      const fullscreen = isChartFullscreenActive();
       closeChartQuickActions();
-      switchRightTab('bolus');
+      if (fullscreen) {
+        placeDoseModalInFullscreen();
+      } else {
+        switchRightTab('bolus');
+      }
       openDoseModal(drugId);
     }
     function quickKeepPreviousVitals() {
@@ -8374,7 +8400,12 @@ function toggleHeaderDetails() {
         if(mode==='S'||mode==='M'){state.slots[idx].vt=null;state.slots[idx].pi=null;state.slots[idx].peep=null;}
         if(state.activeSlotIndex===idx)updateActiveSlotUI();drawVitalsChart();saveState();renderChartInspector();
       });
-      document.addEventListener('pointerdown',e=>{if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&!e.target.closest('#vitals-canvas'))closeChartInspector();});
+      document.addEventListener('pointerdown',e=>{
+        if(panel.classList.contains('hidden')||panel.contains(e.target))return;
+        // Chạm/click trong vùng biểu đồ là thao tác chuyển mốc, không phải thao tác đóng Inspector.
+        if(e.target.closest('#chart-container, #vitals-canvas, #chart-workspace-card'))return;
+        closeChartInspector();
+      });
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))closeChartInspector();});
       return panel;
     }
@@ -8408,11 +8439,17 @@ function toggleHeaderDetails() {
     }
     function openChartInspector(slotIndex){
       const idx=Number(slotIndex);if(!state.slots[idx]||document.body.classList.contains('admin-details-open'))return;
+      const panel=ensureChartInspector();
+      const wasOpen=!panel.classList.contains('hidden');
+      // Giữ nguyên panel và trường đang chỉnh khi chuyển liên tiếp giữa các mốc.
       chartInspectorSlotIndex=idx;selectedChartSlotIndex=idx;selectedChartEventId=null;selectedChartMacSlotIndex=null;
-      selectSlot(idx);chartInspectorActiveKey=CHART_INSPECTOR_FIELDS[0].items[0][0];
-      const panel=ensureChartInspector(),card=document.getElementById('chart-workspace-card');
-      if(isChartFullscreenActive()&&card)card.appendChild(panel);else if(panel.parentElement!==document.body)document.body.appendChild(panel);
-      panel.classList.remove('hidden');renderChartInspector();
+      if(!wasOpen)chartInspectorActiveKey=CHART_INSPECTOR_FIELDS[0].items[0][0];
+      const card=document.getElementById('chart-workspace-card');
+      if(isChartFullscreenActive()&&card&&panel.parentElement!==card)card.appendChild(panel);
+      else if(!isChartFullscreenActive()&&panel.parentElement!==document.body)document.body.appendChild(panel);
+      selectSlot(idx);
+      // selectSlot tự cập nhật Inspector nếu đang mở; render bổ sung chỉ cần cho lần mở đầu.
+      if(!wasOpen){panel.classList.remove('hidden');renderChartInspector();}
     }
     function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)panel.classList.add('hidden');chartInspectorSlotIndex=null;}
 
@@ -8991,6 +9028,7 @@ function toggleHeaderDetails() {
 
     function closeDoseModal() {
       document.getElementById('dose-modal').classList.add('hidden');
+      restoreDoseModalHome();
       selectedDrugForModal = null;
       requestAnimationFrame(focusChartNavigation);
     }
