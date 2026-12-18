@@ -1034,48 +1034,30 @@
   #app-workspace > nav button span:last-child { font-size:9px !important; line-height:1.1 !important; }
 }
 
-/* iPhone portrait: keep IBP toggle, copy-previous and time-step controls on one row. */
+/* Thanh mốc đang chọn và bước nhảy luôn nằm cùng một hàng; iPhone tự co gọn. */
+#active-slot-navigation {
+  display:flex;
+  flex-wrap:nowrap;
+  min-width:0;
+  width:100%;
+}
+#active-slot-navigation #active-slot-step-controls {
+  margin-left:auto;
+  flex:0 1 auto;
+  min-width:0;
+}
 @media screen and (max-width: 480px) and (orientation: portrait) {
-  #active-slot-quick-controls {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 6px !important;
-    align-items: stretch !important;
-  }
-  #active-slot-quick-controls > label {
-    flex: 0 0 auto;
-    min-width: 54px;
-    padding-left: 5px !important;
-    padding-right: 5px !important;
-  }
-  #active-slot-quick-controls .quick-clone-btn {
-    flex: 1 1 0;
-    min-width: 0 !important;
-    padding-left: 5px !important;
-    padding-right: 5px !important;
-    font-size: 10px !important;
-    line-height: 1.15 !important;
-    white-space: normal !important;
-  }
-  #active-slot-quick-controls .quick-clone-btn span:last-child {
-    text-align: center;
-  }
-  #active-slot-step-controls {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 48%;
-  }
-  #active-slot-step-controls select {
-    width: 43px;
-    min-width: 0;
-    padding-left: 4px !important;
-    padding-right: 2px !important;
-  }
-  #active-slot-step-controls button {
-    padding-left: 6px !important;
-    padding-right: 6px !important;
-    font-size: 10px !important;
-  }
+  #active-slot-toolbar { padding:6px !important; }
+  #active-slot-toolbar > .flex.flex-col { gap:5px !important; }
+  #active-slot-navigation { gap:3px !important; align-items:center !important; }
+  #active-slot-navigation > span { font-size:8px !important; white-space:nowrap; flex:0 0 auto; letter-spacing:-.25px; }
+  #active-slot-navigation > div { gap:2px !important; min-width:0; flex:0 1 auto; }
+  #active-slot-label { width:58px !important; min-width:0 !important; padding:3px 0 !important; font-size:10px !important; }
+  #active-slot-date { width:76px !important; max-width:none !important; min-width:0 !important; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-navigation > button { flex:0 0 18px; width:18px; min-width:18px; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-navigation #active-slot-step-controls { margin-left:auto; flex:0 1 auto; max-width:42%; min-width:0; }
+  #active-slot-step-controls select { width:28px; min-width:0; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-step-controls button { min-width:0; padding:3px 2px !important; font-size:7px !important; line-height:1.1 !important; letter-spacing:-.3px; }
 }
 
 
@@ -2905,7 +2887,16 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 @media print{#chart-context-inspector{display:none!important}}
 </style>
 
-</head>
+  <style id="vitals-dropdown-visibility">
+    /* IBP và giữ mức trước đi cùng khối nhập liệu; ẩn cả dải chỉ số bổ sung khi khối thu gọn. */
+    #chart-workspace-card:has(#fullscreen-inputs-dropdown:not([open])) #chart-additional-vitals {
+      display:none !important;
+    }
+    #chart-workspace-card:has(#fullscreen-inputs-dropdown[open]) #chart-additional-vitals {
+      display:block;
+    }
+    #fullscreen-inputs-dropdown #active-slot-quick-controls { flex-wrap:wrap; }
+</style>\n</head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
   <!-- ===================================================================== -->
@@ -3401,20 +3392,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 </div>
                 <button onclick="selectPrevSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">◀</button>
                 <button onclick="selectNextSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">▶</button>
-              </div>
-
-              <div id="active-slot-quick-controls" class="flex items-center gap-2 min-w-0 w-full">
-                <label for="bp-red-toggle" class="ibp-toggle inline-flex shrink-0 items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold select-none">
-                  <input id="bp-red-toggle" type="checkbox" onchange="setCurrentBpRed(this.checked)"
-                    class="h-4 w-4 accent-rose-500 rounded" aria-label="Đánh dấu cột huyết áp IBP màu đỏ"
-                    title="Chọn: IBP nét liền màu đỏ; bỏ chọn: NIBP nét đứt màu đỏ" />
-                  <span>IBP</span>
-                </label>
-
-                <button onclick="clonePreviousVitals()"
-                  class="quick-clone-btn min-w-0 flex-1 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2 py-1.5 rounded-xl active:scale-95 transition flex items-center justify-center gap-1">
-                  <span><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span>Giữ nguyên mức trước</span>
-                </button>
+              
                 <div id="active-slot-step-controls" class="inline-flex shrink-0 items-center bg-slate-800 border border-slate-600 rounded-xl overflow-hidden">
                   <select id="time-step-select" onchange="changeTimeStep(this.value)" title="Chọn bước nhảy thời gian (phút)"
                     class="bg-slate-900 text-amber-300 font-mono text-xs font-bold px-2 py-1.5 border-r border-slate-700 focus:outline-none cursor-pointer">
@@ -3449,12 +3427,27 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   </button>
                 </div>
               </div>
+
+
             </div>
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
               <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
                 <span>Nhập sinh hiệu & thông số máy thở</span><svg class="dropdown-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
+              <div id="active-slot-quick-controls" class="flex items-center gap-2 min-w-0 w-full mt-2">
+                <label for="bp-red-toggle" class="ibp-toggle inline-flex shrink-0 items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold select-none">
+                  <input id="bp-red-toggle" type="checkbox" onchange="setCurrentBpRed(this.checked)"
+                    class="h-4 w-4 accent-rose-500 rounded" aria-label="Đánh dấu cột huyết áp IBP màu đỏ"
+                    title="Chọn: IBP nét liền màu đỏ; bỏ chọn: NIBP nét đứt màu đỏ" />
+                  <span>IBP</span>
+                </label>
+
+                <button onclick="clonePreviousVitals()"
+                  class="quick-clone-btn min-w-0 flex-1 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2 py-1.5 rounded-xl active:scale-95 transition flex items-center justify-center gap-1">
+                  <span><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span>Giữ nguyên mức trước</span>
+                </button>
+              </div>
               <div class="pt-2">
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
             <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
@@ -7486,7 +7479,7 @@ function toggleHeaderDetails() {
         if (active) placeUniversalModalInFullscreen(); else restoreUniversalModalHome();
       }
       const inputsDropdown = document.getElementById('fullscreen-inputs-dropdown');
-      if (inputsDropdown) inputsDropdown.open = active && window.matchMedia('(max-width: 1023px)').matches ? false : true;
+      if (inputsDropdown) inputsDropdown.open = !active;
       requestAnimationFrame(() => {
         if (typeof setChartDisplayMode === 'function') setChartDisplayMode(chartDisplayMode);
         else drawVitalsChart();
