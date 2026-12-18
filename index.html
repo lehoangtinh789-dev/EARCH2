@@ -2834,6 +2834,20 @@
       text-shadow:none !important;
     }
 
+
+    /* Gợi ý liều theo cân nặng: giao diện sáng dạng thẻ gradient. */
+    body.light-mode #modal-drug-hint {
+      color:#334155 !important;
+      background:linear-gradient(115deg,#fff7ed 0%,#fff1f2 48%,#f5f3ff 100%) !important;
+      border:1px solid #ffffff !important;
+      box-shadow:0 4px 14px rgba(51,65,85,.16), inset 0 1px 0 rgba(255,255,255,.9) !important;
+    }
+
+    /* Chỉ đổi màu chữ ghi chú nhắc thuốc ở chế độ nền sáng. */
+    body.light-mode #medication-reminder-modal .reminder-note {
+      color:#475569 !important;
+    }
+
 </style>
 
 <style id="pastel-clinical-notes-fields">
@@ -2954,7 +2968,7 @@ body.light-mode #clinical-history:focus {
           <img src="data:image/webp;base64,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" alt="Logo Phiếu Gây Mê" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shrink-0" />
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <h1 class="text-xs sm:text-base font-bold tracking-tight text-white">PHIẾU THEO DÕI GÂY MÊ ĐIỆN TỬ</h1>
+              <h1 class="header-title-gradient text-xs sm:text-base font-bold tracking-tight">PHIẾU THEO DÕI GÂY MÊ ĐIỆN TỬ</h1>
               <span id="save-indicator" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
                 ● Đã lưu
               </span>
@@ -3318,7 +3332,7 @@ body.light-mode #clinical-history:focus {
                 <span aria-hidden="true">◧</span><span id="toggle-meds-panel-label">Ẩn thuốc/dịch</span>
               </button>
               <button type="button" id="chart-fullscreen-btn" onclick="toggleChartFullscreen()"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/70 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 no-print"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-white bg-sky-600 hover:bg-sky-500 shadow-lg shadow-sky-900/25 px-2.5 py-1.5 text-[11px] font-bold text-white no-print"
                 aria-label="Mở biểu đồ toàn màn hình" title="Mở biểu đồ toàn màn hình">
                 <span id="chart-fullscreen-icon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;font-size:21px;line-height:1;font-weight:500;width:20px;height:20px;">⛶</span>
                 <span id="chart-fullscreen-label">Toàn màn hình</span>
@@ -3337,7 +3351,7 @@ body.light-mode #clinical-history:focus {
                 </svg>
                 <span>NIBP</span>
               </span>
-              <span class="flex items-center gap-1 text-amber-400">~ HATB</span>
+              <span class="flex items-center gap-1 text-rose-400">~ HATB</span>
               <span class="flex items-center gap-1 text-emerald-400"><strong class="text-sm">●</strong> Mạch (HR)</span>
               <span class="flex items-center gap-1 text-cyan-400"><strong>■</strong> SpO₂</span>
               <span class="flex items-center gap-1 text-purple-400"><strong>×</strong> EtCO₂</span>
@@ -3362,8 +3376,8 @@ body.light-mode #clinical-history:focus {
               </div>
 
               <div id="active-slot-quick-controls" class="flex items-center gap-2 min-w-0 w-full">
-                <label for="bp-red-toggle" class="inline-flex shrink-0 items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg border border-rose-500/30 bg-slate-800/80 text-[11px] font-semibold text-rose-300 select-none">
-                  <input id="bp-red-toggle" type="checkbox" checked onchange="setCurrentBpRed(this.checked)"
+                <label for="bp-red-toggle" class="ibp-toggle inline-flex shrink-0 items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold select-none">
+                  <input id="bp-red-toggle" type="checkbox" onchange="setCurrentBpRed(this.checked)"
                     class="h-4 w-4 accent-rose-500 rounded" aria-label="Đánh dấu cột huyết áp IBP màu đỏ"
                     title="Chọn: IBP nét liền màu đỏ; bỏ chọn: NIBP nét đứt màu đỏ" />
                   <span>IBP</span>
@@ -4102,7 +4116,7 @@ body.light-mode #clinical-history:focus {
         <div><label class="block text-slate-400 mb-1">Tên thuốc</label><select id="reminder-drug" onchange="onReminderDrugChange()" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"></select></div>
         <div><label class="block text-slate-400 mb-1">Liều cần dùng</label><div class="flex gap-2"><input id="reminder-dose" type="number" min="0.01" step="any" placeholder="Nhập liều" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/><span id="reminder-unit" class="self-center font-bold text-slate-300">mg</span></div></div>
         <div><label class="block text-slate-400 mb-1">Thời điểm nhắc</label><input id="reminder-datetime" type="datetime-local" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/></div>
-        <p class="text-[11px] text-amber-200/80 bg-amber-950/30 border border-amber-500/20 rounded-lg p-2">Chuông/rung và hộp thoại hoạt động khi trang ứng dụng đang mở. Cho phép thông báo nếu trình duyệt yêu cầu.</p>
+        <p class="reminder-note text-[11px] text-amber-200/80 bg-amber-950/30 border border-amber-500/20 rounded-lg p-2">Chuông/rung và hộp thoại hoạt động khi trang ứng dụng đang mở. Cho phép thông báo nếu trình duyệt yêu cầu.</p>
         <div class="flex justify-end gap-2"><button onclick="closeMedicationReminderModal()" class="px-3 py-2 rounded-lg bg-slate-700">Đóng</button><button onclick="saveMedicationReminder()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold">＋ Tạo nhắc nhở</button></div>
       </div>
     </div>
@@ -4691,7 +4705,126 @@ body.light-mode #clinical-history:focus {
     const STORAGE_KEY = newCaseToken
       ? `or_anesthesia_record_v1_${newCaseToken}`
       : 'or_anesthesia_record_v1';
+
     const PATIENT_ARCHIVE_KEY = 'or_patient_archive_v1';
+    const PATIENT_ARCHIVE_MIGRATION_KEY = 'or_patient_archive_idb_migrated_v1';
+
+    // IndexedDB thuần: mỗi hồ sơ lưu theo khóa chính id (Mã BN hiện tại).
+    const PatientDB = (() => {
+      const DB_NAME = 'OR_Anesthesia_Record_DB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'patientRecords';
+      let dbPromise;
+
+      function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));
+            return;
+          }
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onversionchange = () => db.close();
+            resolve(db);
+          };
+          request.onerror = () => reject(request.error || new Error('Không mở được IndexedDB'));
+          request.onblocked = () => console.warn('IndexedDB đang bị chặn bởi tab khác.');
+        });
+        return dbPromise;
+      }
+
+      async function request(mode, action) {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, mode);
+          const store = tx.objectStore(STORE_NAME);
+          let req;
+          try { req = action(store); }
+          catch (error) { reject(error); return; }
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB request thất bại'));
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction bị hủy'));
+        });
+      }
+
+      const getAll = () => request('readonly', store => store.getAll());
+      const get = id => request('readonly', store => store.get(String(id)));
+      const put = record => request('readwrite', store => store.put(record));
+      const remove = id => request('readwrite', store => store.delete(String(id)));
+      async function clearCases() {
+        const all = await getAll();
+        const ids = all.filter(x => !String(x.id).startsWith('__draft__')).map(x => x.id);
+        const db = await open();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          ids.forEach(id => store.delete(id));
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error('Không xóa được dữ liệu'));
+          tx.onabort = () => reject(tx.error || new Error('Xóa dữ liệu bị hủy'));
+        });
+        return ids.length;
+      }
+      async function getAllCases() {
+        return (await getAll()).filter(x => !String(x.id).startsWith('__draft__'));
+      }
+      async function getCase(id) { return get(String(id)); }
+      async function saveCase(id, item) {
+        if (!String(id || '').trim()) throw new Error('Hồ sơ thiếu Mã BN');
+        return put({ id: String(id), state: item.state, savedAt: item.savedAt || new Date().toISOString() });
+      }
+      async function deleteCase(id) { return remove(String(id)); }
+      const draftKey = key => `__draft__${key}`;
+      async function saveDraft(key, value) {
+        return put({ id: draftKey(key), state: value, savedAt: new Date().toISOString(), kind: 'draft' });
+      }
+      async function getDraft(key) { return get(draftKey(key)); }
+
+      async function migrateLegacyArchive() {
+        if (localStorage.getItem(PATIENT_ARCHIVE_MIGRATION_KEY) === '1') return;
+        const raw = localStorage.getItem(PATIENT_ARCHIVE_KEY);
+        const legacy = raw ? JSON.parse(raw) : {};
+        const entries = legacy && typeof legacy === 'object' && !Array.isArray(legacy)
+          ? Object.entries(legacy) : [];
+        const legacyDraftRaw = localStorage.getItem(STORAGE_KEY);
+        const legacyDraft = legacyDraftRaw ? JSON.parse(legacyDraftRaw) : null;
+        if (entries.length || (legacyDraft && typeof legacyDraft === 'object')) {
+          const db = await open();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            entries.forEach(([id, item]) => {
+              if (String(id).trim() && item && item.state) {
+                store.put({ id: String(id), state: item.state, savedAt: item.savedAt || new Date().toISOString() });
+              }
+            });
+            if (legacyDraft && typeof legacyDraft === 'object') {
+              store.put({ id: draftKey(STORAGE_KEY), state: legacyDraft, savedAt: new Date().toISOString(), kind: 'draft' });
+            }
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Di chuyển dữ liệu cũ thất bại'));
+            tx.onabort = () => reject(tx.error || new Error('Di chuyển dữ liệu cũ bị hủy'));
+          });
+        } else {
+          // Mở DB ngay cả khi kho cũ rỗng để bảo đảm Object Store được tạo.
+          await open();
+        }
+        // Chỉ đánh dấu sau khi transaction hoàn tất. Không xóa localStorage cũ.
+        localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
+        console.info(`IndexedDB migration hoàn tất: ${entries.length} hồ sơ; bản localStorage cũ vẫn được giữ nguyên.`);
+      }
+
+      return { open, getAllCases, getCase, saveCase, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
+    })();
+
     const STAFF_DIRECTORY_KEY = 'or_staff_directory_v1';
     const DIAGNOSIS_OPTIONS_KEY = 'or_diagnosis_options_v1';
     const PROCEDURE_OPTIONS_KEY = 'or_procedure_options_v1';
@@ -4924,6 +5057,7 @@ body.light-mode #clinical-history:focus {
         activeSlotIndex: 0,
         slots: Array.from({ length: 19 }, (_, idx) => ({
           index: idx,
+          bpRed: false,
           sbp: null,
           dbp: null,
           hatb: null,
@@ -5025,11 +5159,13 @@ body.light-mode #clinical-history:focus {
             slot.ventMode = ['S','M','A','C'].includes(mode) ? mode : '';
           });
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const draftSnapshot = JSON.parse(JSON.stringify(state));
+        PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)
+          .catch(e => console.error('Lỗi lưu phiếu hiện tại vào IndexedDB:', e));
         if (activeArchiveId) {
-          const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-          archive[activeArchiveId] = { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() };
-          localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(archive));
+          const snapshot = JSON.parse(JSON.stringify(state));
+          PatientDB.saveCase(activeArchiveId, { state: snapshot, savedAt: new Date().toISOString() })
+            .catch(e => { console.error('Lỗi lưu hồ sơ vào IndexedDB:', e); showToast('Không thể lưu hồ sơ vào bộ nhớ trình duyệt', 'error'); });
         }
         const indicator = document.getElementById('save-indicator');
         if (indicator) {
@@ -5040,23 +5176,22 @@ body.light-mode #clinical-history:focus {
       }
     }
 
-    function commitPatientArchiveId() {
+    async function commitPatientArchiveId() {
       const nextId = String(document.getElementById('pt-id')?.value || '').trim();
       const previousId = activeArchiveId;
       if (nextId === previousId) { if (nextId) saveState(); return; }
       if (!nextId) { activeArchiveId = ''; return; }
       try {
-        const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-        if (archive[nextId] && nextId !== previousId) {
+        const existing = await PatientDB.getCase(nextId);
+        if (existing && nextId !== previousId) {
           alert('Mã BN này đã có hồ sơ lưu. Hãy mở hồ sơ đó từ mục Hồ sơ thay vì ghi đè.');
           document.getElementById('pt-id').value = previousId;
           state.patient.id = previousId;
           return;
         }
-        if (previousId && archive[previousId]) delete archive[previousId];
+        if (previousId) await PatientDB.deleteCase(previousId);
         activeArchiveId = nextId;
-        archive[nextId] = { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() };
-        localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(archive));
+        await PatientDB.saveCase(nextId, { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() });
         showToast(`Đã lưu hồ sơ theo Mã BN ${nextId}`);
       } catch (e) { console.error(e); showToast('Không thể lưu hồ sơ theo Mã BN'); }
     }
@@ -5071,56 +5206,62 @@ body.light-mode #clinical-history:focus {
       document.getElementById('archive-modal').classList.add('hidden');
       document.body.classList.remove('archive-modal-open');
     }
-    function renderArchiveList() {
+    async function renderArchiveList() {
       const host = document.getElementById('archive-list');
       if (!host) return;
-      let archive = {};
-      try { archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}'); } catch (_) {}
-      const q = String(document.getElementById('archive-search')?.value || '').trim().toLowerCase();
-      const rows = Object.entries(archive).filter(([id, item]) => {
-        const p = item?.state?.patient || {};
-        return !q || id.toLowerCase().includes(q) || String(p.name || '').toLowerCase().includes(q);
-      }).sort((a,b) => String(b[1]?.savedAt || '').localeCompare(String(a[1]?.savedAt || '')));
-      if (!rows.length) {
-        host.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Chưa có hồ sơ phù hợp. Nhập Mã BN ở phiếu hiện tại; hồ sơ sẽ tự lưu vào danh sách.</p>';
-        return;
+      host.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Đang tải danh sách hồ sơ…</p>';
+      try {
+        const archive = await PatientDB.getAllCases();
+        const q = String(document.getElementById('archive-search')?.value || '').trim().toLowerCase();
+        const rows = archive.filter(item => {
+          const id = String(item.id);
+          const p = item?.state?.patient || {};
+          return !q || id.toLowerCase().includes(q) || String(p.name || '').toLowerCase().includes(q);
+        }).sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+        if (!rows.length) {
+          host.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Chưa có hồ sơ phù hợp. Nhập Mã BN ở phiếu hiện tại; hồ sơ sẽ tự lưu vào danh sách.</p>';
+          return;
+        }
+        host.innerHTML = rows.map(item => {
+          const id = String(item.id);
+          const p = item.state?.patient || {};
+          const name = escapeHtmlAttr(p.name || 'Chưa nhập tên');
+          const safeId = escapeHtmlAttr(id);
+          const date = item.savedAt ? new Date(item.savedAt).toLocaleString('vi-VN') : '';
+          return `<div class="flex items-center justify-between gap-2 bg-slate-800 border border-slate-700 rounded-xl p-3">
+            <div class="min-w-0"><div class="text-sm font-bold text-white">${safeId} · ${name}</div><div class="text-[11px] text-slate-400">Lưu gần nhất: ${date}</div></div>
+            <div class="flex shrink-0 gap-1.5">
+              <button type="button" onclick="exportSinglePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xuất riêng hồ sơ này" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xuất</button>
+              <button type="button" onclick="openArchivedRecord(decodeURIComponent('${encodeURIComponent(id)}'))" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg">Mở</button>
+              <button type="button" onclick="deletePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xóa hồ sơ khỏi trình duyệt này" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xóa</button>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        console.error('Không đọc được danh sách IndexedDB:', e);
+        host.innerHTML = '<p class="text-sm text-rose-400 text-center py-6">Không thể đọc kho hồ sơ. Hãy kiểm tra IndexedDB của trình duyệt.</p>';
       }
-      host.innerHTML = rows.map(([id,item]) => {
-        const p = item.state.patient || {};
-        const name = escapeHtmlAttr(p.name || 'Chưa nhập tên');
-        const safeId = escapeHtmlAttr(id);
-        const date = item.savedAt ? new Date(item.savedAt).toLocaleString('vi-VN') : '';
-        return `<div class="flex items-center justify-between gap-2 bg-slate-800 border border-slate-700 rounded-xl p-3">
-          <div class="min-w-0"><div class="text-sm font-bold text-white">${safeId} · ${name}</div><div class="text-[11px] text-slate-400">Lưu gần nhất: ${date}</div></div>
-          <div class="flex shrink-0 gap-1.5">
-            <button type="button" onclick="exportSinglePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xuất riêng hồ sơ này" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xuất</button>
-            <button type="button" onclick="openArchivedRecord(decodeURIComponent('${encodeURIComponent(id)}'))" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg">Mở</button>
-            <button type="button" onclick="deletePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xóa hồ sơ khỏi trình duyệt này" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xóa</button>
-          </div>
-        </div>`;
-      }).join('');
     }
     async function deletePatientRecord(patientId) {
       const id = String(patientId);
       if (!(await openUniversalConfirm(`Xóa hồ sơ Mã BN ${id} khỏi bộ nhớ trình duyệt này? Thao tác không thể hoàn tác nếu chưa sao lưu.`,{confirmText:'Xóa'}))) return;
       try {
-        const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-        if (!Object.prototype.hasOwnProperty.call(archive, id)) { showToast('Không tìm thấy hồ sơ để xóa'); return; }
-        delete archive[id];
-        localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(archive));
+        const existing = await PatientDB.getCase(id);
+        if (!existing) { showToast('Không tìm thấy hồ sơ để xóa'); return; }
+        await PatientDB.deleteCase(id);
         if (activeArchiveId === id) activeArchiveId = null;
         renderArchiveList();
         showToast(`Đã xóa hồ sơ ${id} khỏi trình duyệt này`);
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
     }
     async function deleteAllPatientRecords() {
-      let archive = {};
-      try { archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}'); } catch (_) {}
-      const count = Object.keys(archive).length;
+      let archive = [];
+      try { archive = await PatientDB.getAllCases(); } catch (e) { console.error(e); showToast('Không thể đọc danh sách hồ sơ'); return; }
+      const count = archive.length;
       if (!count) { showToast('Không có hồ sơ lưu để xóa'); return; }
       if (!(await openUniversalConfirm(`Bạn chắc chắn muốn xóa toàn bộ ${count} hồ sơ đã lưu trên trình duyệt/máy này? Nên sao lưu trước. Thao tác không thể hoàn tác.`,{confirmText:'Xóa tất cả'}))) return;
       try {
-        localStorage.setItem(PATIENT_ARCHIVE_KEY, '{}');
+        await PatientDB.clearCases();
         activeArchiveId = null;
         renderArchiveList();
         showToast(`Đã xóa ${count} hồ sơ lưu trên trình duyệt này`);
@@ -5129,8 +5270,7 @@ body.light-mode #clinical-history:focus {
 
     async function openArchivedRecord(patientId) {
       try {
-        const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-        const item = archive[String(patientId)];
+        const item = await PatientDB.getCase(String(patientId));
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
         if (!(await openUniversalConfirm(`Mở hồ sơ Mã BN ${patientId}? Dữ liệu hiện tại đã được tự lưu nếu có Mã BN.`))) return;
         state = { ...getInitialState(), ...item.state, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
@@ -5164,8 +5304,7 @@ body.light-mode #clinical-history:focus {
 
     async function exportSinglePatientRecord(patientId) {
       try {
-        const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-        const item = archive[String(patientId)];
+        const item = await PatientDB.getCase(String(patientId));
         if (!item || !item.state) { showToast('Không tìm thấy hồ sơ để xuất', 'error'); return; }
         const answer = await openUniversalModal({
           title: 'Sao lưu hồ sơ',
@@ -5189,7 +5328,8 @@ body.light-mode #clinical-history:focus {
 
     async function exportAllPatientRecords() {
       try {
-        const archive = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
+        const storedCases = await PatientDB.getAllCases();
+        const archive = Object.fromEntries(storedCases.map(item => [String(item.id), { state: item.state, savedAt: item.savedAt }]));
         // Đưa cả phiếu đang mở vào bản sao lưu nếu có Mã BN.
         const currentId = String(state.patient?.id || '').trim();
         if (currentId) archive[currentId] = { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() };
@@ -5362,9 +5502,13 @@ body.light-mode #clinical-history:focus {
         if (!(await openUniversalConfirm(message))) return;
 
         if (validEntries.length) {
-          const existing = JSON.parse(localStorage.getItem(PATIENT_ARCHIVE_KEY) || '{}');
-          validEntries.forEach(([id, item]) => { existing[String(id)] = item; });
-          localStorage.setItem(PATIENT_ARCHIVE_KEY, JSON.stringify(existing));
+          // Ghi tuần tự vào IndexedDB; dữ liệu trùng Mã BN được cập nhật theo file.
+          for (const [id, item] of validEntries) {
+            await PatientDB.saveCase(String(id), {
+              state: normalizeImportedState(getImportedRecordState(item)),
+              savedAt: item.savedAt || new Date().toISOString()
+            });
+          }
         }
 
         // Nếu file có phiếu không mã, phục hồi phiếu đầu tiên vào màn hình hiện tại.
@@ -5462,7 +5606,7 @@ body.light-mode #clinical-history:focus {
         while (Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) < diffMins) {
           const offset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) + step;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
-            bpRed:true, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
+            bpRed:false, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
             rso2:null, cvp:null, temperature:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
         }
       }
@@ -6273,7 +6417,7 @@ function toggleHeaderDetails() {
         // bước nhảy hiện hành để biểu đồ, dải chỉ số và thao tác chọn cột đồng bộ.
         const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
         const blankSlot = (minuteOffset) => ({
-          index: 0, minuteOffset, bpRed: true,
+          index: 0, minuteOffset, bpRed: false,
           sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
           rso2:null, cvp:null, temperature:null, mac:'',
           vt:null, rr:null, pi:null, peep:null, fio2:null
@@ -6336,7 +6480,7 @@ function toggleHeaderDetails() {
       state.slots.push({
         index: nextIdx,
         minuteOffset: nextOffset,
-        bpRed: true,
+        bpRed: false,
         sbp: null,
         dbp: null,
         hatb: null,
@@ -7925,7 +8069,7 @@ function toggleHeaderDetails() {
         } else if (action === 'delete') {
           const next = {...slot};
           keys.forEach(key => {
-            if (key === 'bpRed') next[key] = true;
+            if (key === 'bpRed') next[key] = false;
             else next[key] = null;
           });
           state.slots[idx] = next;
@@ -10464,7 +10608,18 @@ function toggleHeaderDetails() {
       renderFluids();
     }
 
-    window.onload = function () {
+    window.onload = async function () {
+      try {
+        await PatientDB.migrateLegacyArchive();
+        const savedDraft = await PatientDB.getDraft(STORAGE_KEY);
+        if (savedDraft?.state) {
+          state = normalizeImportedState(savedDraft.state);
+          activeArchiveId = String(state.patient?.id || '').trim();
+        }
+      } catch (migrationError) {
+        console.error('Không thể chuyển dữ liệu lưu trữ sang IndexedDB:', migrationError);
+        showToast('Chưa thể chuyển dữ liệu cũ. Dữ liệu localStorage vẫn được giữ nguyên.', 'error');
+      }
       applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
       const sheetField = document.getElementById('shared-sheet-url');
       if (sheetField) sheetField.value = SHARED_SHEET_ID;
@@ -12272,6 +12427,167 @@ body.light-mode #app-workspace #events-list > span[role="button"]:hover {
 }
 body.light-mode #app-workspace #events-list > span[role="button"] button { color:inherit !important; }
 @media print { body.light-mode #app-workspace #events-list > span[role="button"] { box-shadow:none !important; } }
+</style>
+
+
+<style id="ibp-toggle-visual-states">
+  /* IBP/NIBP toggle: nền gradient sáng, viền trắng và trạng thái rõ ràng */
+  #active-slot-quick-controls .ibp-toggle {
+    cursor: pointer;
+    color: #9f1239;
+    background: linear-gradient(135deg, #ffe1e7 0%, #fff 92%);
+    border: 1px solid rgba(255,255,255,.98);
+    box-shadow: 0 2px 7px rgba(190, 24, 93, .13),
+                inset 0 1px 0 rgba(255,255,255,.95);
+    transition: background .18s ease, box-shadow .18s ease,
+                transform .18s ease, border-color .18s ease,
+                color .18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #active-slot-quick-controls .ibp-toggle:not(:has(input:checked)) {
+    color: #64748b;
+    background: linear-gradient(135deg, #fff7f8 0%, #fff 92%);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .10),
+                inset 0 1px 0 rgba(255,255,255,.98);
+  }
+  #active-slot-quick-controls .ibp-toggle:has(input:checked) {
+    color: #be123c;
+    background: linear-gradient(135deg, #fda4af 0%, #ffe4e8 48%, #fff 100%);
+    box-shadow: 0 2px 8px rgba(225, 29, 72, .22),
+                inset 0 1px 0 rgba(255,255,255,.98);
+  }
+  #active-slot-quick-controls .ibp-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(190, 24, 93, .20),
+                inset 0 1px 0 rgba(255,255,255,.98);
+  }
+  #active-slot-quick-controls .ibp-toggle:not(:has(input:checked)):hover {
+    background: linear-gradient(135deg, #ffe9ed 0%, #fff 92%);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, .14),
+                inset 0 1px 0 rgba(255,255,255,.98);
+  }
+  #active-slot-quick-controls .ibp-toggle:active {
+    transform: translateY(0) scale(.97);
+  }
+  #active-slot-quick-controls .ibp-toggle input {
+    cursor: pointer;
+    accent-color: #e11d48;
+  }
+  #active-slot-quick-controls .ibp-toggle:focus-within {
+    outline: 2px solid rgba(244, 63, 94, .35);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #active-slot-quick-controls .ibp-toggle { transition: none; }
+  }
+</style>
+
+
+<style id="header-title-gradient-style">
+  /* Gradient tiêu đề đồng bộ với sắc trắng, emerald và xanh dịu của header */
+  #app-workspace > header .header-title-gradient {
+    background: linear-gradient(90deg, #ffffff 0%, #d1fae5 48%, #bfdbfe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent !important;
+    display: inline-block;
+  }
+  body.light-mode #app-workspace > header .header-title-gradient {
+    background-image: linear-gradient(90deg, #0f766e 0%, #0284c7 52%, #334155 100%);
+  }
+</style>
+
+
+
+<style id="global-tap-press-feedback">
+  /*
+   * Phản hồi chạm thống nhất cho nút, liên kết và thẻ tương tác.
+   * Dùng thuộc tính scale riêng để không ghi đè transform đang có
+   * (ví dụ nút kéo ngăn kéo hoặc các điều khiển có translate).
+   */
+  :where(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [onclick],
+    [data-clickable="true"],
+    .cursor-pointer
+  ) {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      scale 160ms ease-out,
+      filter 160ms ease-out;
+    transform-origin: center;
+    touch-action: manipulation;
+  }
+
+  :where(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [onclick],
+    [data-clickable="true"],
+    .cursor-pointer
+  ):active {
+    scale: .97;
+    filter: brightness(1.08);
+    transition:
+      scale 100ms ease-out,
+      filter 100ms ease-out;
+  }
+
+  /* Nền sáng: giảm sáng rất nhẹ để trạng thái nhấn vẫn rõ mà không chói. */
+  body.light-mode :where(
+    button,
+    a[href],
+    summary,
+    [role="button"],
+    [onclick],
+    [data-clickable="true"],
+    .cursor-pointer
+  ):active {
+    filter: brightness(.96);
+  }
+
+  /* Không tạo hiệu ứng cho phần tử bị vô hiệu hóa hoặc đang ẩn. */
+  :where(button, [role="button"], [onclick], [data-clickable="true"]):disabled,
+  :where(button, [role="button"], [onclick], [data-clickable="true"])[aria-disabled="true"] {
+    scale: 1 !important;
+    filter: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(
+      button,
+      a[href],
+      summary,
+      [role="button"],
+      [onclick],
+      [data-clickable="true"],
+      .cursor-pointer
+    ) {
+      transition: none !important;
+    }
+  }
+
+  @media print {
+    :where(
+      button,
+      a[href],
+      summary,
+      [role="button"],
+      [onclick],
+      [data-clickable="true"],
+      .cursor-pointer
+    ) {
+      scale: none !important;
+      filter: none !important;
+      transition: none !important;
+    }
+  }
 </style>
 
 </body>
