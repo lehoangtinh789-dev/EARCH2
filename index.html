@@ -4332,7 +4332,7 @@ body.light-mode #clinical-history:focus {
           <p class="text-xs text-slate-400">Chọn hồ sơ đã lưu trên trình duyệt này để mở lại.</p></div>
         <button type="button" onclick="closeArchiveModal()" aria-label="Đóng hộp thoại" title="Đóng" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xl leading-none">×</button>
       </div>
-      <input id="archive-search" type="search" placeholder="Nhập Mã BN để tìm..." oninput="renderArchiveList()"
+      <input id="archive-search" type="search" placeholder="Tìm theo Mã BN, họ tên hoặc ID hồ sơ..." oninput="renderArchiveList()"
         class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white mb-3" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
         <button type="button" onclick="exportAllPatientRecords()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2.5 rounded-xl">⬇ Sao lưu hồ sơ</button>
@@ -4709,12 +4709,26 @@ body.light-mode #clinical-history:focus {
     const PATIENT_ARCHIVE_KEY = 'or_patient_archive_v1';
     const PATIENT_ARCHIVE_MIGRATION_KEY = 'or_patient_archive_idb_migrated_v1';
 
-    // IndexedDB thuần: mỗi hồ sơ lưu theo khóa chính id (Mã BN hiện tại).
+    // IndexedDB: recordId (UUID v4) là khóa chính độc lập; patientCode chỉ là metadata có thể thay đổi.
     const PatientDB = (() => {
       const DB_NAME = 'OR_Anesthesia_Record_DB';
-      const DB_VERSION = 1;
-      const STORE_NAME = 'patientRecords';
+      const DB_VERSION = 2;
+      const LEGACY_STORE = 'patientRecords';
+      const STORE_NAME = 'patientRecords_v2';
       let dbPromise;
+
+      function createRecordId() {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        if (!window.crypto?.getRandomValues) {
+          throw new Error('Trình duyệt không hỗ trợ bộ sinh ID ngẫu nhiên an toàn');
+        }
+        const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        return [...bytes].map((b, i) =>
+          ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')
+        ).join('');
+      }
 
       function open() {
         if (dbPromise) return dbPromise;
@@ -4724,10 +4738,49 @@ body.light-mode #clinical-history:focus {
             return;
           }
           const request = indexedDB.open(DB_NAME, DB_VERSION);
-          request.onupgradeneeded = () => {
+          request.onupgradeneeded = event => {
             const db = request.result;
+            const tx = request.transaction;
+            let target;
             if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              target = db.createObjectStore(STORE_NAME, { keyPath: 'recordId' });
+              target.createIndex('patientCode', 'patientCode', { unique: false });
+              target.createIndex('savedAt', 'savedAt', { unique: false });
+            } else {
+              target = tx.objectStore(STORE_NAME);
+            }
+
+            // Chuyển dữ liệu từ object store cũ sang kho mới trong cùng versionchange transaction.
+            // Kho cũ được giữ nguyên để có thể khôi phục nếu cần.
+            if (event.oldVersion < 2 && db.objectStoreNames.contains(LEGACY_STORE)) {
+              const source = tx.objectStore(LEGACY_STORE);
+              const cursorRequest = source.openCursor();
+              const usedIds = new Set();
+              cursorRequest.onsuccess = () => {
+                const cursor = cursorRequest.result;
+                if (!cursor) return;
+                const old = cursor.value || {};
+                const isDraft = old.kind === 'draft' || String(old.id || '').startsWith('__draft__');
+                let recordId = isDraft
+                  ? `__draft__${String(old.id || '').replace(/^__draft__/, '')}`
+                  : (old.recordId || '');
+                if (!isDraft && (!recordId || usedIds.has(recordId))) recordId = createRecordId();
+                if (!isDraft) usedIds.add(recordId);
+
+                const migrated = isDraft
+                  ? { recordId, kind: 'draft', state: old.state || {}, savedAt: old.savedAt || new Date().toISOString() }
+                  : {
+                      recordId,
+                      patientCode: String(old.patientCode || old.state?.patient?.id || old.id || '').trim(),
+                      state: old.state || {},
+                      savedAt: old.savedAt || new Date().toISOString(),
+                      legacyId: String(old.id || '')
+                    };
+                try { target.put(migrated); }
+                catch (error) { try { tx.abort(); } catch (_) {} }
+                cursor.continue();
+              };
+              cursorRequest.onerror = () => { try { tx.abort(); } catch (_) {} };
             }
           };
           request.onsuccess = () => {
@@ -4735,8 +4788,8 @@ body.light-mode #clinical-history:focus {
             db.onversionchange = () => db.close();
             resolve(db);
           };
-          request.onerror = () => reject(request.error || new Error('Không mở được IndexedDB'));
-          request.onblocked = () => console.warn('IndexedDB đang bị chặn bởi tab khác.');
+          request.onerror = () => { dbPromise = null; reject(request.error || new Error('Không mở được IndexedDB')); };
+          request.onblocked = () => console.warn('Nâng cấp IndexedDB đang bị chặn bởi tab khác. Hãy đóng các tab cũ của ứng dụng.');
         });
         return dbPromise;
       }
@@ -4744,85 +4797,108 @@ body.light-mode #clinical-history:focus {
       async function request(mode, action) {
         const db = await open();
         return new Promise((resolve, reject) => {
+          let result, settled = false;
           const tx = db.transaction(STORE_NAME, mode);
           const store = tx.objectStore(STORE_NAME);
           let req;
+          const fail = error => {
+            if (settled) return;
+            settled = true;
+            reject(error || new Error('IndexedDB transaction thất bại'));
+          };
           try { req = action(store); }
-          catch (error) { reject(error); return; }
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error || new Error('IndexedDB request thất bại'));
-          tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction bị hủy'));
+          catch (error) { try { tx.abort(); } catch (_) {} fail(error); return; }
+          if (req) {
+            req.onsuccess = () => { result = req.result; };
+            req.onerror = () => fail(req.error || new Error('IndexedDB request thất bại'));
+          }
+          tx.oncomplete = () => {
+            if (settled) return;
+            settled = true;
+            resolve(result);
+          };
+          tx.onerror = () => fail(tx.error || new Error('IndexedDB transaction gặp lỗi'));
+          tx.onabort = () => fail(tx.error || new Error('IndexedDB transaction bị hủy'));
         });
       }
 
-      const getAll = () => request('readonly', store => store.getAll());
-      const get = id => request('readonly', store => store.get(String(id)));
+      const get = recordId => request('readonly', store => store.get(String(recordId)));
       const put = record => request('readwrite', store => store.put(record));
-      const remove = id => request('readwrite', store => store.delete(String(id)));
+      const remove = recordId => request('readwrite', store => store.delete(String(recordId)));
+      async function getAllCases() {
+        return (await request('readonly', store => store.getAll()))
+          .filter(x => x && x.kind !== 'draft' && !String(x.recordId).startsWith('__draft__'));
+      }
+      async function getCase(recordId) { return get(String(recordId)); }
+
+      async function saveCase(recordId, item) {
+        const id = String(recordId || item?.recordId || createRecordId());
+        const stateSnapshot = item?.state || {};
+        const patientCode = String(item?.patientCode ?? stateSnapshot.patient?.id ?? '').trim();
+        return put({
+          recordId: id,
+          patientCode,
+          state: stateSnapshot,
+          savedAt: item?.savedAt || new Date().toISOString()
+        });
+      }
+
+      async function deleteCase(recordId) { return remove(String(recordId)); }
+
       async function clearCases() {
-        const all = await getAll();
-        const ids = all.filter(x => !String(x.id).startsWith('__draft__')).map(x => x.id);
+        const all = await getAllCases();
         const db = await open();
         await new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           const store = tx.objectStore(STORE_NAME);
-          ids.forEach(id => store.delete(id));
+          all.forEach(item => store.delete(item.recordId));
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error || new Error('Không xóa được dữ liệu'));
           tx.onabort = () => reject(tx.error || new Error('Xóa dữ liệu bị hủy'));
         });
-        return ids.length;
+        return all.length;
       }
-      async function getAllCases() {
-        return (await getAll()).filter(x => !String(x.id).startsWith('__draft__'));
-      }
-      async function getCase(id) { return get(String(id)); }
-      async function saveCase(id, item) {
-        if (!String(id || '').trim()) throw new Error('Hồ sơ thiếu Mã BN');
-        return put({ id: String(id), state: item.state, savedAt: item.savedAt || new Date().toISOString() });
-      }
-      async function deleteCase(id) { return remove(String(id)); }
+
       const draftKey = key => `__draft__${key}`;
       async function saveDraft(key, value) {
-        return put({ id: draftKey(key), state: value, savedAt: new Date().toISOString(), kind: 'draft' });
+        return put({ recordId: draftKey(key), state: value, savedAt: new Date().toISOString(), kind: 'draft' });
       }
       async function getDraft(key) { return get(draftKey(key)); }
 
       async function migrateLegacyArchive() {
+        // Việc nâng cấp schema và chuyển kho IndexedDB cũ diễn ra tự động trong onupgradeneeded.
+        await open();
         if (localStorage.getItem(PATIENT_ARCHIVE_MIGRATION_KEY) === '1') return;
         const raw = localStorage.getItem(PATIENT_ARCHIVE_KEY);
         const legacy = raw ? JSON.parse(raw) : {};
         const entries = legacy && typeof legacy === 'object' && !Array.isArray(legacy)
           ? Object.entries(legacy) : [];
+        // Nếu kho IndexedDB cũ đã được chuyển ở bước nâng cấp schema nhưng cờ localStorage
+        // chưa kịp ghi, tránh nhập trùng lại các mã bệnh nhân đã có.
+        const alreadyStored = await getAllCases();
+        const existingCodes = new Set(alreadyStored.map(row =>
+          String(row.patientCode || row.state?.patient?.id || '').trim()
+        ).filter(Boolean));
         const legacyDraftRaw = localStorage.getItem(STORAGE_KEY);
         const legacyDraft = legacyDraftRaw ? JSON.parse(legacyDraftRaw) : null;
-        if (entries.length || (legacyDraft && typeof legacyDraft === 'object')) {
-          const db = await open();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            const store = tx.objectStore(STORE_NAME);
-            entries.forEach(([id, item]) => {
-              if (String(id).trim() && item && item.state) {
-                store.put({ id: String(id), state: item.state, savedAt: item.savedAt || new Date().toISOString() });
-              }
-            });
-            if (legacyDraft && typeof legacyDraft === 'object') {
-              store.put({ id: draftKey(STORAGE_KEY), state: legacyDraft, savedAt: new Date().toISOString(), kind: 'draft' });
-            }
-            tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error || new Error('Di chuyển dữ liệu cũ thất bại'));
-            tx.onabort = () => reject(tx.error || new Error('Di chuyển dữ liệu cũ bị hủy'));
+        for (const [patientCode, item] of entries) {
+          const normalizedCode = String(patientCode).trim();
+          if (!normalizedCode || !item?.state || existingCodes.has(normalizedCode)) continue;
+          await saveCase(createRecordId(), {
+            patientCode: normalizedCode,
+            state: item.state,
+            savedAt: item.savedAt || new Date().toISOString()
           });
-        } else {
-          // Mở DB ngay cả khi kho cũ rỗng để bảo đảm Object Store được tạo.
-          await open();
         }
-        // Chỉ đánh dấu sau khi transaction hoàn tất. Không xóa localStorage cũ.
+        if (legacyDraft && typeof legacyDraft === 'object') {
+          await saveDraft(STORAGE_KEY, legacyDraft);
+        }
+        // Chỉ đánh dấu sau khi toàn bộ dữ liệu localStorage đã được ghi thành công.
         localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
-        console.info(`IndexedDB migration hoàn tất: ${entries.length} hồ sơ; bản localStorage cũ vẫn được giữ nguyên.`);
+        console.info(`IndexedDB migration hoàn tất: ${entries.length} hồ sơ; dữ liệu cũ vẫn được giữ nguyên.`);
       }
 
-      return { open, getAllCases, getCase, saveCase, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
+      return { open, createRecordId, getAllCases, getCase, saveCase, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
     })();
 
     const STAFF_DIRECTORY_KEY = 'or_staff_directory_v1';
@@ -5098,7 +5174,7 @@ body.light-mode #clinical-history:focus {
     }
 
     let state = loadState();
-    let activeArchiveId = String(state.patient?.id || '').trim();
+    let activeArchiveId = String(state.recordId || '').trim();
     let selectedDrugForModal = null;
     let selectedChartSlotIndex = null;
     let selectedChartMacSlotIndex = null;
@@ -5132,7 +5208,7 @@ body.light-mode #clinical-history:focus {
             merged.patient.procedure = legacyParts.slice(1).join(' / ') || '';
           }
 
-          merged.signaturePaths = Array.isArray(parsed.signaturePaths) ? parsed.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVv0-9.,\s-]+$/.test(d)) : [];
+          merged.signaturePaths = Array.isArray(parsed.signaturePaths) ? parsed.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVvZzAa0-9.,\s-]+$/.test(d)) : [];
           merged.team = { ...getInitialState().team, ...(parsed.team || {}) };
           merged.clinicalNotes = { allergy: '', relatedFindings: '', relatedHistory: '', ...(parsed.clinicalNotes || {}) };
           if (!parsed.startDateTime) merged.startDateTime = getRoundedCurrentDateTime();
@@ -5160,40 +5236,66 @@ body.light-mode #clinical-history:focus {
           });
         }
         const draftSnapshot = JSON.parse(JSON.stringify(state));
-        PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)
-          .catch(e => console.error('Lỗi lưu phiếu hiện tại vào IndexedDB:', e));
+        const writes = [PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)];
         if (activeArchiveId) {
+          state.recordId = activeArchiveId;
           const snapshot = JSON.parse(JSON.stringify(state));
-          PatientDB.saveCase(activeArchiveId, { state: snapshot, savedAt: new Date().toISOString() })
-            .catch(e => { console.error('Lỗi lưu hồ sơ vào IndexedDB:', e); showToast('Không thể lưu hồ sơ vào bộ nhớ trình duyệt', 'error'); });
+          writes.push(PatientDB.saveCase(activeArchiveId, {
+            state: snapshot, patientCode: String(state.patient?.id || '').trim(),
+            savedAt: new Date().toISOString()
+          }));
         }
-        const indicator = document.getElementById('save-indicator');
-        if (indicator) {
-          indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        }
+        // Khi người dùng đang sửa Mã BN nhưng chưa blur/xác nhận, chỉ lưu bản nháp.
+        // Không ghi nội dung có Mã BN mới đè lên hồ sơ đang mang khóa cũ.
+        // Chỉ cập nhật trạng thái "Đã lưu" sau khi mọi transaction đã commit.
+        return Promise.all(writes).then(() => {
+          const indicator = document.getElementById('save-indicator');
+          if (indicator) {
+            indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', {
+              hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+          }
+          return true;
+        }).catch(e => {
+          console.error('Lỗi lưu dữ liệu vào IndexedDB:', e);
+          showToast('Không thể lưu đầy đủ dữ liệu. Hãy giữ nguyên trang và sao lưu hồ sơ.', 'error');
+          return false;
+        });
       } catch (e) {
-        console.error('Lỗi lưu dữ liệu:', e);
+        console.error('Lỗi chuẩn bị dữ liệu lưu:', e);
+        showToast('Không thể chuẩn bị dữ liệu để lưu', 'error');
+        return Promise.resolve(false);
       }
     }
 
     async function commitPatientArchiveId() {
-      const nextId = String(document.getElementById('pt-id')?.value || '').trim();
-      const previousId = activeArchiveId;
-      if (nextId === previousId) { if (nextId) saveState(); return; }
-      if (!nextId) { activeArchiveId = ''; return; }
+      const input = document.getElementById('pt-id');
+      const patientCode = String(input?.value || '').trim();
+      const previousCode = String(state.patient?.id || '').trim();
+      if (patientCode === previousCode && activeArchiveId) {
+        await saveState();
+        return;
+      }
       try {
-        const existing = await PatientDB.getCase(nextId);
-        if (existing && nextId !== previousId) {
-          alert('Mã BN này đã có hồ sơ lưu. Hãy mở hồ sơ đó từ mục Hồ sơ thay vì ghi đè.');
-          document.getElementById('pt-id').value = previousId;
-          state.patient.id = previousId;
-          return;
+        // Mã BN có thể trùng giữa nhiều phiếu; recordId mới là khóa duy nhất.
+        if (!activeArchiveId) activeArchiveId = PatientDB.createRecordId();
+        state.recordId = activeArchiveId;
+        state.patient.id = patientCode;
+        const saved = await saveState();
+        if (!saved) throw new Error('Không xác nhận được giao dịch lưu');
+        const verified = await PatientDB.getCase(activeArchiveId);
+        if (!verified?.state || verified.recordId !== activeArchiveId) {
+          throw new Error('Không xác minh được hồ sơ sau khi lưu');
         }
-        if (previousId) await PatientDB.deleteCase(previousId);
-        activeArchiveId = nextId;
-        await PatientDB.saveCase(nextId, { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() });
-        showToast(`Đã lưu hồ sơ theo Mã BN ${nextId}`);
-      } catch (e) { console.error(e); showToast('Không thể lưu hồ sơ theo Mã BN'); }
+        showToast(patientCode
+          ? `Đã lưu hồ sơ ${patientCode}`
+          : 'Đã lưu phiếu với mã định danh riêng');
+      } catch (e) {
+        console.error('Không thể lưu hồ sơ:', e);
+        state.patient.id = previousCode;
+        if (input) input.value = previousCode;
+        showToast('Không thể lưu hồ sơ. Dữ liệu trước đó vẫn được giữ nguyên.', 'error');
+      }
     }
     function openArchiveModal() {
       const search = document.getElementById('archive-search');
@@ -5214,26 +5316,31 @@ body.light-mode #clinical-history:focus {
         const archive = await PatientDB.getAllCases();
         const q = String(document.getElementById('archive-search')?.value || '').trim().toLowerCase();
         const rows = archive.filter(item => {
-          const id = String(item.id);
+          const code = String(item.patientCode || item.state?.patient?.id || '');
           const p = item?.state?.patient || {};
-          return !q || id.toLowerCase().includes(q) || String(p.name || '').toLowerCase().includes(q);
+          const recordId = String(item.recordId || '').toLowerCase();
+          return !q || code.toLowerCase().includes(q) || String(p.name || '').toLowerCase().includes(q) || recordId.includes(q);
         }).sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
         if (!rows.length) {
           host.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Chưa có hồ sơ phù hợp. Nhập Mã BN ở phiếu hiện tại; hồ sơ sẽ tự lưu vào danh sách.</p>';
           return;
         }
         host.innerHTML = rows.map(item => {
-          const id = String(item.id);
+          const recordId = String(item.recordId);
+          const code = String(item.patientCode || item.state?.patient?.id || 'Chưa có Mã BN');
           const p = item.state?.patient || {};
           const name = escapeHtmlAttr(p.name || 'Chưa nhập tên');
-          const safeId = escapeHtmlAttr(id);
+          const safeCode = escapeHtmlAttr(code);
           const date = item.savedAt ? new Date(item.savedAt).toLocaleString('vi-VN') : '';
+          const shortRecordId = recordId.length > 13 ? `${recordId.slice(0, 8)}…${recordId.slice(-4)}` : recordId;
+          const safeRecordId = escapeHtmlAttr(recordId);
+          const safeShortRecordId = escapeHtmlAttr(shortRecordId);
           return `<div class="flex items-center justify-between gap-2 bg-slate-800 border border-slate-700 rounded-xl p-3">
-            <div class="min-w-0"><div class="text-sm font-bold text-white">${safeId} · ${name}</div><div class="text-[11px] text-slate-400">Lưu gần nhất: ${date}</div></div>
+            <div class="min-w-0 flex-1"><div class="text-sm font-bold text-white">${safeCode} · ${name}</div><div class="text-[11px] text-slate-400">Lưu gần nhất: ${date}</div><div class="mt-1 flex items-center gap-1.5 min-w-0"><span class="text-[10px] text-slate-500">ID:</span><code class="text-[10px] text-sky-300" title="${safeRecordId}">${safeShortRecordId}</code><button type="button" onclick="copyArchiveRecordId(decodeURIComponent('${encodeURIComponent(recordId)}'), this)" title="Sao chép toàn bộ ID hồ sơ" aria-label="Sao chép ID hồ sơ" class="text-[10px] text-sky-300 hover:text-white underline underline-offset-2">Sao chép</button></div></div>
             <div class="flex shrink-0 gap-1.5">
-              <button type="button" onclick="exportSinglePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xuất riêng hồ sơ này" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xuất</button>
-              <button type="button" onclick="openArchivedRecord(decodeURIComponent('${encodeURIComponent(id)}'))" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg">Mở</button>
-              <button type="button" onclick="deletePatientRecord(decodeURIComponent('${encodeURIComponent(id)}'))" title="Xóa hồ sơ khỏi trình duyệt này" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xóa</button>
+              <button type="button" onclick="exportSinglePatientRecord(decodeURIComponent('${encodeURIComponent(recordId)}'))" title="Xuất riêng hồ sơ này" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xuất</button>
+              <button type="button" onclick="openArchivedRecord(decodeURIComponent('${encodeURIComponent(recordId)}'))" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg">Mở</button>
+              <button type="button" onclick="deletePatientRecord(decodeURIComponent('${encodeURIComponent(recordId)}'))" title="Xóa hồ sơ khỏi trình duyệt này" class="bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg">Xóa</button>
             </div>
           </div>`;
         }).join('');
@@ -5242,16 +5349,49 @@ body.light-mode #clinical-history:focus {
         host.innerHTML = '<p class="text-sm text-rose-400 text-center py-6">Không thể đọc kho hồ sơ. Hãy kiểm tra IndexedDB của trình duyệt.</p>';
       }
     }
-    async function deletePatientRecord(patientId) {
-      const id = String(patientId);
-      if (!(await openUniversalConfirm(`Xóa hồ sơ Mã BN ${id} khỏi bộ nhớ trình duyệt này? Thao tác không thể hoàn tác nếu chưa sao lưu.`,{confirmText:'Xóa'}))) return;
+    async function copyArchiveRecordId(recordId, button) {
+      const value = String(recordId || '').trim();
+      if (!value) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = value;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('Clipboard copy failed');
+        }
+        if (button) {
+          const previousText = button.textContent;
+          button.textContent = 'Đã chép';
+          button.classList.add('text-emerald-300');
+          window.setTimeout(() => { button.textContent = previousText; button.classList.remove('text-emerald-300'); }, 1400);
+        }
+      } catch (error) {
+        console.error('Không thể sao chép ID hồ sơ:', error);
+        if (button) { button.textContent = 'Thử lại'; window.setTimeout(() => { button.textContent = 'Sao chép'; }, 1400); }
+      }
+    }
+
+    async function deletePatientRecord(recordId) {
+      const id = String(recordId);
+      if (!(await openUniversalConfirm(`Xóa hồ sơ này khỏi bộ nhớ trình duyệt? Thao tác không thể hoàn tác nếu chưa sao lưu.`,{confirmText:'Xóa'}))) return;
       try {
         const existing = await PatientDB.getCase(id);
         if (!existing) { showToast('Không tìm thấy hồ sơ để xóa'); return; }
         await PatientDB.deleteCase(id);
-        if (activeArchiveId === id) activeArchiveId = null;
+        if (activeArchiveId === id) {
+          activeArchiveId = '';
+          state.recordId = '';
+        }
         renderArchiveList();
-        showToast(`Đã xóa hồ sơ ${id} khỏi trình duyệt này`);
+        showToast('Đã xóa hồ sơ khỏi trình duyệt này');
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
     }
     async function deleteAllPatientRecords() {
@@ -5262,19 +5402,21 @@ body.light-mode #clinical-history:focus {
       if (!(await openUniversalConfirm(`Bạn chắc chắn muốn xóa toàn bộ ${count} hồ sơ đã lưu trên trình duyệt/máy này? Nên sao lưu trước. Thao tác không thể hoàn tác.`,{confirmText:'Xóa tất cả'}))) return;
       try {
         await PatientDB.clearCases();
-        activeArchiveId = null;
+        activeArchiveId = '';
+        state.recordId = '';
         renderArchiveList();
         showToast(`Đã xóa ${count} hồ sơ lưu trên trình duyệt này`);
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
     }
 
-    async function openArchivedRecord(patientId) {
+    async function openArchivedRecord(recordId) {
       try {
-        const item = await PatientDB.getCase(String(patientId));
+        const item = await PatientDB.getCase(String(recordId));
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
-        if (!(await openUniversalConfirm(`Mở hồ sơ Mã BN ${patientId}? Dữ liệu hiện tại đã được tự lưu nếu có Mã BN.`))) return;
+        if (!(await openUniversalConfirm(`Mở hồ sơ ${item.patientCode || 'chưa có Mã BN'}? Dữ liệu hiện tại đã được tự lưu.`))) return;
         state = { ...getInitialState(), ...item.state, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
-        activeArchiveId = String(patientId);
+        activeArchiveId = String(item.recordId);
+        state.recordId = activeArchiveId;
         state.patient = { ...getInitialState().patient, ...(item.state.patient || {}) };
         state.team = { ...getInitialState().team, ...(item.state.team || {}) };
         state.outputs = { blood: 0, urine: 0, custom: {}, ...(item.state.outputs || {}) };
@@ -5282,7 +5424,7 @@ body.light-mode #clinical-history:focus {
         syncInputsFromState();
         drawVitalsChart();
         closeArchiveModal();
-        showToast(`Đã mở hồ sơ ${patientId}`);
+        showToast(`Đã mở hồ sơ ${item.patientCode || ''}`);
       } catch (e) { console.error(e); showToast('Không thể mở hồ sơ'); }
     }
     // Sao lưu/khôi phục hồ sơ bằng JSON (hoạt động ngoại tuyến trên máy hiện tại).
@@ -5302,22 +5444,22 @@ body.light-mode #clinical-history:focus {
       return String(value || 'ho_so').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60) || 'ho_so';
     }
 
-    async function exportSinglePatientRecord(patientId) {
+    async function exportSinglePatientRecord(recordId) {
       try {
-        const item = await PatientDB.getCase(String(patientId));
+        const item = await PatientDB.getCase(String(recordId));
         if (!item || !item.state) { showToast('Không tìm thấy hồ sơ để xuất', 'error'); return; }
         const answer = await openUniversalModal({
           title: 'Sao lưu hồ sơ',
-          message: `Đặt tên file JSON cho hồ sơ Mã BN ${patientId}.`,
+          message: `Đặt tên file JSON cho hồ sơ ${item.patientCode || 'chưa có Mã BN'}.`,
           confirmText: 'Tải xuống',
           fields: [{ name: 'filename', label: 'Tên file', type: 'text', required: true, value: archiveTimestampFilename() }]
         });
         if (!answer) return;
         downloadJsonFile({
           format: 'or-patient-record', version: 1, exportedAt: new Date().toISOString(),
-          patientId: String(patientId), record: item
+          patientId: String(item.patientCode || ''), record: item
         }, `${safeBackupFilename(answer.filename)}.json`);
-        showToast(`Đã xuất hồ sơ ${patientId}`);
+        showToast(`Đã xuất hồ sơ ${item.patientCode || ''}`);
       } catch (e) { console.error(e); showToast('Không thể xuất hồ sơ', 'error'); }
     }
 
@@ -5329,10 +5471,20 @@ body.light-mode #clinical-history:focus {
     async function exportAllPatientRecords() {
       try {
         const storedCases = await PatientDB.getAllCases();
-        const archive = Object.fromEntries(storedCases.map(item => [String(item.id), { state: item.state, savedAt: item.savedAt }]));
-        // Đưa cả phiếu đang mở vào bản sao lưu nếu có Mã BN.
-        const currentId = String(state.patient?.id || '').trim();
-        if (currentId) archive[currentId] = { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() };
+        const archive = storedCases.map(item => ({
+          recordId: item.recordId, patientCode: item.patientCode || '',
+          state: item.state, savedAt: item.savedAt
+        }));
+        // Đưa cả phiếu đang mở vào bản sao lưu; recordId phân biệt các phiếu cùng Mã BN.
+        const currentId = String(state.recordId || activeArchiveId || '').trim();
+        if (currentId) {
+          const currentRecord = {
+            recordId: currentId, patientCode: String(state.patient?.id || ''),
+            state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString()
+          };
+          const at = archive.findIndex(x => x.recordId === currentId);
+          if (at >= 0) archive[at] = currentRecord; else archive.push(currentRecord);
+        }
         const payload = {
           format: 'or-patient-archive-backup', version: 1, exportedAt: new Date().toISOString(),
           records: archive,
@@ -5354,7 +5506,7 @@ body.light-mode #clinical-history:focus {
         if (!answer) return;
         const filename = safeBackupFilename(answer.filename);
         downloadJsonFile(payload, `${filename}.json`);
-        showToast(`Đã tạo bản sao lưu ${Object.keys(archive).length} hồ sơ`);
+        showToast(`Đã tạo bản sao lưu ${archive.length} hồ sơ`);
       } catch (e) { console.error(e); showToast('Sao lưu thất bại. Kiểm tra dung lượng lưu trữ.', 'error'); }
     }
 
@@ -5379,7 +5531,7 @@ body.light-mode #clinical-history:focus {
     function getImportedPatientId(value, fallback = '') {
       const recordState = getImportedRecordState(value);
       const candidates = [
-        value?.patientId, value?.patient_id, value?.maBN, value?.patient?.id,
+        value?.patientCode, value?.patientId, value?.patient_id, value?.maBN, value?.patient?.id,
         recordState?.patient?.id, recordState?.patientId, fallback
       ];
       const found = candidates.find(v => v !== undefined && v !== null && String(v).trim() !== '');
@@ -5391,12 +5543,14 @@ body.light-mode #clinical-history:focus {
       const add = (value, fallback = '') => {
         const recordState = getImportedRecordState(value);
         if (!recordState) return;
-        const id = getImportedPatientId(value, fallback);
+        const patientCode = getImportedPatientId(value, fallback);
+        const recordId = String(value?.recordId || value?.record?.recordId || recordState?.recordId || '').trim();
         const wrapper = {
+          recordId, patientCode,
           state: recordState,
           savedAt: value?.savedAt || value?.updatedAt || value?.saved_at || new Date().toISOString()
         };
-        if (id) target[id] = wrapper;
+        if (patientCode || recordId) target[recordId || `${patientCode}::${Object.keys(target).length}`] = wrapper;
         else drafts.push(wrapper.state);
       };
       if (Array.isArray(source)) {
@@ -5468,7 +5622,7 @@ body.light-mode #clinical-history:focus {
           const direct = getImportedRecordState(parsed);
           if (direct) {
             const id = getImportedPatientId(parsed);
-            if (id) importedRecords[id] = { state: direct, savedAt: new Date().toISOString() };
+            if (id) importedRecords[parsed.recordId || id] = { recordId: parsed.recordId || '', patientCode: id, state: direct, savedAt: new Date().toISOString() };
             else drafts.push(direct);
           }
         }
@@ -5477,7 +5631,7 @@ body.light-mode #clinical-history:focus {
           const direct = getImportedRecordState(parsed.data);
           if (direct) {
             const id = getImportedPatientId(parsed.data);
-            if (id) importedRecords[id] = { state: direct, savedAt: new Date().toISOString() };
+            if (id) importedRecords[parsed.data.recordId || id] = { recordId: parsed.data.recordId || '', patientCode: id, state: direct, savedAt: new Date().toISOString() };
             else drafts.push(direct);
           }
         }
@@ -5497,15 +5651,20 @@ body.light-mode #clinical-history:focus {
         }
         const count = validEntries.length + drafts.length;
         const message = drafts.length
-          ? `Tìm thấy ${validEntries.length} hồ sơ có Mã BN và ${drafts.length} phiếu không có Mã BN. Hồ sơ trùng Mã BN sẽ được cập nhật. ${drafts.length ? 'Phiếu không có Mã BN sẽ được mở thành phiếu hiện tại, không đưa vào danh sách lưu trữ.' : ''}`
-          : `Nhập ${validEntries.length} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file.`;
+          ? `Tìm thấy ${validEntries.length} hồ sơ và ${drafts.length} phiếu không có Mã BN. ${drafts.length ? 'Phiếu không có Mã BN sẽ được mở thành phiếu hiện tại, không đưa vào danh sách lưu trữ.' : ''}`
+          : `Nhập ${validEntries.length} hồ sơ? Mỗi hồ sơ sẽ được giữ bằng recordId riêng.`;
         if (!(await openUniversalConfirm(message))) return;
 
         if (validEntries.length) {
-          // Ghi tuần tự vào IndexedDB; dữ liệu trùng Mã BN được cập nhật theo file.
-          for (const [id, item] of validEntries) {
-            await PatientDB.saveCase(String(id), {
-              state: normalizeImportedState(getImportedRecordState(item)),
+          // Giữ recordId hợp lệ từ bản sao lưu; nếu là JSON cũ thì tạo UUID mới.
+          for (const [legacyKey, item] of validEntries) {
+            const importedState = normalizeImportedState(getImportedRecordState(item));
+            const recordId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.recordId || '')
+              ? item.recordId : PatientDB.createRecordId();
+            importedState.recordId = recordId;
+            const patientCode = String(item.patientCode || importedState.patient?.id || '').trim();
+            await PatientDB.saveCase(recordId, {
+              patientCode, state: importedState,
               savedAt: item.savedAt || new Date().toISOString()
             });
           }
@@ -5516,6 +5675,7 @@ body.light-mode #clinical-history:focus {
         if (drafts.length) {
           state = normalizeImportedState(drafts[0]);
           state.patient.id = '';
+          state.recordId = '';
           activeArchiveId = '';
           saveState();
           syncInputsFromState();
@@ -10417,9 +10577,31 @@ function toggleHeaderDetails() {
       renderSignaturePadPaths();
     }
 
-    function saveSignaturePad() {
-      state.signaturePaths = [...signatureWorkingPaths];
-      saveState();
+    async function saveSignaturePad() {
+      // Chốt nét cuối trước khi lưu; SVG path hiện có vẫn là dữ liệu chữ ký gốc.
+      if (signatureDrawing) {
+        signatureDrawing = false;
+        signatureActivePointerId = null;
+        const finalPath = signatureVariableWidthPath(signatureCurrentPoints);
+        if (finalPath) signatureWorkingPaths.push(finalPath);
+        signatureCurrentPoints = [];
+      }
+      const previousPaths = Array.isArray(state.signaturePaths) ? [...state.signaturePaths] : [];
+      const nextPaths = [...signatureWorkingPaths].filter(d =>
+        typeof d === 'string' && /^[MmLlQqCcSsTtHhVvZzAa0-9.,\s-]+$/.test(d)
+      );
+      if (nextPaths.length !== signatureWorkingPaths.length) {
+        showToast('Có nét chữ ký không hợp lệ; chữ ký cũ được giữ nguyên.', 'error');
+        return;
+      }
+      state.signaturePaths = nextPaths;
+      const saved = await saveState();
+      if (!saved) {
+        state.signaturePaths = previousPaths;
+        renderPrintedSignature();
+        // Không đóng hộp thoại: người dùng còn bản vẽ đang hiển thị để thử lưu lại.
+        return;
+      }
       renderPrintedSignature();
       closeSignaturePad();
       showToast(state.signaturePaths.length ? 'Đã lưu chữ ký vào hồ sơ' : 'Đã xóa chữ ký khỏi hồ sơ');
@@ -10614,7 +10796,7 @@ function toggleHeaderDetails() {
         const savedDraft = await PatientDB.getDraft(STORAGE_KEY);
         if (savedDraft?.state) {
           state = normalizeImportedState(savedDraft.state);
-          activeArchiveId = String(state.patient?.id || '').trim();
+          activeArchiveId = String(state.recordId || '').trim();
         }
       } catch (migrationError) {
         console.error('Không thể chuyển dữ liệu lưu trữ sang IndexedDB:', migrationError);
