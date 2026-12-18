@@ -1034,30 +1034,48 @@
   #app-workspace > nav button span:last-child { font-size:9px !important; line-height:1.1 !important; }
 }
 
-/* Thanh mốc đang chọn và bước nhảy luôn nằm cùng một hàng; iPhone tự co gọn. */
-#active-slot-navigation {
-  display:flex;
-  flex-wrap:nowrap;
-  min-width:0;
-  width:100%;
-}
-#active-slot-navigation #active-slot-step-controls {
-  margin-left:auto;
-  flex:0 1 auto;
-  min-width:0;
-}
+/* iPhone portrait: keep IBP toggle, copy-previous and time-step controls on one row. */
 @media screen and (max-width: 480px) and (orientation: portrait) {
-  #active-slot-toolbar { padding:6px !important; }
-  #active-slot-toolbar > .flex.flex-col { gap:5px !important; }
-  #active-slot-navigation { gap:3px !important; align-items:center !important; }
-  #active-slot-navigation > span { font-size:8px !important; white-space:nowrap; flex:0 0 auto; letter-spacing:-.25px; }
-  #active-slot-navigation > div { gap:2px !important; min-width:0; flex:0 1 auto; }
-  #active-slot-label { width:58px !important; min-width:0 !important; padding:3px 0 !important; font-size:10px !important; }
-  #active-slot-date { width:76px !important; max-width:none !important; min-width:0 !important; padding:3px 0 !important; font-size:8px !important; }
-  #active-slot-navigation > button { flex:0 0 18px; width:18px; min-width:18px; padding:3px 0 !important; font-size:8px !important; }
-  #active-slot-navigation #active-slot-step-controls { margin-left:auto; flex:0 1 auto; max-width:42%; min-width:0; }
-  #active-slot-step-controls select { width:28px; min-width:0; padding:3px 0 !important; font-size:8px !important; }
-  #active-slot-step-controls button { min-width:0; padding:3px 2px !important; font-size:7px !important; line-height:1.1 !important; letter-spacing:-.3px; }
+  #active-slot-quick-controls {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    align-items: stretch !important;
+  }
+  #active-slot-quick-controls > label {
+    flex: 0 0 auto;
+    min-width: 54px;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+  #active-slot-quick-controls .quick-clone-btn {
+    flex: 1 1 0;
+    min-width: 0 !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+  }
+  #active-slot-quick-controls .quick-clone-btn span:last-child {
+    text-align: center;
+  }
+  #active-slot-step-controls {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 48%;
+  }
+  #active-slot-step-controls select {
+    width: 43px;
+    min-width: 0;
+    padding-left: 4px !important;
+    padding-right: 2px !important;
+  }
+  #active-slot-step-controls button {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    font-size: 10px !important;
+  }
 }
 
 
@@ -3392,7 +3410,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 </div>
                 <button onclick="selectPrevSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">◀</button>
                 <button onclick="selectNextSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">▶</button>
-              
+              </div>
+
+              <div id="active-slot-step-row" class="flex items-center gap-2 min-w-0 w-full">
                 <div id="active-slot-step-controls" class="inline-flex shrink-0 items-center bg-slate-800 border border-slate-600 rounded-xl overflow-hidden">
                   <select id="time-step-select" onchange="changeTimeStep(this.value)" title="Chọn bước nhảy thời gian (phút)"
                     class="bg-slate-900 text-amber-300 font-mono text-xs font-bold px-2 py-1.5 border-r border-slate-700 focus:outline-none cursor-pointer">
@@ -3427,8 +3447,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   </button>
                 </div>
               </div>
-
-
             </div>
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
