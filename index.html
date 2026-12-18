@@ -12498,5 +12498,102 @@ body.light-mode #app-workspace #events-list > span[role="button"] button { color
   }
 </style>
 
+
+<style id="subtle-interface-motion">
+  /* Chuyển động nhẹ, ưu tiên cảm giác phản hồi nhanh và không gây phân tâm. */
+  #app-workspace button,
+  #app-workspace [role="button"],
+  #app-workspace select,
+  #app-workspace summary {
+    transition-property: background-color, border-color, color, box-shadow, opacity, filter;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+  #app-workspace button:active:not(:disabled),
+  #app-workspace [role="button"]:active {
+    filter: brightness(.97);
+  }
+
+  /* Panel mở rộng: xuất hiện êm, không thay đổi kích thước/bố cục cuối. */
+  @keyframes softPanelIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  #header-collapsible-body:not(.hidden) {
+    animation: softPanelIn 190ms cubic-bezier(.2,.7,.25,1) both;
+    transform-origin: top center;
+  }
+  .vent-mode-menu,
+  .vital-quick-options {
+    animation: softPanelIn 140ms ease-out both;
+    transform-origin: top left;
+  }
+
+  /* Hộp thoại: nền mờ nhẹ và nội dung nổi lên rất ngắn. */
+  @keyframes softModalBackdrop {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes softModalContent {
+    from { opacity: 0; transform: translateY(7px) scale(.992); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #reset-modal:not(.hidden),
+  #archive-modal:not(.hidden),
+  #print-preview-modal:not(.hidden),
+  #universal-input-modal:not(.hidden) {
+    animation: softModalBackdrop 150ms ease-out both;
+  }
+  #reset-modal:not(.hidden) > div,
+  #archive-modal:not(.hidden) > div,
+  #print-preview-modal:not(.hidden) #printable-sheet,
+  #universal-input-modal:not(.hidden) .universal-panel {
+    animation: softModalContent 190ms cubic-bezier(.2,.7,.25,1) both;
+  }
+
+  /* Drawer giữ nguyên cơ chế trượt hiện có, chỉ làm backdrop dịu hơn. */
+  #clinical-drawer-backdrop { transition: opacity 210ms ease-out; }
+  #clinical-drawer { transition: transform 230ms cubic-bezier(.22,.7,.25,1); }
+
+  /* Hover rất nhẹ trên thiết bị có chuột; không áp dụng cho thao tác cảm ứng. */
+  @media (hover: hover) and (pointer: fine) {
+    #app-workspace button:not(:disabled):hover {
+      filter: brightness(1.025);
+    }
+    #app-workspace .bg-or-panel,
+    #app-workspace .bg-or-card {
+      transition: box-shadow 180ms ease, border-color 180ms ease;
+    }
+  }
+
+  /* Không để hiệu ứng giao diện xuất hiện trên hồ sơ in hoặc PDF. */
+  @media print {
+    #app-workspace button,
+    #app-workspace [role="button"],
+    #app-workspace select,
+    #app-workspace summary,
+    #header-collapsible-body,
+    .vent-mode-menu,
+    .vital-quick-options,
+    #reset-modal,
+    #archive-modal,
+    #print-preview-modal,
+    #universal-input-modal {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* Tôn trọng cài đặt giảm chuyển động của iOS/macOS và trình duyệt. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+
 </body>
 </html>
