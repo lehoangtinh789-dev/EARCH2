@@ -5483,8 +5483,10 @@ body.light-mode #clinical-history:focus {
     // Chỉ chấp nhận lệnh SVG path cần thiết cho chữ ký; không đưa chuỗi nhập từ JSON
     // trực tiếp vào innerHTML nếu không vượt qua bước kiểm tra này.
     function isSafeSignaturePath(value) {
+      // Hỗ trợ đầy đủ các lệnh SVG path (kể cả A/a) và số dạng exponent.
+      // Chuỗi chỉ được gán vào thuộc tính d của phần tử <path>, không phải HTML.
       return typeof value === 'string' && value.length > 0 && value.length <= 20000 &&
-        /^[MmLlQqCcSsTtHhVvZz0-9.,\s+\-]+$/.test(value) &&
+        /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+\-]+$/.test(value) &&
         !/(?:NaN|Infinity)/i.test(value);
     }
 
