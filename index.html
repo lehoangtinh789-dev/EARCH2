@@ -4746,24 +4746,12 @@ body.light-mode #clinical-history:focus {
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, mode);
           const store = tx.objectStore(STORE_NAME);
-          let req, result, settled = false;
-          const fail = error => {
-            if (settled) return;
-            settled = true;
-            reject(error || new Error('IndexedDB transaction thất bại'));
-          };
+          let req;
           try { req = action(store); }
-          catch (error) { try { tx.abort(); } catch (_) {} fail(error); return; }
-          req.onsuccess = () => { result = req.result; };
-          req.onerror = () => fail(req.error || new Error('IndexedDB request thất bại'));
-          // Chỉ xác nhận thành công sau khi transaction thực sự commit.
-          tx.oncomplete = () => {
-            if (settled) return;
-            settled = true;
-            resolve(result);
-          };
-          tx.onerror = () => fail(tx.error || new Error('IndexedDB transaction thất bại'));
-          tx.onabort = () => fail(tx.error || new Error('IndexedDB transaction bị hủy'));
+          catch (error) { reject(error); return; }
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB request thất bại'));
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction bị hủy'));
         });
       }
 
@@ -4792,23 +4780,6 @@ body.light-mode #clinical-history:focus {
       async function saveCase(id, item) {
         if (!String(id || '').trim()) throw new Error('Hồ sơ thiếu Mã BN');
         return put({ id: String(id), state: item.state, savedAt: item.savedAt || new Date().toISOString() });
-      }
-      async function saveCases(items) {
-        if (!Array.isArray(items) || !items.length) return 0;
-        const records = items.map(({ id, item }) => {
-          const key = String(id || '').trim();
-          if (!key) throw new Error('Hồ sơ thiếu Mã BN');
-          return { id: key, state: item.state, savedAt: item.savedAt || new Date().toISOString() };
-        });
-        const db = await open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          records.forEach(record => store.put(record));
-          tx.oncomplete = () => resolve(records.length);
-          tx.onerror = () => reject(tx.error || new Error('Không thể nhập đồng thời các hồ sơ'));
-          tx.onabort = () => reject(tx.error || new Error('Nhập hồ sơ đã bị hủy; không có hồ sơ nào trong đợt này được commit'));
-        });
       }
       async function deleteCase(id) { return remove(String(id)); }
       const draftKey = key => `__draft__${key}`;
@@ -4851,7 +4822,7 @@ body.light-mode #clinical-history:focus {
         console.info(`IndexedDB migration hoàn tất: ${entries.length} hồ sơ; bản localStorage cũ vẫn được giữ nguyên.`);
       }
 
-      return { open, getAllCases, getCase, saveCase, saveCases, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
+      return { open, getAllCases, getCase, saveCase, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
     })();
 
     const STAFF_DIRECTORY_KEY = 'or_staff_directory_v1';
@@ -5161,7 +5132,7 @@ body.light-mode #clinical-history:focus {
             merged.patient.procedure = legacyParts.slice(1).join(' / ') || '';
           }
 
-          merged.signaturePaths = Array.isArray(parsed.signaturePaths) ? parsed.signaturePaths.filter(isSafeSignaturePath) : [];
+          merged.signaturePaths = Array.isArray(parsed.signaturePaths) ? parsed.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVv0-9.,\s-]+$/.test(d)) : [];
           merged.team = { ...getInitialState().team, ...(parsed.team || {}) };
           merged.clinicalNotes = { allergy: '', relatedFindings: '', relatedHistory: '', ...(parsed.clinicalNotes || {}) };
           if (!parsed.startDateTime) merged.startDateTime = getRoundedCurrentDateTime();
@@ -5178,10 +5149,6 @@ body.light-mode #clinical-history:focus {
       return getInitialState();
     }
 
-    // Tuần tự hóa các lần ghi để snapshot mới không bị snapshot cũ ghi đè.
-    let saveStateQueue = Promise.resolve();
-    let saveStateRevision = 0;
-
     function saveState() {
       try {
         // Chuẩn hóa dữ liệu cũ: chỉ lưu bốn chế độ được hỗ trợ, không tạo lại chế độ V.
@@ -5193,43 +5160,19 @@ body.light-mode #clinical-history:focus {
           });
         }
         const draftSnapshot = JSON.parse(JSON.stringify(state));
-        const caseId = activeArchiveId;
-        const caseSnapshot = caseId ? JSON.parse(JSON.stringify(state)) : null;
-        const revision = ++saveStateRevision;
-        const indicator = document.getElementById('save-indicator');
-        if (indicator) indicator.textContent = '● Đang lưu…';
-
-        saveStateQueue = saveStateQueue.catch(() => {}).then(async () => {
-          await PatientDB.saveDraft(STORAGE_KEY, draftSnapshot);
-          if (caseId) {
-            await PatientDB.saveCase(caseId, { state: caseSnapshot, savedAt: new Date().toISOString() });
-          }
-          // Chỉ cập nhật trạng thái nếu đây vẫn là lần lưu mới nhất.
-          if (revision === saveStateRevision) {
-            const currentIndicator = document.getElementById('save-indicator');
-            if (currentIndicator) {
-              currentIndicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              currentIndicator.classList.remove('text-rose-400');
-            }
-          }
-        }).catch(e => {
-          console.error('Lỗi lưu dữ liệu vào IndexedDB:', e);
-          if (revision === saveStateRevision) {
-            const currentIndicator = document.getElementById('save-indicator');
-            if (currentIndicator) {
-              currentIndicator.textContent = '● Lưu thất bại';
-              currentIndicator.classList.add('text-rose-400');
-            }
-            showToast('Không thể lưu dữ liệu. Hãy kiểm tra bộ nhớ trình duyệt và sao lưu hồ sơ.', 'error');
-          }
-        });
-      } catch (e) {
-        console.error('Lỗi chuẩn bị dữ liệu lưu:', e);
+        PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)
+          .catch(e => console.error('Lỗi lưu phiếu hiện tại vào IndexedDB:', e));
+        if (activeArchiveId) {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          PatientDB.saveCase(activeArchiveId, { state: snapshot, savedAt: new Date().toISOString() })
+            .catch(e => { console.error('Lỗi lưu hồ sơ vào IndexedDB:', e); showToast('Không thể lưu hồ sơ vào bộ nhớ trình duyệt', 'error'); });
+        }
         const indicator = document.getElementById('save-indicator');
         if (indicator) {
-          indicator.textContent = '● Lưu thất bại';
-          indicator.classList.add('text-rose-400');
+          indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
+      } catch (e) {
+        console.error('Lỗi lưu dữ liệu:', e);
       }
     }
 
@@ -5237,11 +5180,7 @@ body.light-mode #clinical-history:focus {
       const nextId = String(document.getElementById('pt-id')?.value || '').trim();
       const previousId = activeArchiveId;
       if (nextId === previousId) { if (nextId) saveState(); return; }
-      if (!nextId) {
-        activeArchiveId = '';
-        saveState();
-        return;
-      }
+      if (!nextId) { activeArchiveId = ''; return; }
       try {
         const existing = await PatientDB.getCase(nextId);
         if (existing && nextId !== previousId) {
@@ -5250,19 +5189,11 @@ body.light-mode #clinical-history:focus {
           state.patient.id = previousId;
           return;
         }
-
-        // Ghi hồ sơ bằng Mã BN mới thành công trước, sau đó mới xóa bản ghi cũ.
-        // Nếu ghi mới thất bại, hồ sơ cũ vẫn được giữ nguyên.
-        await PatientDB.saveCase(nextId, { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() });
+        if (previousId) await PatientDB.deleteCase(previousId);
         activeArchiveId = nextId;
-        if (previousId && previousId !== nextId) await PatientDB.deleteCase(previousId);
-        saveState();
+        await PatientDB.saveCase(nextId, { state: JSON.parse(JSON.stringify(state)), savedAt: new Date().toISOString() });
         showToast(`Đã lưu hồ sơ theo Mã BN ${nextId}`);
-      } catch (e) {
-        console.error('Lỗi đổi Mã BN trong kho hồ sơ:', e);
-        activeArchiveId = previousId;
-        showToast('Không thể đổi Mã BN. Hồ sơ cũ vẫn được giữ nếu thao tác lưu mới thất bại.', 'error');
-      }
+      } catch (e) { console.error(e); showToast('Không thể lưu hồ sơ theo Mã BN'); }
     }
     function openArchiveModal() {
       const search = document.getElementById('archive-search');
@@ -5480,16 +5411,6 @@ body.light-mode #clinical-history:focus {
       return { records: target, drafts };
     }
 
-    // Chỉ chấp nhận lệnh SVG path cần thiết cho chữ ký; không đưa chuỗi nhập từ JSON
-    // trực tiếp vào innerHTML nếu không vượt qua bước kiểm tra này.
-    function isSafeSignaturePath(value) {
-      // Hỗ trợ đầy đủ các lệnh SVG path (kể cả A/a) và số dạng exponent.
-      // Chuỗi chỉ được gán vào thuộc tính d của phần tử <path>, không phải HTML.
-      return typeof value === 'string' && value.length > 0 && value.length <= 20000 &&
-        /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+\-]+$/.test(value) &&
-        !/(?:NaN|Infinity)/i.test(value);
-    }
-
     function normalizeImportedState(imported) {
       const initial = getInitialState();
       const incoming = imported && typeof imported === 'object' ? imported : {};
@@ -5506,7 +5427,7 @@ body.light-mode #clinical-history:focus {
       merged.infusions = Array.isArray(incoming.infusions) ? incoming.infusions : [];
       merged.fluidsIn = Array.isArray(incoming.fluidsIn) ? incoming.fluidsIn : [];
       merged.medicationReminders = Array.isArray(incoming.medicationReminders) ? incoming.medicationReminders : [];
-      merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths.filter(isSafeSignaturePath) : [];
+      merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths : [];
       if (!merged.startDateTime) merged.startDateTime = incoming.startTime
         ? `${getRoundedCurrentDateTime().slice(0,10)}T${incoming.startTime}` : getRoundedCurrentDateTime();
       return merged;
@@ -5574,25 +5495,20 @@ body.light-mode #clinical-history:focus {
         if (!validEntries.length && !drafts.length) {
           throw new Error('Không tìm thấy dữ liệu phiếu gây mê hợp lệ trong file JSON.');
         }
-        // Ứng dụng chỉ có một vùng lưu phiếu hiện tại. Không âm thầm bỏ qua các bản nháp còn lại.
-        if (drafts.length > 1) {
-          throw new Error(`File có ${drafts.length} phiếu không có Mã BN. Ứng dụng chỉ có thể mở một phiếu hiện tại mỗi lần; hãy tách các phiếu này thành từng file JSON riêng để tránh bỏ sót dữ liệu.`);
-        }
+        const count = validEntries.length + drafts.length;
         const message = drafts.length
-          ? `Tìm thấy ${validEntries.length} hồ sơ có Mã BN và 1 phiếu không có Mã BN. Hồ sơ trùng Mã BN sẽ được cập nhật; phiếu không Mã BN sẽ thay thế phiếu hiện tại.`
+          ? `Tìm thấy ${validEntries.length} hồ sơ có Mã BN và ${drafts.length} phiếu không có Mã BN. Hồ sơ trùng Mã BN sẽ được cập nhật. ${drafts.length ? 'Phiếu không có Mã BN sẽ được mở thành phiếu hiện tại, không đưa vào danh sách lưu trữ.' : ''}`
           : `Nhập ${validEntries.length} hồ sơ? Nếu trùng Mã BN, dữ liệu hiện có sẽ được thay bằng dữ liệu trong file.`;
         if (!(await openUniversalConfirm(message))) return;
 
         if (validEntries.length) {
-          // Ghi toàn bộ hồ sơ trong một transaction: hoặc tất cả thành công, hoặc không hồ sơ nào được commit.
-          const batch = validEntries.map(([id, item]) => ({
-            id: String(id),
-            item: {
+          // Ghi tuần tự vào IndexedDB; dữ liệu trùng Mã BN được cập nhật theo file.
+          for (const [id, item] of validEntries) {
+            await PatientDB.saveCase(String(id), {
               state: normalizeImportedState(getImportedRecordState(item)),
               savedAt: item.savedAt || new Date().toISOString()
-            }
-          }));
-          await PatientDB.saveCases(batch);
+            });
+          }
         }
 
         // Nếu file có phiếu không mã, phục hồi phiếu đầu tiên vào màn hình hiện tại.
@@ -6780,6 +6696,11 @@ function toggleHeaderDetails() {
     }
     function toggleSedationOther() {
       document.getElementById('sedation-other').classList.toggle('hidden', document.getElementById('sedation-drug').value !== 'Khác');
+      saveAnesthesiaDetails();
+    }
+    function toggleRegionalFields() {
+      const enabled = document.getElementById('regional-toggle').checked;
+      document.getElementById('regional-fields').classList.toggle('hidden', !enabled);
       saveAnesthesiaDetails();
     }
     function toggleSedationFields() {
@@ -10477,19 +10398,9 @@ function toggleHeaderDetails() {
     function renderSignaturePadPaths() {
       const host = document.getElementById('signature-pad-preview-paths');
       if (!host) return;
-      host.replaceChildren();
-      signatureWorkingPaths.filter(isSafeSignaturePath).forEach(d => {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', d);
-        if (/\s[zZ]\s*$/.test(d)) {
-          path.setAttribute('fill', '#111827');
-          path.setAttribute('stroke', 'none');
-          path.setAttribute('fill-rule', 'nonzero');
-        } else {
-          path.setAttribute('fill', 'none');
-        }
-        host.appendChild(path);
-      });
+      host.innerHTML = signatureWorkingPaths.map(d => d.endsWith(' Z')
+        ? `<path d="${d}" fill="#111827" stroke="none" fill-rule="nonzero"/>`
+        : `<path d="${d}" fill="none"/>`).join('');
       const current = document.getElementById('signature-pad-current-path');
       if (current) {
         current.setAttribute('d', signatureVariableWidthPath(signatureCurrentPoints));
@@ -10517,30 +10428,12 @@ function toggleHeaderDetails() {
     function renderPrintedSignature() {
       const host = document.getElementById('print-anes1-signature-svg');
       if (!host) return;
-      const paths = (Array.isArray(state.signaturePaths) ? state.signaturePaths : []).filter(isSafeSignaturePath);
-      host.replaceChildren();
-      if (!paths.length) return;
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 720 220');
-      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      svg.setAttribute('style', 'width:100%;height:100%;display:block');
-      paths.forEach(d => {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', d);
-        if (/\s[zZ]\s*$/.test(d)) {
-          path.setAttribute('fill', '#111827');
-          path.setAttribute('stroke', 'none');
-          path.setAttribute('fill-rule', 'nonzero');
-        } else {
-          path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', '#111827');
-          path.setAttribute('stroke-width', '3.2');
-          path.setAttribute('stroke-linecap', 'round');
-          path.setAttribute('stroke-linejoin', 'round');
-        }
-        svg.appendChild(path);
-      });
-      host.appendChild(svg);
+      const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
+      host.innerHTML = paths.length
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => d.endsWith(' Z')
+            ? `<path d="${d}" fill="#111827" stroke="none" fill-rule="nonzero"/>`
+            : `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
+        : '';
     }
 
     function initializeSignaturePad() {
