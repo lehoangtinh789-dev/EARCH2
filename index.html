@@ -2877,6 +2877,33 @@ body.light-mode #clinical-history:focus {
 }
 </style>
 
+
+<style id="contextual-inspector-styles">
+#chart-context-inspector{position:fixed;z-index:2147483500;right:12px;top:50%;transform:translateY(-50%);width:min(292px,calc(100vw - 18px));max-height:min(76dvh,680px);display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(255,255,255,.96);border-radius:17px;background:linear-gradient(155deg,rgba(30,41,59,.97),rgba(15,23,42,.97));color:#f8fafc;box-shadow:0 14px 36px rgba(0,0,0,.30),0 2px 9px rgba(255,255,255,.13) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:11px 'Inter',sans-serif}
+#chart-context-inspector.hidden{display:none!important}
+#chart-context-inspector .ci-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:linear-gradient(105deg,#dbeafe 0%,#ede9fe 48%,#fce7f3 100%);color:#1e293b;border-bottom:1px solid #fff;font-weight:800}
+#chart-context-inspector .ci-time{font:700 11px 'JetBrains Mono',monospace;color:#334155;white-space:nowrap}
+#chart-context-inspector .ci-close{width:25px;height:25px;min-height:25px;padding:0;border:1px solid #fff;border-radius:8px;background:linear-gradient(145deg,#fff,#e2e8f0);color:#334155;font-size:16px;line-height:1;box-shadow:0 2px 6px #0f172a25}
+#chart-context-inspector .ci-body{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;min-height:0;padding:8px;overflow:hidden}
+#chart-context-inspector .ci-list{min-width:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+#chart-context-inspector .ci-group{margin:0 0 7px}
+#chart-context-inspector .ci-group-title{padding:4px 6px;margin-bottom:4px;border:1px solid rgba(255,255,255,.85);border-radius:7px;background:linear-gradient(100deg,#dbeafe,#f3e8ff);color:#334155;font-size:9px;font-weight:900;letter-spacing:.35px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
+#chart-context-inspector .ci-row{width:100%;min-height:29px;display:flex;align-items:center;justify-content:space-between;gap:5px;margin:2px 0;padding:5px 7px;border:1px solid rgba(255,255,255,.88);border-radius:8px;background:linear-gradient(110deg,rgba(224,242,254,.96),rgba(237,233,254,.96) 55%,rgba(252,231,243,.96));color:#1e293b;font-size:10px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.9);text-align:left;touch-action:manipulation}
+#chart-context-inspector .ci-row .ci-val{font:800 11px 'JetBrains Mono',monospace;color:#0f3d68;white-space:nowrap}
+#chart-context-inspector .ci-row.active{background:linear-gradient(110deg,#bae6fd,#ddd6fe 55%,#fbcfe8);border:1.5px solid #fff;box-shadow:0 0 0 2px rgba(56,189,248,.30),0 4px 10px rgba(0,0,0,.16)}
+#chart-context-inspector .ci-slider-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;padding:7px 3px;border:1px solid #fff;border-radius:12px;background:linear-gradient(180deg,#e0f2fe 0%,#ede9fe 48%,#fce7f3 100%);box-shadow:0 3px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;color:#334155}
+#chart-context-inspector .ci-slider-name{font-size:9px;font-weight:900;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+#chart-context-inspector input[type=range]{width:30px;height:clamp(155px,34vh,260px);margin:0;accent-color:#0284c7;writing-mode:vertical-lr;direction:rtl;touch-action:pan-y}
+#chart-context-inspector .ci-slider-value{font:900 12px 'JetBrains Mono',monospace;color:#1e3a8a;text-align:center;min-height:16px}
+#chart-context-inspector .ci-hint{font-size:8px;color:#475569;text-align:center;line-height:1.25}
+#chart-context-inspector .ci-mode{width:100%;min-height:27px;padding:3px;border:1px solid #fff;border-radius:7px;background:linear-gradient(110deg,#fff,#e0e7ff);color:#1e293b;font-size:10px;font-weight:800}
+body.light-mode #chart-context-inspector{background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(248,250,252,.98));color:#1e293b;box-shadow:0 14px 36px rgba(15,23,42,.22),inset 0 1px 0 #fff}
+body.light-mode #chart-context-inspector .ci-row{background:linear-gradient(110deg,#eff6ff,#f5f3ff 55%,#fff1f2);color:#1e293b}
+body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradient(110deg,#bae6fd,#ddd6fe 55%,#fbcfe8)}
+@media(max-width:640px){#chart-context-inspector{right:7px;top:auto;bottom:calc(72px + env(safe-area-inset-bottom));transform:none;width:min(278px,calc(100vw - 14px));max-height:min(66dvh,560px)}#chart-context-inspector .ci-body{grid-template-columns:minmax(0,1fr) 54px;padding:6px;gap:6px}#chart-context-inspector input[type=range]{height:clamp(145px,29vh,220px)}}
+@media print{#chart-context-inspector{display:none!important}}
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -6546,6 +6573,11 @@ function toggleHeaderDetails() {
       updateActiveSlotUI();
       drawVitalsChart();
       saveState();
+      const inspector = document.getElementById('chart-context-inspector');
+      if (inspector && !inspector.classList.contains('hidden')) {
+        chartInspectorSlotIndex = idx;
+        renderChartInspector();
+      }
     }
 
     // Chọn một giờ bất kỳ: tạo một cột thời gian thực tại đúng phút đó nếu chưa có.
@@ -8280,6 +8312,73 @@ function toggleHeaderDetails() {
       drawVitalsChart();
     }
 
+
+    // Contextual Inspector: một vertical slider dùng chung cho mọi thông số tại mốc đang chọn.
+    let chartInspectorSlotIndex = null;
+    let chartInspectorActiveKey = 'sbp';
+    const CHART_INSPECTOR_FIELDS = [
+      {group:'SINH HIỆU',items:[
+        ['sbp','HA tâm thu','mmHg',0,250,1],['dbp','HA tâm trương','mmHg',0,180,1],['hatb','HATB','mmHg',0,220,1],
+        ['hr','Mạch','lần/phút',0,250,1],['spo2','SpO₂','%',0,100,1],['etco2','EtCO₂','mmHg',0,100,1]
+      ]},
+      {group:'CHỈ SỐ BỔ SUNG',items:[
+        ['rso2','rSO₂','%',0,100,1],['cvp','CVP','mmHg',-10,40,1],['temperature','Nhiệt độ','°C',25,45,.1]
+      ]},
+      {group:'MÁY THỞ',items:[
+        ['vt','Vt','mL',0,1500,10],['rr','f','lần/phút',0,80,1],['pi','Pi','cmH₂O',0,50,1],
+        ['peep','PEEP','cmH₂O',0,30,1],['fio2','FiO₂','%',21,100,1]
+      ]}
+    ];
+    function chartInspectorField(key){for(const group of CHART_INSPECTOR_FIELDS){const f=group.items.find(x=>x[0]===key);if(f)return f;}return null;}
+    function ensureChartInspector(){
+      let panel=document.getElementById('chart-context-inspector');if(panel)return panel;
+      panel=document.createElement('aside');panel.id='chart-context-inspector';panel.className='hidden';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Điều chỉnh chỉ số tại mốc biểu đồ');
+      panel.innerHTML=`<div class="ci-head"><span>ĐIỀU CHỈNH TẠI MỐC</span><span class="ci-time" id="ci-time"></span><button type="button" class="ci-close" aria-label="Đóng">×</button></div><div class="ci-body"><div class="ci-list" id="ci-list"></div><div class="ci-slider-wrap"><div class="ci-slider-name" id="ci-slider-name">HA tâm thu</div><input id="ci-slider" type="range" min="0" max="250" step="1" value="0" orient="vertical" aria-label="Thanh điều chỉnh chỉ số"><div class="ci-slider-value" id="ci-slider-value">--</div><div class="ci-hint" id="ci-slider-hint">Vuốt để chỉnh</div></div></div>`;
+      document.body.appendChild(panel);
+      panel.querySelector('.ci-close').addEventListener('click',closeChartInspector);
+      panel.addEventListener('pointerdown',e=>e.stopPropagation());
+      panel.querySelector('#ci-list').addEventListener('click',e=>{const row=e.target.closest('[data-ci-key]');if(row)selectChartInspectorField(row.dataset.ciKey);});
+      panel.querySelector('#ci-slider').addEventListener('input',e=>{
+        const idx=chartInspectorSlotIndex,field=chartInspectorField(chartInspectorActiveKey);if(idx==null||!field)return;
+        const value=Number(e.target.value);state.slots[idx][chartInspectorActiveKey]=value;
+        panel.querySelector('#ci-slider-value').textContent=String(value)+(field[2]?' '+field[2]:'');
+        const val=panel.querySelector(`[data-ci-key="${chartInspectorActiveKey}"] .ci-val`);if(val)val.textContent=String(value);
+        if(state.activeSlotIndex===idx)updateActiveSlotUI();
+        drawVitalsChart();saveState();
+      });
+      panel.querySelector('#ci-list').addEventListener('change',e=>{
+        if(!e.target.matches('[data-ci-mode]'))return;const idx=chartInspectorSlotIndex;if(idx==null)return;
+        const mode=e.target.value;state.slots[idx].ventMode=mode;
+        if(mode==='S'||mode==='M'){state.slots[idx].vt=null;state.slots[idx].pi=null;state.slots[idx].peep=null;}
+        if(state.activeSlotIndex===idx)updateActiveSlotUI();drawVitalsChart();saveState();renderChartInspector();
+      });
+      document.addEventListener('pointerdown',e=>{if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&!e.target.closest('#vitals-canvas'))closeChartInspector();});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))closeChartInspector();});
+      return panel;
+    }
+    function renderChartInspector(){
+      const panel=ensureChartInspector(),slot=state.slots[chartInspectorSlotIndex];if(!slot)return;
+      panel.querySelector('#ci-time').textContent=getSlotTimeLabel(chartInspectorSlotIndex);
+      panel.querySelector('#ci-list').innerHTML=CHART_INSPECTOR_FIELDS.map(group=>`<section class="ci-group"><div class="ci-group-title">${group.group}</div>${group.items.map(f=>`<button type="button" class="ci-row ${chartInspectorActiveKey===f[0]?'active':''}" data-ci-key="${f[0]}"><span>${f[1]}</span><span class="ci-val">${slot[f[0]]==null||slot[f[0]]===''?'--':slot[f[0]]}</span></button>`).join('')}${group.group==='MÁY THỞ'?`<div class="ci-row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span>Chế độ thở</span><span class="ci-val">${slot.ventMode||'--'}</span></div><select class="ci-mode" data-ci-mode aria-label="Chế độ thở"><option value="">-- Chọn --</option><option value="S" ${slot.ventMode==='S'?'selected':''}>S · Tự thở</option><option value="M" ${slot.ventMode==='M'?'selected':''}>M · Bóp tay</option><option value="A" ${slot.ventMode==='A'?'selected':''}>A · Hỗ trợ</option><option value="C" ${slot.ventMode==='C'?'selected':''}>C · Kiểm soát</option></select></div>`:''}</section>`).join('');
+      selectChartInspectorField(chartInspectorActiveKey,false);
+    }
+    function selectChartInspectorField(key,rerender=true){
+      const field=chartInspectorField(key),panel=ensureChartInspector(),slot=state.slots[chartInspectorSlotIndex];if(!field||!slot)return;
+      chartInspectorActiveKey=key;if(rerender){panel.querySelectorAll('.ci-row[data-ci-key]').forEach(row=>row.classList.toggle('active',row.dataset.ciKey===key));}
+      const slider=panel.querySelector('#ci-slider'),value=slot[key];slider.min=field[3];slider.max=field[4];slider.step=field[5];slider.value=value==null||value===''?field[3]:Math.max(field[3],Math.min(field[4],Number(value)));
+      const restrictive=['S','M'].includes(String(slot.ventMode||'').toUpperCase())&&['vt','pi','peep'].includes(key);slider.disabled=restrictive;
+      panel.querySelector('#ci-slider-name').textContent=field[1];panel.querySelector('#ci-slider-value').textContent=value==null||value===''?'--':`${value} ${field[2]}`;panel.querySelector('#ci-slider-hint').textContent=restrictive?'Không áp dụng ở chế độ thở này':`${field[3]}–${field[4]} ${field[2]}`;
+    }
+    function openChartInspector(slotIndex){
+      const idx=Number(slotIndex);if(!state.slots[idx]||document.body.classList.contains('admin-details-open'))return;
+      chartInspectorSlotIndex=idx;selectedChartSlotIndex=idx;selectedChartEventId=null;selectedChartMacSlotIndex=null;
+      selectSlot(idx);chartInspectorActiveKey=CHART_INSPECTOR_FIELDS[0].items[0][0];
+      const panel=ensureChartInspector(),card=document.getElementById('chart-workspace-card');
+      if(isChartFullscreenActive()&&card)card.appendChild(panel);else if(panel.parentElement!==document.body)document.body.appendChild(panel);
+      panel.classList.remove('hidden');renderChartInspector();
+    }
+    function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)panel.classList.add('hidden');chartInspectorSlotIndex=null;}
+
     function initCanvasInteractions() {
       const canvas = document.getElementById('vitals-canvas');
       let lastTapAt = 0;
@@ -8434,10 +8533,11 @@ function toggleHeaderDetails() {
       });
       canvas.addEventListener('pointerleave', () => modeTooltip?.classList.add('hidden'));
       canvas.addEventListener('click', (e) => {
+        if (longPressFired) { longPressFired = false; return; }
         const modeIdx=getVentModeSlotFromEvent(e);
         if(modeIdx!==null){
           selectedChartSlotIndex=modeIdx; selectedChartEventId=null; selectedChartMacSlotIndex=null;
-          selectSlot(modeIdx); canvas.focus({preventScroll:true});
+          selectSlot(modeIdx); openChartInspector(modeIdx); canvas.focus({preventScroll:true});
           if (modeTooltip) {
             modeTooltip.textContent = `${getSlotTimeLabel(modeIdx)} · ${ventModeSummary(state.slots[modeIdx])}`;
             modeTooltip.style.left = '8px'; modeTooltip.style.top = '8px';
@@ -8452,6 +8552,7 @@ function toggleHeaderDetails() {
           selectedChartEventId = null;
           selectedChartSlotIndex = gasIdx;
           selectSlot(gasIdx);
+          openChartInspector(gasIdx);
           drawVitalsChart();
           canvas.focus({ preventScroll:true });
           return;
@@ -8463,6 +8564,7 @@ function toggleHeaderDetails() {
         const idx = markerIdx !== null ? markerIdx : (hitEvent ? findClosestSlotIndexForTime(hitEvent.time, false) : getSlotFromEvent(e));
         selectedChartSlotIndex = idx;
         selectSlot(idx);
+        openChartInspector(idx);
         if (hitEvent) showToast(`Đã chọn mốc “${hitEvent.label}” · nhấn Delete để xóa`);
         canvas.focus({ preventScroll: true });
       });
