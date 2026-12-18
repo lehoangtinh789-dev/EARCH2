@@ -1034,48 +1034,30 @@
   #app-workspace > nav button span:last-child { font-size:9px !important; line-height:1.1 !important; }
 }
 
-/* iPhone portrait: keep IBP toggle, copy-previous and time-step controls on one row. */
+/* Thanh mốc đang chọn và bước nhảy luôn nằm cùng một hàng; iPhone tự co gọn. */
+#active-slot-navigation {
+  display:flex;
+  flex-wrap:nowrap;
+  min-width:0;
+  width:100%;
+}
+#active-slot-navigation #active-slot-step-controls {
+  margin-left:auto;
+  flex:0 1 auto;
+  min-width:0;
+}
 @media screen and (max-width: 480px) and (orientation: portrait) {
-  #active-slot-quick-controls {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 6px !important;
-    align-items: stretch !important;
-  }
-  #active-slot-quick-controls > label {
-    flex: 0 0 auto;
-    min-width: 54px;
-    padding-left: 5px !important;
-    padding-right: 5px !important;
-  }
-  #active-slot-quick-controls .quick-clone-btn {
-    flex: 1 1 0;
-    min-width: 0 !important;
-    padding-left: 5px !important;
-    padding-right: 5px !important;
-    font-size: 10px !important;
-    line-height: 1.15 !important;
-    white-space: normal !important;
-  }
-  #active-slot-quick-controls .quick-clone-btn span:last-child {
-    text-align: center;
-  }
-  #active-slot-step-controls {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 48%;
-  }
-  #active-slot-step-controls select {
-    width: 43px;
-    min-width: 0;
-    padding-left: 4px !important;
-    padding-right: 2px !important;
-  }
-  #active-slot-step-controls button {
-    padding-left: 6px !important;
-    padding-right: 6px !important;
-    font-size: 10px !important;
-  }
+  #active-slot-toolbar { padding:6px !important; }
+  #active-slot-toolbar > .flex.flex-col { gap:5px !important; }
+  #active-slot-navigation { gap:3px !important; align-items:center !important; }
+  #active-slot-navigation > span { font-size:8px !important; white-space:nowrap; flex:0 0 auto; letter-spacing:-.25px; }
+  #active-slot-navigation > div { gap:2px !important; min-width:0; flex:0 1 auto; }
+  #active-slot-label { width:58px !important; min-width:0 !important; padding:3px 0 !important; font-size:10px !important; }
+  #active-slot-date { width:76px !important; max-width:none !important; min-width:0 !important; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-navigation > button { flex:0 0 18px; width:18px; min-width:18px; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-navigation #active-slot-step-controls { margin-left:auto; flex:0 1 auto; max-width:42%; min-width:0; }
+  #active-slot-step-controls select { width:28px; min-width:0; padding:3px 0 !important; font-size:8px !important; }
+  #active-slot-step-controls button { min-width:0; padding:3px 2px !important; font-size:7px !important; line-height:1.1 !important; letter-spacing:-.3px; }
 }
 
 
@@ -2848,6 +2830,17 @@
       color:#475569 !important;
     }
 
+
+#chart-context-inspector .ci-med-dropdown{border:1px solid rgba(255,255,255,.9);border-radius:8px;background:linear-gradient(110deg,#dbeafe,#f3e8ff);box-shadow:0 2px 6px rgba(0,0,0,.10);overflow:hidden}
+#chart-context-inspector .ci-med-dropdown>summary{min-height:29px;padding:5px 7px;display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;color:#334155;font-size:8px;font-weight:900;letter-spacing:.2px;touch-action:manipulation}
+#chart-context-inspector .ci-med-dropdown>summary::-webkit-details-marker{display:none}
+#chart-context-inspector .ci-med-count{margin-left:auto;min-width:17px;height:17px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(255,255,255,.8);font-size:9px}
+#chart-context-inspector .ci-med-chevron{font-size:12px;transition:transform .15s ease}
+#chart-context-inspector .ci-med-dropdown[open] .ci-med-chevron{transform:rotate(180deg)}
+#chart-context-inspector .ci-med-options{padding:2px 5px 5px;border-top:1px solid rgba(255,255,255,.8)}
+#chart-context-inspector .ci-med-options .ci-row{margin:3px 0}
+body.light-mode #chart-context-inspector .ci-med-dropdown{background:linear-gradient(110deg,#eff6ff,#f5f3ff 55%,#fff1f2);border-color:#cbd5e1}
+body.light-mode #chart-context-inspector .ci-med-dropdown>summary{color:#1e293b}
 </style>
 
 <style id="pastel-clinical-notes-fields">
@@ -2914,7 +2907,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       display:block;
     }
     #fullscreen-inputs-dropdown #active-slot-quick-controls { flex-wrap:wrap; }
-</style>\n</head>
+</style>
+</head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
   <!-- ===================================================================== -->
@@ -3410,9 +3404,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 </div>
                 <button onclick="selectPrevSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">◀</button>
                 <button onclick="selectNextSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">▶</button>
-              </div>
-
-              <div id="active-slot-step-row" class="flex items-center gap-2 min-w-0 w-full">
+              
                 <div id="active-slot-step-controls" class="inline-flex shrink-0 items-center bg-slate-800 border border-slate-600 rounded-xl overflow-hidden">
                   <select id="time-step-select" onchange="changeTimeStep(this.value)" title="Chọn bước nhảy thời gian (phút)"
                     class="bg-slate-900 text-amber-300 font-mono text-xs font-bold px-2 py-1.5 border-r border-slate-700 focus:outline-none cursor-pointer">
@@ -3447,6 +3439,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   </button>
                 </div>
               </div>
+
+
             </div>
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
@@ -8388,7 +8382,22 @@ function toggleHeaderDetails() {
     function renderChartInspector(){
       const panel=ensureChartInspector(),slot=state.slots[chartInspectorSlotIndex];if(!slot)return;
       panel.querySelector('#ci-time').textContent=getSlotTimeLabel(chartInspectorSlotIndex);
-      panel.querySelector('#ci-list').innerHTML=CHART_INSPECTOR_FIELDS.map(group=>`<section class="ci-group"><div class="ci-group-title">${group.group}</div>${group.items.map(f=>`<button type="button" class="ci-row ${chartInspectorActiveKey===f[0]?'active':''}" data-ci-key="${f[0]}"><span>${f[1]}</span><span class="ci-val">${slot[f[0]]==null||slot[f[0]]===''?'--':slot[f[0]]}</span></button>`).join('')}${group.group==='MÁY THỞ'?`<div class="ci-row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span>Chế độ thở</span><span class="ci-val">${slot.ventMode||'--'}</span></div><select class="ci-mode" data-ci-mode aria-label="Chế độ thở"><option value="">-- Chọn --</option><option value="S" ${slot.ventMode==='S'?'selected':''}>S · Tự thở</option><option value="M" ${slot.ventMode==='M'?'selected':''}>M · Bóp tay</option><option value="A" ${slot.ventMode==='A'?'selected':''}>A · Hỗ trợ</option><option value="C" ${slot.ventMode==='C'?'selected':''}>C · Kiểm soát</option></select></div>`:''}</section>`).join('');
+      const vitalGroupsHtml=CHART_INSPECTOR_FIELDS.map(group=>`<section class="ci-group"><div class="ci-group-title">${group.group}</div>${group.items.map(f=>`<button type="button" class="ci-row ${chartInspectorActiveKey===f[0]?'active':''}" data-ci-key="${f[0]}"><span>${f[1]}</span><span class="ci-val">${slot[f[0]]==null||slot[f[0]]===''?'--':slot[f[0]]}</span></button>`).join('')}${group.group==='MÁY THỞ'?`<div class="ci-row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span>Chế độ thở</span><span class="ci-val">${slot.ventMode||'--'}</span></div><select class="ci-mode" data-ci-mode aria-label="Chế độ thở"><option value="">-- Chọn --</option><option value="S" ${slot.ventMode==='S'?'selected':''}>S · Tự thở</option><option value="M" ${slot.ventMode==='M'?'selected':''}>M · Bóp tay</option><option value="A" ${slot.ventMode==='A'?'selected':''}>A · Hỗ trợ</option><option value="C" ${slot.ventMode==='C'?'selected':''}>C · Kiểm soát</option></select></div>`:''}</section>`).join('');
+      const slotParts=getSlotDateTimeParts(chartInspectorSlotIndex);
+      const slotAt=getLocalDateTime(slotParts.date,slotParts.time)?.getTime();
+      const bolusAtSlot=(state.bolusLogs||[]).filter(log=>getMedicationRecordTimestamp(log,'time','date')===slotAt);
+      const infusionsAtSlot=(state.infusions||[]).filter(inf=>{
+        const start=getMedicationRecordTimestamp(inf,'startTime','startDate');
+        const end=inf.endTime?getMedicationRecordTimestamp(inf,'endTime','endDate'):Infinity;
+        return Number.isFinite(slotAt)&&start<=slotAt&&slotAt<=end;
+      });
+      const medRows=[
+        ...bolusAtSlot.map(log=>`<div class="ci-row" style="cursor:default"><span>${escapeHtmlAttr(log.name||'Thuốc bolus')}</span><span class="ci-val">${escapeHtmlAttr(String(log.amount??'--'))} ${escapeHtmlAttr(log.unit||'')}</span></div>`),
+        ...infusionsAtSlot.map(inf=>`<div class="ci-row" style="cursor:default"><span>${escapeHtmlAttr(inf.drug||'BTĐ')}</span><span class="ci-val">${escapeHtmlAttr(String(inf.rate??'--'))}</span></div>`)
+      ].join('');
+      const medicationCount=bolusAtSlot.length+infusionsAtSlot.length;
+      const medicationHtml=`<section class="ci-group ci-med-group"><details class="ci-med-dropdown"><summary><span>THUỐC BOLUS / BTĐ</span><span class="ci-med-count">${medicationCount}</span><span class="ci-med-chevron">▾</span></summary><div class="ci-med-options">${medRows||'<div class="ci-row" style="cursor:default;justify-content:center;color:#64748b">Không có thuốc tại mốc này</div>'}</div></details></section>`;
+      panel.querySelector('#ci-list').innerHTML=vitalGroupsHtml+medicationHtml;
       selectChartInspectorField(chartInspectorActiveKey,false);
     }
     function selectChartInspectorField(key,rerender=true){
