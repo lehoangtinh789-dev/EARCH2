@@ -2034,8 +2034,14 @@
       background:#fff !important; border-color:#dbe4ee !important;
       box-shadow:0 10px 26px rgba(15,23,42,.16) !important;
     }
-    #fullscreen-inputs-dropdown .vital-quick-options button {
-      color:#334155 !important; background:#f8fafc !important; border-color:#cbd5e1 !important;
+    #fullscreen-inputs-dropdown .vital-quick-options button,
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) .vital-quick-options button {
+      display:inline-flex !important; align-items:center !important; justify-content:center !important;
+      min-width:34px !important; min-height:30px !important; padding:5px 8px !important;
+      color:#1e293b !important; -webkit-text-fill-color:#1e293b !important;
+      background:#f8fafc !important; border:1px solid #cbd5e1 !important;
+      font:800 12px/1.1 'Inter',sans-serif !important; opacity:1 !important; visibility:visible !important;
+      text-indent:0 !important; text-shadow:none !important;
     }
     #additional-vitals-fields { gap:9px !important; }
     #additional-vitals-fields > div { padding:9px 10px !important; }
@@ -3029,11 +3035,15 @@ body.light-mode #clinical-history:focus {
 
 @keyframes ciSlideFadeIn{from{opacity:0;translate:14px 0}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#chart-context-inspector.ci-entering{animation-duration:1ms}}
-#chart-context-inspector .ci-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 7px;background:linear-gradient(105deg,#dbeafe 0%,#ede9fe 48%,#fce7f3 100%);color:#1e293b;border-bottom:1px solid #fff;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#chart-context-inspector .ci-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:34px;padding:6px 7px;background:linear-gradient(105deg,#dbeafe 0%,#ede9fe 48%,#fce7f3 100%);color:#1e293b;border-bottom:1px solid #fff;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #chart-context-inspector .ci-head:active{cursor:grabbing}
 #chart-context-inspector .ci-time{font:700 11px 'JetBrains Mono',monospace;color:#334155;white-space:nowrap}
 #chart-context-inspector .ci-close{flex:0 0 22px;width:22px;height:22px;min-height:22px;padding:0;border:1px solid #fff;border-radius:8px;background:linear-gradient(145deg,#fff,#e2e8f0);color:#334155;font-size:16px;line-height:1;box-shadow:0 2px 6px #0f172a25}
 #chart-context-inspector .ci-body{display:grid;grid-template-columns:minmax(0,1fr) 43px;gap:5px;min-height:0;padding:5px;overflow:hidden}
+#chart-context-inspector.ci-collapsed{width:max-content;max-width:min(224px,calc(100vw - 14px));max-height:none}
+#chart-context-inspector.ci-collapsed .ci-body{display:none!important}
+#chart-context-inspector.ci-head{cursor:pointer}
+#chart-context-inspector .ci-head:focus-visible{outline:2px solid #38bdf8;outline-offset:-2px}
 #chart-context-inspector .ci-list{min-width:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
 #chart-context-inspector .ci-group{margin:0 0 5px}
 #chart-context-inspector .ci-group-title{padding:3px 5px;margin-bottom:3px;border:1px solid rgba(255,255,255,.85);border-radius:7px;background:linear-gradient(100deg,#dbeafe,#f3e8ff);color:#334155;font-size:8px;font-weight:900;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
@@ -3069,6 +3079,66 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #dose-modal.hidden { display:none !important; }
 </style>
+
+<style id="unified-button-hover-system">
+  /* Hover thống nhất: chỉ kích hoạt khi thiết bị thực sự có chuột */
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    summary {
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease,
+                  border-color .18s ease, background-color .18s ease, color .18s ease;
+    }
+    button:not(:disabled):hover,
+    [role="button"]:not([aria-disabled="true"]):hover,
+    summary:hover {
+      filter: brightness(1.08) saturate(1.06);
+      transform: translateY(-1px) scale(1.025);
+      box-shadow: 0 5px 14px rgba(15,23,42,.18);
+      z-index: 2;
+    }
+    /* Các nút trong hộp thao tác nhanh có phản hồi rõ hơn nhưng không đổi kích thước bố cục */
+    #chart-quick-actions button:not(:disabled):hover {
+      background-image: linear-gradient(135deg,
+        color-mix(in srgb, currentColor 13%, transparent),
+        color-mix(in srgb, currentColor 4%, transparent));
+      border-color: currentColor !important;
+      box-shadow: 0 4px 13px rgba(14,165,233,.16);
+      transform: translateY(-1px) scale(1.035);
+    }
+    /* Nút điều hướng và nút chính được nhấn nổi nhẹ hơn */
+    #app-workspace > nav button:hover,
+    #app-workspace > header button:hover,
+    #active-slot-quick-controls button:hover {
+      box-shadow: 0 5px 16px rgba(14,165,233,.18);
+    }
+    button:disabled:hover,
+    [aria-disabled="true"]:hover { transform:none; filter:none; box-shadow:none; }
+  }
+  /* Phản hồi nhấn ngắn, áp dụng cả màn hình cảm ứng */
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  summary:active {
+    transform: scale(.97);
+    filter: brightness(.96);
+    transition-duration: .08s;
+  }
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid rgba(56,189,248,.8);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, [role="button"], summary { transition:none !important; }
+    button:hover, [role="button"]:hover, summary:hover,
+    button:active, [role="button"]:active, summary:active { transform:none !important; }
+  }
+  @media print {
+    button, [role="button"], summary { box-shadow:none !important; filter:none !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -8545,6 +8615,7 @@ let adminDetailsCloseTimer = null;
     function openChartColumnMenu(slotIndex, clientX, clientY) {
       const idx = Number(slotIndex);
       if (!state.slots[idx] || document.body.classList.contains('admin-details-open')) return;
+      closeChartInspector(true);
       chartContextSlotIndex = idx;
       selectedChartSlotIndex = idx;
       selectedChartEventId = null;
@@ -8573,9 +8644,10 @@ let adminDetailsCloseTimer = null;
       menu.style.visibility = 'visible';
     }
 
-    function closeChartColumnMenu() {
+    function closeChartColumnMenu(immediate=false) {
       const menu = document.getElementById('chart-column-context-menu');
-      if (menu && !menu.classList.contains('hidden') && !menu.classList.contains('ctx-exiting')) {
+      if(immediate&&menu){menu.classList.add('hidden');menu.classList.remove('ctx-entering','ctx-exiting');}
+      else if (menu && !menu.classList.contains('hidden') && !menu.classList.contains('ctx-exiting')) {
         menu.classList.remove('ctx-entering');
         menu.classList.add('ctx-exiting');
         menu.addEventListener('animationend', e => {
@@ -8610,18 +8682,32 @@ let adminDetailsCloseTimer = null;
     function ensureChartInspector(){
       let panel=document.getElementById('chart-context-inspector');if(panel)return panel;
       panel=document.createElement('aside');panel.id='chart-context-inspector';panel.className='hidden';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Điều chỉnh chỉ số tại mốc biểu đồ');
-      panel.innerHTML=`<div class="ci-head"><span>ĐIỀU CHỈNH TẠI MỐC</span><span class="ci-time" id="ci-time"></span><button type="button" class="ci-close" aria-label="Đóng">×</button></div><div class="ci-body"><div class="ci-list" id="ci-list"></div><div class="ci-slider-wrap"><div class="ci-slider-name" id="ci-slider-name">HA tâm thu</div><input id="ci-slider" type="range" min="0" max="250" step="1" value="0" orient="vertical" aria-label="Thanh điều chỉnh chỉ số"><div class="ci-slider-value" id="ci-slider-value">--</div><div class="ci-hint" id="ci-slider-hint">Vuốt để chỉnh</div></div></div>`;
+      panel.innerHTML=`<div class="ci-head" role="button" tabindex="0" aria-expanded="true" aria-label="Thu gọn hoặc mở rộng Inspector"><span>ĐIỀU CHỈNH TẠI MỐC</span><span class="ci-time" id="ci-time"></span><button type="button" class="ci-close" aria-label="Đóng">×</button></div><div class="ci-body"><div class="ci-list" id="ci-list"></div><div class="ci-slider-wrap"><div class="ci-slider-name" id="ci-slider-name">HA tâm thu</div><input id="ci-slider" type="range" min="0" max="250" step="1" value="0" orient="vertical" aria-label="Thanh điều chỉnh chỉ số"><div class="ci-slider-value" id="ci-slider-value">--</div><div class="ci-hint" id="ci-slider-hint">Vuốt để chỉnh</div></div></div>`;
       document.body.appendChild(panel);
       panel.querySelector('.ci-close').addEventListener('click',closeChartInspector);
+      const inspectorHead=panel.querySelector('.ci-head');
+      const toggleInspectorCollapsed=()=>{
+        if(suppressInspectorClick)return;
+        const collapsed=panel.classList.toggle('ci-collapsed');
+        inspectorHead.setAttribute('aria-expanded',String(!collapsed));
+        inspectorHead.setAttribute('aria-label',collapsed?'Mở rộng Inspector':'Thu gọn Inspector');
+      };
+      // Head click/touch is handled on pointerup so pointer-capture used for
+      // dragging cannot swallow the tap. A drag moves the panel but never toggles it.
+      inspectorHead.addEventListener('keydown',e=>{
+        if((e.key==='Enter'||e.key===' ')&&!e.target.closest('.ci-close')){
+          e.preventDefault();toggleInspectorCollapsed();
+        }
+      });
       // Có thể kéo panel từ các vùng trống hoặc hàng thông tin; các nút đóng,
       // thanh range và select vẫn giữ thao tác riêng. Chỉ cần còn một phần mép để nắm lại.
       let dragState=null, suppressInspectorClick=false;
-      const isInspectorControl = target => !!target.closest('.ci-close, input, select, textarea, [contenteditable="true"]');
+      const isInspectorControl = target => !!target.closest('.ci-close, .ci-row[data-ci-key], input, select, textarea, [contenteditable="true"]');
       panel.addEventListener('pointerdown',e=>{
         if(e.button!==undefined && e.button!==0)return;
         if(isInspectorControl(e.target))return;
         const rect=panel.getBoundingClientRect();
-        dragState={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false};
+        dragState={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false,fromHead:!!e.target.closest('.ci-head')};
         panel.style.right='auto';panel.style.bottom='auto';panel.style.left=`${rect.left}px`;panel.style.top=`${rect.top}px`;panel.style.transform='none';
         try{panel.setPointerCapture(e.pointerId);}catch(_){}
         e.stopPropagation();
@@ -8641,7 +8727,15 @@ let adminDetailsCloseTimer = null;
       });
       const stopPanelDrag=e=>{
         if(!dragState|| (e&&dragState.id!==e.pointerId))return;
-        suppressInspectorClick=dragState.moved;dragState=null;
+        const finished=dragState;
+        dragState=null;
+        if(finished.fromHead && !finished.moved){
+          // Toggle exactly once for mouse click, pen tap, or touch tap.
+          suppressInspectorClick=false;
+          toggleInspectorCollapsed();
+        }else if(finished.moved){
+          suppressInspectorClick=true;
+        }
       };
       panel.addEventListener('pointerup',stopPanelDrag);panel.addEventListener('pointercancel',stopPanelDrag);
       panel.addEventListener('click',e=>{
@@ -8701,6 +8795,7 @@ let adminDetailsCloseTimer = null;
     }
     function openChartInspector(slotIndex){
       const idx=Number(slotIndex);if(!state.slots[idx]||document.body.classList.contains('admin-details-open'))return;
+      closeChartColumnMenu(true);
       const panel=ensureChartInspector();
       cancelUiExit(panel);
       const wasOpen=!panel.classList.contains('hidden');
@@ -8726,7 +8821,11 @@ let adminDetailsCloseTimer = null;
         }
       }
     }
-    function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)animateUiExit(panel);chartInspectorSlotIndex=null;}
+    function closeChartInspector(immediate=false){
+      const panel=document.getElementById('chart-context-inspector');
+      if(panel){if(immediate){cancelUiExit(panel);panel.classList.add('hidden');panel.classList.remove('ci-entering','ci-exiting');}else animateUiExit(panel);}
+      chartInspectorSlotIndex=null;
+    }
 
     function initCanvasInteractions() {
       const canvas = document.getElementById('vitals-canvas');
@@ -11706,9 +11805,14 @@ let adminDetailsCloseTimer = null;
       function placeQuickMenu(details) {
         const summary = details.querySelector(':scope > summary');
         const menu = details.querySelector(':scope > .vital-quick-options') ||
-          Array.from(document.body.children).find(el => el.dataset.quickMenuOwner === details.dataset.quickMenuId);
+          document.querySelector(`[data-quick-menu-owner="${details.dataset.quickMenuId}"]`);
         if (!summary || !menu || !details.open) return;
-        if (menu.parentElement !== document.body) document.body.appendChild(menu);
+        // Khi biểu đồ ở fullscreen, menu phải nằm bên trong fullscreen element;
+        // phần tử được portal ra body sẽ nằm ngoài cây hiển thị của trình duyệt.
+        const fullscreenHost = document.fullscreenElement ||
+          document.querySelector('#chart-workspace-card.chart-fullscreen-fallback');
+        const portalHost = fullscreenHost || document.body;
+        if (menu.parentElement !== portalHost) portalHost.appendChild(menu);
         menu.classList.add('vital-menu-viewport');
         const rect = summary.getBoundingClientRect();
         const vv = window.visualViewport;
@@ -11743,7 +11847,7 @@ let adminDetailsCloseTimer = null;
         menu.style.visibility = 'visible';
       }
       function restoreQuickMenu(details) {
-        const menu = Array.from(document.body.children).find(el => el.dataset.quickMenuOwner === details.dataset.quickMenuId);
+        const menu = document.querySelector(`[data-quick-menu-owner="${details.dataset.quickMenuId}"]`);
         if (!menu) return;
         menu.classList.remove('vital-menu-viewport');
         menu.removeAttribute('style');
@@ -11778,9 +11882,7 @@ let adminDetailsCloseTimer = null;
       // (do menu được chuyển lên body), chỉ đóng khi chạm thật sự ra ngoài cả hai.
       document.addEventListener('pointerdown', event => {
         for (const details of Array.from(openedMenus)) {
-          const menu = Array.from(document.body.children).find(
-            el => el.dataset.quickMenuOwner === details.dataset.quickMenuId
-          );
+          const menu = document.querySelector(`[data-quick-menu-owner="${details.dataset.quickMenuId}"]`);
           const target = event.target;
           if (details.contains(target) || (menu && menu.contains(target))) continue;
           details.open = false;
