@@ -921,7 +921,7 @@
 
 
     @media screen and (max-width: 480px) and (orientation: portrait) {
-      #additional-vitals-fields { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:6px !important; }
+      #additional-vitals-fields { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:6px !important; }
       #additional-vitals-fields > div { min-width:0; padding:6px 3px !important; }
       #additional-vitals-fields label { font-size:9px !important; white-space:nowrap; }
       #additional-vitals-fields input { min-width:0; font-size:14px !important; }
@@ -1431,26 +1431,95 @@
       -webkit-user-select:text; user-select:text;
     }
 
+    @keyframes chartContextFadeIn {
+      from { opacity:0; transform:translate3d(0,7px,0) scale(.985); }
+      to   { opacity:1; transform:translate3d(0,0,0) scale(1); }
+    }
+    @keyframes chartContextFadeOut {
+      from { opacity:1; transform:translate3d(0,0,0) scale(1); }
+      to   { opacity:0; transform:translate3d(0,5px,0) scale(.988); }
+    }
     #chart-column-context-menu {
       position:fixed; z-index:2147483600; width:min(286px,calc(100vw - 16px));
-      padding:10px; border:1px solid #475569; border-radius:12px;
-      background:#0f172a; color:#e2e8f0; box-shadow:0 14px 36px rgba(0,0,0,.38);
+      padding:10px; border:1.5px solid rgba(255,255,255,.96); border-radius:14px;
+      background:linear-gradient(145deg,rgba(30,41,59,.98) 0%,rgba(51,65,85,.96) 52%,rgba(30,41,59,.98) 100%);
+      color:#e2e8f0; box-shadow:0 12px 30px rgba(0,0,0,.30),0 0 0 1px rgba(255,255,255,.10);
       font:12px 'Inter',sans-serif; touch-action:manipulation;
+      transform-origin:top left; will-change:opacity,transform;
     }
     #chart-column-context-menu.hidden { display:none !important; }
-    .chart-context-title { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:800; margin-bottom:8px; }
-    #chart-context-time { color:#fbbf24; font:700 11px 'JetBrains Mono',monospace; white-space:nowrap; }
-    .chart-context-scope-label { display:block; margin:0 0 4px; color:#94a3b8; font-size:10px; font-weight:700; }
-    #chart-context-scope { width:100%; min-height:34px; padding:5px 7px; border:1px solid #475569; border-radius:7px; background:#1e293b; color:inherit; font-size:11px; }
-    .chart-context-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:9px; }
-    .chart-context-actions button { min-width:0; min-height:36px; padding:5px 3px; border:1px solid #64748b; border-radius:7px; background:#1e293b; color:#f8fafc; font-size:11px; font-weight:800; }
+    #chart-column-context-menu.ctx-entering { animation:chartContextFadeIn 190ms cubic-bezier(.2,.75,.25,1) both; }
+    #chart-column-context-menu.ctx-exiting { animation:chartContextFadeOut 160ms ease-in both; pointer-events:none; }
+    .chart-context-title {
+      display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:800;
+      margin-bottom:8px; padding:8px 9px; border:1px solid rgba(255,255,255,.92); border-radius:9px;
+      background:linear-gradient(110deg,rgba(99,102,241,.22),rgba(56,189,248,.16),rgba(167,139,250,.20));
+      box-shadow:0 3px 10px rgba(0,0,0,.13);
+    }
+    #chart-context-time { color:#fde68a; font:700 11px 'JetBrains Mono',monospace; white-space:nowrap; }
+    .chart-context-scope-label {
+      display:block; margin:0 0 4px; padding:5px 8px; color:#cbd5e1; font-size:10px; font-weight:700;
+      border:1px solid rgba(255,255,255,.78); border-radius:8px 8px 0 0;
+      background:linear-gradient(100deg,rgba(20,184,166,.18),rgba(56,189,248,.16));
+    }
+    #chart-context-scope {
+      width:100%; min-height:34px; padding:5px 7px; border:1px solid rgba(255,255,255,.92);
+      border-radius:0 0 8px 8px; background:linear-gradient(110deg,rgba(15,118,110,.22),rgba(30,64,175,.20));
+      color:inherit; font-size:11px; box-shadow:0 3px 9px rgba(0,0,0,.12);
+    }
+    .chart-context-actions {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:9px;
+      padding:7px; border:1px solid rgba(255,255,255,.92); border-radius:10px;
+      background:linear-gradient(115deg,rgba(244,114,182,.13),rgba(129,140,248,.16),rgba(45,212,191,.13));
+      box-shadow:0 4px 12px rgba(0,0,0,.14);
+    }
+    .chart-context-actions button {
+      min-width:0; min-height:36px; padding:5px 3px; border:1px solid rgba(255,255,255,.9);
+      border-radius:7px; background:linear-gradient(145deg,rgba(148,163,184,.22),rgba(71,85,105,.34));
+      color:#f8fafc; font-size:11px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.14);
+      transition:filter .14s ease,transform .14s ease;
+    }
+    .chart-context-actions button:active { transform:scale(.97); filter:brightness(1.12); }
     .chart-context-actions button:disabled { opacity:.35; }
-    .chart-context-actions button[data-action="delete"] { border-color:#be123c; color:#fda4af; }
-    .chart-context-actions button[data-action="cancel"] { color:#cbd5e1; }
-    body.light-mode #chart-column-context-menu { background:#fff; color:#1e293b; border-color:#cbd5e1; box-shadow:0 14px 36px rgba(15,23,42,.2); }
-    body.light-mode #chart-context-scope { background:#f8fafc; color:#1e293b; border-color:#cbd5e1; }
-    body.light-mode .chart-context-actions button { background:#fff; color:#334155; border-color:#cbd5e1; }
-    body.light-mode .chart-context-actions button[data-action="delete"] { color:#be123c; border-color:#fda4af; }
+    .chart-context-actions button[data-action="delete"] {
+      border-color:rgba(255,255,255,.96); color:#fecdd3;
+      background:linear-gradient(145deg,rgba(190,24,93,.30),rgba(127,29,29,.34));
+    }
+    .chart-context-actions button[data-action="cancel"] { color:#e2e8f0; }
+    body.light-mode #chart-column-context-menu {
+      background:linear-gradient(145deg,#f5f3ff 0%,#eff6ff 52%,#f0fdfa 100%);
+      color:#1e293b; border:1.5px solid #fff;
+      box-shadow:0 12px 30px rgba(51,65,85,.20),0 0 0 1px rgba(148,163,184,.20);
+    }
+    body.light-mode .chart-context-title {
+      background:linear-gradient(110deg,#ede9fe 0%,#e0f2fe 55%,#fce7f3 100%);
+      border-color:#fff; box-shadow:0 3px 10px rgba(71,85,105,.10);
+    }
+    body.light-mode #chart-context-time { color:#92400e; }
+    body.light-mode .chart-context-scope-label {
+      color:#334155; border-color:#fff;
+      background:linear-gradient(100deg,#ccfbf1,#dbeafe);
+    }
+    body.light-mode #chart-context-scope {
+      background:linear-gradient(110deg,#ecfdf5,#eff6ff); color:#1e293b;
+      border-color:#fff; box-shadow:0 3px 9px rgba(71,85,105,.10);
+    }
+    body.light-mode .chart-context-actions {
+      border-color:#fff; background:linear-gradient(115deg,#fce7f3,#ede9fe 52%,#ccfbf1);
+      box-shadow:0 4px 12px rgba(71,85,105,.10);
+    }
+    body.light-mode .chart-context-actions button {
+      background:linear-gradient(145deg,#fff,#f1f5f9); color:#334155;
+      border-color:#fff; box-shadow:0 2px 6px rgba(71,85,105,.12);
+    }
+    body.light-mode .chart-context-actions button[data-action="delete"] {
+      color:#9f1239; background:linear-gradient(145deg,#ffe4e6,#fff1f2); border-color:#fff;
+    }
+    body.light-mode .chart-context-actions button[data-action="cancel"] { color:#334155; }
+    @media(prefers-reduced-motion:reduce) {
+      #chart-column-context-menu.ctx-entering,
+      #chart-column-context-menu.ctx-exiting { animation-duration:1ms !important; }
+    }
     @media print { #chart-column-context-menu { display:none !important; } }
 
 
@@ -3635,17 +3704,17 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <div class="mt-2 flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 flex-wrap">
                 <label for="additional-vitals-toggle" class="text-xs font-semibold text-slate-300">Chỉ số bổ sung</label>
-                <span class="text-[11px] text-indigo-300">rSO₂</span><span class="text-[11px] text-orange-300">CVP</span><span class="text-[11px] text-rose-300">Nhiệt độ</span>
+                <span class="text-[11px] text-indigo-300">rSO₂</span><span class="text-[11px] text-orange-300">CVP</span><span class="text-[11px] text-rose-300">Nhiệt độ</span><span class="text-[11px] text-violet-300">BIS</span>
               </div>
               <button type="button" id="additional-vitals-toggle" role="switch" aria-checked="false"
                 onclick="toggleAdditionalVitals()"
                 class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-600 border border-slate-500 transition focus:outline-none focus:ring-2 focus:ring-sky-400"
-                title="Mở/ẩn ô nhập rSO₂, CVP và Nhiệt độ">
+                title="Mở/ẩn ô nhập rSO₂, CVP, Nhiệt độ và BIS">
                 <span id="additional-vitals-toggle-knob" class="inline-block h-4 w-4 translate-x-1 rounded-full bg-white shadow transition"></span>
-                <span class="sr-only">Bật nhập rSO₂ và CVP</span>
+                <span class="sr-only">Bật nhập các chỉ số bổ sung</span>
               </button>
             </div>
-            <div id="additional-vitals-fields" class="hidden mt-2 grid grid-cols-3 gap-2">
+            <div id="additional-vitals-fields" class="hidden mt-2 grid grid-cols-4 gap-2">
               <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
                 <label class="block text-[10px] text-indigo-300 font-bold text-center">rSO₂ (%)</label>
                 <input id="in-rso2" type="number" inputmode="numeric" min="0" max="100" placeholder="65" onchange="saveCurrentSlotVitals()"
@@ -3664,6 +3733,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   <summary aria-label="Mở danh sách chọn nhanh" title="Chọn nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
                   <div class="vital-quick-options"><button type="button" onclick="setQuickVitalValue('in-temperature','35')" aria-label="Chọn Nhiệt độ 35">35</button><button type="button" onclick="setQuickVitalValue('in-temperature','35.5')" aria-label="Chọn Nhiệt độ 35.5">35.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','36')" aria-label="Chọn Nhiệt độ 36">36</button><button type="button" onclick="setQuickVitalValue('in-temperature','36.5')" aria-label="Chọn Nhiệt độ 36.5">36.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','37')" aria-label="Chọn Nhiệt độ 37">37</button><button type="button" onclick="setQuickVitalValue('in-temperature','37.5')" aria-label="Chọn Nhiệt độ 37.5">37.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','38')" aria-label="Chọn Nhiệt độ 38">38</button><button type="button" onclick="setQuickVitalValue('in-temperature','38.5')" aria-label="Chọn Nhiệt độ 38.5">38.5</button><button type="button" onclick="setQuickVitalValue('in-temperature','39')" aria-label="Chọn Nhiệt độ 39">39</button></div>
                 </details>
+              </div>
+              <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+                <label class="block text-[10px] text-violet-300 font-bold text-center">BIS</label>
+                <input id="in-bis" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="50" onchange="saveCurrentSlotVitals()"
+                  class="w-full bg-transparent text-center font-mono text-base font-bold text-white focus:outline-none" />
               </div>
             </div>
 
@@ -5289,6 +5363,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           rso2: null,
           cvp: null,
           temperature: null,
+          bis: null,
           mac: '',
           vt: null,
           rr: null,
@@ -5913,7 +5988,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           const offset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) + step;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
             bpRed:false, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
-            rso2:null, cvp:null, temperature:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
+            rso2:null, cvp:null, temperature:null, bis:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
         }
       }
       let best = 0, bestDiff = Infinity;
@@ -6762,7 +6837,7 @@ let adminDetailsCloseTimer = null;
         const blankSlot = (minuteOffset) => ({
           index: 0, minuteOffset, bpRed: false,
           sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
-          rso2:null, cvp:null, temperature:null, mac:'',
+          rso2:null, cvp:null, temperature:null, bis:null, mac:'',
           vt:null, rr:null, pi:null, peep:null, fio2:null
         });
         const slotsByOffset = new Map();
@@ -7122,7 +7197,7 @@ let adminDetailsCloseTimer = null;
       const accents = {
         'in-sbp':'#e56b78','in-dbp':'#e56b78','in-map':'#d99a35',
         'in-hr':'#159b89','in-spo2':'#319bc4','in-etco2':'#8064c8',
-        'in-rso2':'#7564c8','in-cvp':'#159b89','in-temperature':'#e87532',
+        'in-rso2':'#7564c8','in-cvp':'#159b89','in-temperature':'#e87532','in-bis':'#8b5cf6',
         'in-slot-vt':'#159b89','in-slot-rr':'#159b89','in-slot-pi':'#8064c8',
         'in-slot-peep':'#159b89','in-slot-fio2':'#e87532'
       };
@@ -7199,6 +7274,11 @@ let adminDetailsCloseTimer = null;
       if (forceOpen === null) saveState();
     }
 
+    function ensureBisSlotCompatibility() {
+      if (!Array.isArray(state.slots)) return;
+      state.slots.forEach(slot => { if (!Object.prototype.hasOwnProperty.call(slot, 'bis')) slot.bis = null; });
+    }
+
     function formatAdditionalVital(value) {
       return value === null || value === undefined || value === '' || Number.isNaN(Number(value))
         ? '—'
@@ -7229,7 +7309,8 @@ let adminDetailsCloseTimer = null;
       const hasRso2 = state.slots.some(s => s.rso2 !== null && s.rso2 !== undefined && String(s.rso2).trim() !== '');
       const hasCvp = state.slots.some(s => s.cvp !== null && s.cvp !== undefined && String(s.cvp).trim() !== '');
       const hasTemperature = state.slots.some(s => s.temperature !== null && s.temperature !== undefined && String(s.temperature).trim() !== '');
-      if (printMode && !hasRso2 && !hasCvp && !hasTemperature) return '';
+      const hasBis = state.slots.some(s => s.bis !== null && s.bis !== undefined && String(s.bis).trim() !== '');
+      if (printMode && !hasRso2 && !hasCvp && !hasTemperature && !hasBis) return '';
       const row = (label, key, color) => `
         <div style="display:grid;grid-template-columns:${gridColumns};align-items:stretch;border-bottom:1px solid ${borderColor};">
           <div style="font:700 9px/1.5 Inter,sans-serif;padding:3px 2px;color:${color};background:${labelBg};border-right:1px solid ${borderColor};white-space:nowrap;">${label}</div>
@@ -7251,11 +7332,13 @@ let adminDetailsCloseTimer = null;
             ${(!printMode || hasRso2) ? row('rSO₂', 'rso2', printMode ? '#4338ca' : (document.body.classList.contains('light-mode') ? '#4338ca' : '#a5b4fc')) : ''}
             ${(!printMode || hasCvp) ? row('CVP', 'cvp', printMode ? '#c2410c' : (document.body.classList.contains('light-mode') ? '#c2410c' : '#fdba74')) : ''}
             ${(!printMode || hasTemperature) ? row('Temp °C', 'temperature', printMode ? '#be123c' : (document.body.classList.contains('light-mode') ? '#be123c' : '#fda4af')) : ''}
+            ${(!printMode || hasBis) ? row('BIS', 'bis', printMode ? '#6d28d9' : (document.body.classList.contains('light-mode') ? '#6d28d9' : '#c4b5fd')) : ''}
           </div>
         </div>`;
     }
 
     function renderAdditionalVitalsStrip() {
+      ensureBisSlotCompatibility();
       const container = document.getElementById('chart-additional-vitals');
       if (!container) return;
       container.innerHTML = buildAdditionalVitalsStripHtml();
@@ -7294,7 +7377,7 @@ let adminDetailsCloseTimer = null;
         if (!cell) return;
         const slotIndex = Number(cell.dataset.slotIndex);
         const vitalKey = cell.dataset.vitalKey;
-        const inputId = ({ rso2: 'in-rso2', cvp: 'in-cvp', temperature: 'in-temperature' })[vitalKey];
+        const inputId = ({ rso2: 'in-rso2', cvp: 'in-cvp', temperature: 'in-temperature', bis: 'in-bis' })[vitalKey];
         const input = inputId && document.getElementById(inputId);
         if (!Number.isInteger(slotIndex) || !input) return;
         selectSlot(slotIndex);
@@ -7309,6 +7392,7 @@ let adminDetailsCloseTimer = null;
     }
 
     function updateActiveSlotUI() {
+      ensureBisSlotCompatibility();
       const idx = state.activeSlotIndex;
       const slot = state.slots[idx] || {};
       const activeDateTime = getSlotDateTimeParts(idx);
@@ -7324,6 +7408,7 @@ let adminDetailsCloseTimer = null;
       document.getElementById('in-rso2').value = slot.rso2 ?? '';
       document.getElementById('in-cvp').value = slot.cvp ?? '';
       document.getElementById('in-temperature').value = slot.temperature ?? '';
+      document.getElementById('in-bis').value = slot.bis ?? '';
       renderAdditionalVitalsStrip();
       document.getElementById('in-mac').value = slot.mac ?? '';
       syncVolatileButtonsFromInput();
@@ -7445,6 +7530,7 @@ let adminDetailsCloseTimer = null;
       const rso2 = parseFloat(document.getElementById('in-rso2').value);
       const cvp = parseFloat(document.getElementById('in-cvp').value);
       const temperature = parseFloat(document.getElementById('in-temperature').value);
+      const bis = parseFloat(document.getElementById('in-bis').value);
       const mac = document.getElementById('in-mac').value;
       const vt = parseFloat(document.getElementById('in-slot-vt').value);
       const rr = parseFloat(document.getElementById('in-slot-rr').value);
@@ -7463,6 +7549,7 @@ let adminDetailsCloseTimer = null;
         rso2: isNaN(rso2) ? null : rso2,
         cvp: isNaN(cvp) ? null : cvp,
         temperature: isNaN(temperature) ? null : temperature,
+        bis: isNaN(bis) ? null : bis,
         mac: mac,
         ventMode: ['S','M','A','C'].includes(String(state.slots[idx].ventMode || '').toUpperCase()) ? String(state.slots[idx].ventMode).toUpperCase() : '',
         vt: (state.slots[idx].ventMode === 'S' || state.slots[idx].ventMode === 'M') ? null : (isNaN(vt) ? null : vt),
@@ -7524,7 +7611,7 @@ let adminDetailsCloseTimer = null;
       const idx = state.activeSlotIndex;
       const current = state.slots[idx];
       if (!current) return;
-      const vitalKeys = ['sbp', 'dbp', 'hatb', 'hr', 'spo2', 'etco2', 'rso2', 'cvp', 'temperature', 'mac'];
+      const vitalKeys = ['sbp', 'dbp', 'hatb', 'hr', 'spo2', 'etco2', 'rso2', 'cvp', 'temperature', 'bis', 'mac'];
       const ventKeys = ['vt', 'rr', 'pi', 'peep', 'fio2'];
       const vitalSource = findNearestPreviousSlotWithData(idx, vitalKeys);
       const ventSource = findNearestPreviousSlotWithData(idx, ventKeys);
@@ -8269,7 +8356,7 @@ let adminDetailsCloseTimer = null;
       state.slots[idx] = {
         ...state.slots[idx],
         sbp: null, dbp: null, hatb: null, hr: null, spo2: null, etco2: null,
-        rso2: null, cvp: null, temperature: null
+        rso2: null, cvp: null, temperature: null, bis: null
       };
       updateActiveSlotUI();
       drawVitalsChart();
@@ -8294,13 +8381,13 @@ let adminDetailsCloseTimer = null;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
-      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
       if (!hasVitals) {
         showToast('Mốc này không có dấu hiệu sinh tồn để xóa', 'error');
         return false;
       }
       if (askConfirmation && !(await openUniversalConfirm(`Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return false;
-      state.slots[idx] = { ...slot, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null };
+      state.slots[idx] = { ...slot, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null, bis:null };
       if (state.activeSlotIndex === idx) updateActiveSlotUI();
       drawVitalsChart();
       saveState();
@@ -8312,7 +8399,7 @@ let adminDetailsCloseTimer = null;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
-      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature']
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis']
         .some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
       let targetEvent = eventId !== null
         ? state.events.find(item => String(item.id) === String(eventId))
@@ -8388,7 +8475,7 @@ let adminDetailsCloseTimer = null;
     // Menu thao tác nhanh theo cột dữ liệu trên biểu đồ.
     let chartContextSlotIndex = null;
     let chartContextClipboard = null;
-    const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bpRed'];
+    const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis','bpRed'];
     const CHART_VENT_KEYS = ['ventMode','vt','rr','pi','peep','fio2'];
 
     function ensureChartContextMenu() {
@@ -8470,7 +8557,12 @@ let adminDetailsCloseTimer = null;
       else if (menu.parentElement !== document.body) document.body.appendChild(menu);
       menu.querySelector('#chart-context-time').textContent = getSlotTimeLabel(idx);
       menu.querySelector('[data-action="paste"]').disabled = !chartContextClipboard;
-      menu.classList.remove('hidden');
+      menu.classList.remove('hidden','ctx-exiting','ctx-entering');
+      void menu.offsetWidth;
+      menu.classList.add('ctx-entering');
+      menu.addEventListener('animationend', e => {
+        if (e.animationName === 'chartContextFadeIn') menu.classList.remove('ctx-entering');
+      }, {once:true});
       menu.style.visibility = 'hidden';
       menu.style.left = '0px'; menu.style.top = '0px';
       const r = menu.getBoundingClientRect();
@@ -8483,7 +8575,16 @@ let adminDetailsCloseTimer = null;
 
     function closeChartColumnMenu() {
       const menu = document.getElementById('chart-column-context-menu');
-      if (menu) menu.classList.add('hidden');
+      if (menu && !menu.classList.contains('hidden') && !menu.classList.contains('ctx-exiting')) {
+        menu.classList.remove('ctx-entering');
+        menu.classList.add('ctx-exiting');
+        menu.addEventListener('animationend', e => {
+          if (e.animationName === 'chartContextFadeOut' && menu.classList.contains('ctx-exiting')) {
+            menu.classList.add('hidden');
+            menu.classList.remove('ctx-exiting');
+          }
+        }, {once:true});
+      }
       chartContextSlotIndex = null;
       drawVitalsChart();
     }
@@ -8498,7 +8599,7 @@ let adminDetailsCloseTimer = null;
         ['hr','Mạch','lần/phút',0,250,1],['spo2','SpO₂','%',0,100,1],['etco2','EtCO₂','mmHg',0,100,1]
       ]},
       {group:'CHỈ SỐ BỔ SUNG',items:[
-        ['rso2','rSO₂','%',0,100,1],['cvp','CVP','mmHg',-10,40,1],['temperature','Nhiệt độ','°C',25,45,.1]
+        ['rso2','rSO₂','%',0,100,1],['cvp','CVP','mmHg',-10,40,1],['temperature','Nhiệt độ','°C',25,45,.1],['bis','BIS','',0,100,1]
       ]},
       {group:'MÁY THỞ',items:[
         ['vt','Vt','mL',0,1500,10],['rr','f','lần/phút',0,80,1],['pi','Pi','cmH₂O',0,50,1],
@@ -10424,7 +10525,7 @@ let adminDetailsCloseTimer = null;
         const pageSlots = state.slots.slice(effectiveStartIdx, range.endIdx + 1);
         const hasVitals = pageSlots.some(slot =>
           ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'mac',
-           'rso2', 'cvp', 'temperature',
+           'rso2', 'cvp', 'temperature', 'bis',
            'vt', 'rr', 'pi', 'peep', 'fio2']
             .some(key => hasRecordedValue(slot[key]))
         );
