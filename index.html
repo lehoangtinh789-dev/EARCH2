@@ -599,6 +599,33 @@
       display: none !important;
     }
 
+    /* Hiệu ứng xuất hiện nhẹ cho các popup/modal toàn màn hình. */
+    @keyframes popupSlideFadeIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    .no-print.fixed.inset-0:not(.hidden) > :first-child {
+      animation: popupSlideFadeIn 220ms ease-out both;
+      will-change: opacity, transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .no-print.fixed.inset-0:not(.hidden) > :first-child {
+        animation: none;
+        will-change: auto;
+      }
+    }
+
+    /* Tạm ẩn header ứng dụng khi popup chọn liều thuốc đang mở. */
+    body.dose-modal-open #app-workspace > header {
+      display: none !important;
+    }
+
     #clinical-drawer { transform:translateX(var(--drawer-hidden-x, -102%)); transition:transform .25s ease; touch-action:pan-y; }
     #clinical-drawer.open { transform:translateX(0); }
     #clinical-drawer.dragging, #clinical-drawer-open.dragging { transition:none !important; }
@@ -9056,10 +9083,12 @@ function toggleHeaderDetails() {
       `).join('');
 
       document.getElementById('dose-modal').classList.remove('hidden');
+      document.body.classList.add('dose-modal-open');
     }
 
     function closeDoseModal() {
       document.getElementById('dose-modal').classList.add('hidden');
+      document.body.classList.remove('dose-modal-open');
       restoreDoseModalHome();
       selectedDrugForModal = null;
       requestAnimationFrame(focusChartNavigation);
