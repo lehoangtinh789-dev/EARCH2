@@ -621,6 +621,33 @@
       }
     }
 
+    /* Hiệu ứng OUT dùng lớp riêng, không ghi đè transform/layout của từng panel. */
+    @keyframes popupSlideFadeOut {
+      from { opacity:1; transform:translate3d(0,0,0) scale(1); }
+      to   { opacity:0; transform:translate3d(0,10px,0) scale(.985); }
+    }
+    @keyframes popupOverlayFadeOut {
+      from { opacity:1; }
+      to   { opacity:0; }
+    }
+    /* Làm mờ cả lớp phủ cùng lúc với nội dung popup để header và workspace
+       bên dưới lộ ra đồng thời ngay từ đầu quá trình đóng. */
+    .no-print.fixed.inset-0.ui-exiting {
+      animation:popupOverlayFadeOut 180ms ease-in both !important;
+      pointer-events:none !important;
+      will-change:opacity;
+    }
+    .no-print.fixed.inset-0.ui-exiting > :first-child {
+      animation:popupSlideFadeOut 180ms ease-in both !important;
+      pointer-events:none !important;
+      will-change:opacity,transform;
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .no-print.fixed.inset-0.ui-exiting,
+      .no-print.fixed.inset-0.ui-exiting > :first-child { animation-duration:1ms !important; }
+    }
+
+
     /* Tạm ẩn header ứng dụng khi popup chọn liều thuốc đang mở. */
     body.dose-modal-open #app-workspace > header {
       display: none !important;
@@ -2903,6 +2930,10 @@ body.light-mode #clinical-history:focus {
 #chart-context-inspector.hidden{display:none!important}
 /* Hiệu ứng xuất hiện lần đầu: trượt nhẹ từ mép phải kết hợp fade-in. */
 #chart-context-inspector.ci-entering{animation:ciSlideFadeIn 220ms ease-out both;will-change:opacity,translate}
+#chart-context-inspector.ci-exiting{animation:ciSlideFadeOut 180ms ease-in both;pointer-events:none}
+@keyframes ciSlideFadeOut{from{opacity:1;translate:0 0}to{opacity:0;translate:14px 0}}
+@media(prefers-reduced-motion:reduce){#chart-context-inspector.ci-exiting{animation-duration:1ms}}
+
 @keyframes ciSlideFadeIn{from{opacity:0;translate:14px 0}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#chart-context-inspector.ci-entering{animation-duration:1ms}}
 #chart-context-inspector .ci-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 7px;background:linear-gradient(105deg,#dbeafe 0%,#ede9fe 48%,#fce7f3 100%);color:#1e293b;border-bottom:1px solid #fff;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -4597,11 +4628,36 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       universalModalPlaceholder?.remove();
       universalModalPlaceholder = null;
     }
+    // Đóng có animation nhưng vẫn cho phép mở lại ngay lập tức; timer được hủy khi mở.
+    const uiExitTimers = new WeakMap();
+    function cancelUiExit(element) {
+      if (!element) return;
+      const timer = uiExitTimers.get(element);
+      if (timer) clearTimeout(timer);
+      uiExitTimers.delete(element);
+      element.classList.remove('ui-exiting','ci-exiting');
+    }
+    function animateUiExit(element, afterHide) {
+      if (!element || element.classList.contains('hidden')) { afterHide?.(); return; }
+      cancelUiExit(element);
+      element.classList.add(element.id === 'chart-context-inspector' ? 'ci-exiting' : 'ui-exiting');
+      const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 5 : 180;
+      const timer = setTimeout(() => {
+        element.classList.add('hidden');
+        element.classList.remove('ui-exiting','ci-exiting');
+        uiExitTimers.delete(element);
+        afterHide?.();
+      }, duration);
+      uiExitTimers.set(element,timer);
+    }
+
     function closeUniversalModal(result = null) {
       const modal = document.getElementById('universal-input-modal');
       if (!modal) return;
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-      restoreUniversalModalHome();
+      animateUiExit(modal, () => {
+        modal.classList.remove('flex');
+        restoreUniversalModalHome();
+      });
       const resolve = universalModalResolver; universalModalResolver = null;
       if (resolve) resolve(result);
     }
@@ -4621,6 +4677,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     function openUniversalModal({title='Nhập thông tin', message='', fields=[], confirmText='Lưu', size='normal'}={}) {
       if (universalModalResolver) closeUniversalModal(null);
       const modal=document.getElementById('universal-input-modal');
+      cancelUiExit(modal);
       placeUniversalModalInFullscreen();
       document.getElementById('universal-modal-title').textContent=title;
       document.getElementById('universal-modal-message').textContent=message;
@@ -5366,11 +5423,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       const search = document.getElementById('archive-search');
       if (search) search.value = '';
       renderArchiveList();
-      document.getElementById('archive-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('archive-modal')); document.getElementById('archive-modal').classList.remove('hidden');
       document.body.classList.add('archive-modal-open');
     }
     function closeArchiveModal() {
-      document.getElementById('archive-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('archive-modal'));
       document.body.classList.remove('archive-modal-open');
     }
     async function renderArchiveList() {
@@ -8097,6 +8154,7 @@ function toggleHeaderDetails() {
       document.getElementById('quick-action-time').textContent = getSlotTimeLabel(slotIndex);
       placeQuickActionsInFullscreen();
       const modal = document.getElementById('chart-quick-actions');
+      cancelUiExit(modal);
       modal.dataset.spaceArmed = 'false';
       modal.classList.remove('hidden');
       document.body.classList.add('chart-quick-actions-open');
@@ -8108,7 +8166,7 @@ function toggleHeaderDetails() {
     }
     function closeChartQuickActions(returnToChart = true) {
       const modal = document.getElementById('chart-quick-actions');
-      if (modal) { modal.classList.add('hidden'); modal.dataset.spaceArmed = 'false'; }
+      if (modal) { animateUiExit(modal); modal.dataset.spaceArmed = 'false'; }
       document.body.classList.remove('chart-quick-actions-open');
       restoreQuickActionsHome();
       if (returnToChart) requestAnimationFrame(focusChartNavigation);
@@ -8487,6 +8545,7 @@ function toggleHeaderDetails() {
     function openChartInspector(slotIndex){
       const idx=Number(slotIndex);if(!state.slots[idx]||document.body.classList.contains('admin-details-open'))return;
       const panel=ensureChartInspector();
+      cancelUiExit(panel);
       const wasOpen=!panel.classList.contains('hidden');
       // Giữ nguyên panel và trường đang chỉnh khi chuyển liên tiếp giữa các mốc.
       chartInspectorSlotIndex=idx;selectedChartSlotIndex=idx;selectedChartEventId=null;selectedChartMacSlotIndex=null;
@@ -8510,7 +8569,7 @@ function toggleHeaderDetails() {
         }
       }
     }
-    function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)panel.classList.add('hidden');chartInspectorSlotIndex=null;}
+    function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)animateUiExit(panel);chartInspectorSlotIndex=null;}
 
     function initCanvasInteractions() {
       const canvas = document.getElementById('vitals-canvas');
@@ -8769,7 +8828,7 @@ function toggleHeaderDetails() {
       document.getElementById('custom-event-icon').value = '🟠';
       document.getElementById('custom-event-time').value = getSlotTimeLabel(state.activeSlotIndex);
       document.getElementById('custom-event-date').value = getSlotDateLabel(state.activeSlotIndex);
-      document.getElementById('custom-event-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('custom-event-modal')); document.getElementById('custom-event-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('custom-event-label').focus(), 50);
     }
 
@@ -8779,7 +8838,7 @@ function toggleHeaderDetails() {
     }
 
     function closeCustomEventModal() {
-      document.getElementById('custom-event-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('custom-event-modal'));
     }
 
     function saveCustomEvent() {
@@ -9082,12 +9141,12 @@ function toggleHeaderDetails() {
         </button>
       `).join('');
 
-      document.getElementById('dose-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('dose-modal')); document.getElementById('dose-modal').classList.remove('hidden');
       document.body.classList.add('dose-modal-open');
     }
 
     function closeDoseModal() {
-      document.getElementById('dose-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('dose-modal'));
       document.body.classList.remove('dose-modal-open');
       restoreDoseModalHome();
       selectedDrugForModal = null;
@@ -9142,11 +9201,11 @@ function toggleHeaderDetails() {
       document.getElementById('reminder-datetime').value=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16);
       document.getElementById('reminder-datetime').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
       document.getElementById('reminder-dose').value='';
-      document.getElementById('medication-reminder-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('medication-reminder-modal')); document.getElementById('medication-reminder-modal').classList.remove('hidden');
       document.body.classList.add('medication-reminder-open');
       if('Notification' in window && Notification.permission==='default') Notification.requestPermission().catch(()=>{});
     }
-    function closeMedicationReminderModal(){document.getElementById('medication-reminder-modal').classList.add('hidden');document.body.classList.remove('medication-reminder-open');}
+    function closeMedicationReminderModal(){animateUiExit(document.getElementById('medication-reminder-modal'));document.body.classList.remove('medication-reminder-open');}
     function saveMedicationReminder(){
       const drug=getAllBolusDrugs().find(x=>String(x.id)===String(document.getElementById('reminder-drug').value));
       const amount=Number(document.getElementById('reminder-dose').value), raw=document.getElementById('reminder-datetime').value, due=new Date(raw);
@@ -9465,12 +9524,12 @@ function toggleHeaderDetails() {
       document.getElementById('new-drug-default-rate').value = '';
       setNewDrugRoute(defaultRoute);
       selectNewDrugIsoColor('yellow');
-      document.getElementById('add-drug-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('add-drug-modal')); document.getElementById('add-drug-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('new-drug-name').focus(), 50);
     }
 
     function closeAddDrugModal() {
-      document.getElementById('add-drug-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('add-drug-modal'));
     }
 
     function setNewDrugRoute(route) {
@@ -9841,11 +9900,11 @@ function toggleHeaderDetails() {
         `;
       }).join('');
 
-      document.getElementById('fluid-volume-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('fluid-volume-modal')); document.getElementById('fluid-volume-modal').classList.remove('hidden');
     }
 
     function closeFluidVolumeModal() {
-      document.getElementById('fluid-volume-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('fluid-volume-modal'));
       selectedFluidForVolumeModal = null;
     }
 
@@ -10028,12 +10087,12 @@ function toggleHeaderDetails() {
       document.getElementById('new-fluid-volume').value = 500;
       setNewFluidDirection('in');
       selectNewFluidColor('sky');
-      document.getElementById('add-fluid-modal').classList.remove('hidden');
+      cancelUiExit(document.getElementById('add-fluid-modal')); document.getElementById('add-fluid-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('new-fluid-name').focus(), 50);
     }
 
     function closeAddFluidModal() {
-      document.getElementById('add-fluid-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('add-fluid-modal'));
     }
 
     function setNewFluidDirection(dir) {
@@ -10744,14 +10803,14 @@ function toggleHeaderDetails() {
       signatureActivePointerId = null;
       renderSignaturePadPaths();
       const modal = document.getElementById('signature-pad-modal');
+      cancelUiExit(modal);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeSignaturePad() {
       const modal = document.getElementById('signature-pad-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      animateUiExit(modal, () => modal.classList.remove('flex'));
       signatureDrawing = false;
       signatureActivePointerId = null;
       signatureCurrentPoints = [];
@@ -10912,7 +10971,7 @@ function toggleHeaderDetails() {
     }
 
     function closePrintPreview() {
-      document.getElementById('print-preview-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('print-preview-modal'));
       document.body.classList.remove('print-preview-active');
     }
 
@@ -10922,7 +10981,7 @@ function toggleHeaderDetails() {
     }
 
     function closeResetModal() {
-      document.getElementById('reset-modal').classList.add('hidden');
+      animateUiExit(document.getElementById('reset-modal'));
       document.body.classList.remove('reset-modal-open');
     }
 
