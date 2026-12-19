@@ -2872,14 +2872,18 @@ body.light-mode #clinical-history:focus {
 
 
 <style id="contextual-inspector-styles">
-#chart-context-inspector{position:fixed;z-index:2147483500;right:10px;top:50%;transform:translateY(-50%);width:min(224px,calc(100vw - 14px));max-height:min(76dvh,680px);display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(255,255,255,.96);border-radius:14px;background:linear-gradient(155deg,rgba(30,41,59,.97),rgba(15,23,42,.97));color:#f8fafc;box-shadow:0 12px 30px rgba(0,0,0,.28),0 2px 8px rgba(255,255,255,.13) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:10px 'Inter',sans-serif}
+#chart-context-inspector{position:fixed;z-index:2147483500;right:10px;top:50%;transform:translateY(-50%);width:min(224px,calc(100vw - 14px));touch-action:none;max-height:min(76dvh,680px);display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(255,255,255,.96);border-radius:14px;background:linear-gradient(155deg,rgba(30,41,59,.97),rgba(15,23,42,.97));color:#f8fafc;box-shadow:0 12px 30px rgba(0,0,0,.28),0 2px 8px rgba(255,255,255,.13) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:10px 'Inter',sans-serif}
 #chart-context-inspector.hidden{display:none!important}
+/* Hiệu ứng xuất hiện lần đầu: trượt nhẹ từ mép phải kết hợp fade-in. */
+#chart-context-inspector.ci-entering{animation:ciSlideFadeIn 220ms ease-out both;will-change:opacity,translate}
+@keyframes ciSlideFadeIn{from{opacity:0;translate:14px 0}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#chart-context-inspector.ci-entering{animation-duration:1ms}}
 #chart-context-inspector .ci-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 7px;background:linear-gradient(105deg,#dbeafe 0%,#ede9fe 48%,#fce7f3 100%);color:#1e293b;border-bottom:1px solid #fff;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #chart-context-inspector .ci-head:active{cursor:grabbing}
 #chart-context-inspector .ci-time{font:700 11px 'JetBrains Mono',monospace;color:#334155;white-space:nowrap}
 #chart-context-inspector .ci-close{flex:0 0 22px;width:22px;height:22px;min-height:22px;padding:0;border:1px solid #fff;border-radius:8px;background:linear-gradient(145deg,#fff,#e2e8f0);color:#334155;font-size:16px;line-height:1;box-shadow:0 2px 6px #0f172a25}
 #chart-context-inspector .ci-body{display:grid;grid-template-columns:minmax(0,1fr) 43px;gap:5px;min-height:0;padding:5px;overflow:hidden}
-#chart-context-inspector .ci-list{min-width:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+#chart-context-inspector .ci-list{min-width:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
 #chart-context-inspector .ci-group{margin:0 0 5px}
 #chart-context-inspector .ci-group-title{padding:3px 5px;margin-bottom:3px;border:1px solid rgba(255,255,255,.85);border-radius:7px;background:linear-gradient(100deg,#dbeafe,#f3e8ff);color:#334155;font-size:8px;font-weight:900;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
 #chart-context-inspector .ci-row{width:100%;min-height:25px;display:flex;align-items:center;justify-content:space-between;gap:3px;margin:2px 0;padding:4px 5px;border:1px solid rgba(255,255,255,.88);border-radius:8px;background:linear-gradient(110deg,rgba(224,242,254,.96),rgba(237,233,254,.96) 55%,rgba(252,231,243,.96));color:#1e293b;font-size:9px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.9);text-align:left;touch-action:manipulation}
@@ -2887,7 +2891,7 @@ body.light-mode #clinical-history:focus {
 #chart-context-inspector .ci-row.active{background:linear-gradient(110deg,#bae6fd,#ddd6fe 55%,#fbcfe8);border:1.5px solid #fff;box-shadow:0 0 0 2px rgba(56,189,248,.30),0 4px 10px rgba(0,0,0,.16)}
 #chart-context-inspector .ci-slider-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:5px 2px;border:1px solid #fff;border-radius:12px;background:linear-gradient(180deg,#e0f2fe 0%,#ede9fe 48%,#fce7f3 100%);box-shadow:0 3px 10px rgba(0,0,0,.15),inset 0 1px 0 #fff;color:#334155}
 #chart-context-inspector .ci-slider-name{font-size:8px;font-weight:900;text-align:center;line-height:1.2;overflow-wrap:anywhere}
-#chart-context-inspector input[type=range]{width:26px;height:clamp(145px,32vh,240px);margin:0;accent-color:#0284c7;writing-mode:vertical-lr;direction:rtl;touch-action:pan-y}
+#chart-context-inspector input[type=range]{width:26px;height:clamp(145px,32vh,240px);margin:0;accent-color:#0284c7;writing-mode:vertical-lr;direction:rtl;touch-action:none;}
 #chart-context-inspector .ci-slider-value{font:900 10px 'JetBrains Mono',monospace;color:#1e3a8a;text-align:center;min-height:16px}
 #chart-context-inspector .ci-hint{font-size:8px;color:#475569;text-align:center;line-height:1.25}
 #chart-context-inspector .ci-mode{width:100%;min-height:27px;padding:3px;border:1px solid #fff;border-radius:7px;background:linear-gradient(110deg,#fff,#e0e7ff);color:#1e293b;font-size:10px;font-weight:800}
@@ -8367,24 +8371,40 @@ function toggleHeaderDetails() {
       panel.innerHTML=`<div class="ci-head"><span>ĐIỀU CHỈNH TẠI MỐC</span><span class="ci-time" id="ci-time"></span><button type="button" class="ci-close" aria-label="Đóng">×</button></div><div class="ci-body"><div class="ci-list" id="ci-list"></div><div class="ci-slider-wrap"><div class="ci-slider-name" id="ci-slider-name">HA tâm thu</div><input id="ci-slider" type="range" min="0" max="250" step="1" value="0" orient="vertical" aria-label="Thanh điều chỉnh chỉ số"><div class="ci-slider-value" id="ci-slider-value">--</div><div class="ci-hint" id="ci-slider-hint">Vuốt để chỉnh</div></div></div>`;
       document.body.appendChild(panel);
       panel.querySelector('.ci-close').addEventListener('click',closeChartInspector);
-      // Kéo panel bằng vùng tiêu đề; tự giới hạn trong khung nhìn để không bị thất lạc.
-      const dragHandle=panel.querySelector('.ci-head');let dragState=null;
-      dragHandle.addEventListener('pointerdown',e=>{
-        if(e.target.closest('button'))return;
-        const rect=panel.getBoundingClientRect();dragState={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
+      // Có thể kéo panel từ các vùng trống hoặc hàng thông tin; các nút đóng,
+      // thanh range và select vẫn giữ thao tác riêng. Chỉ cần còn một phần mép để nắm lại.
+      let dragState=null, suppressInspectorClick=false;
+      const isInspectorControl = target => !!target.closest('.ci-close, input, select, textarea, [contenteditable="true"]');
+      panel.addEventListener('pointerdown',e=>{
+        if(e.button!==undefined && e.button!==0)return;
+        if(isInspectorControl(e.target))return;
+        const rect=panel.getBoundingClientRect();
+        dragState={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false};
         panel.style.right='auto';panel.style.bottom='auto';panel.style.left=`${rect.left}px`;panel.style.top=`${rect.top}px`;panel.style.transform='none';
-        try{dragHandle.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault();e.stopPropagation();
+        try{panel.setPointerCapture(e.pointerId);}catch(_){}
+        e.stopPropagation();
       });
-      dragHandle.addEventListener('pointermove',e=>{
+      panel.addEventListener('pointermove',e=>{
         if(!dragState||dragState.id!==e.pointerId)return;
-        const maxLeft=Math.max(0,window.innerWidth-panel.offsetWidth),maxTop=Math.max(0,window.innerHeight-panel.offsetHeight);
-        const left=Math.max(0,Math.min(maxLeft,dragState.left+e.clientX-dragState.x));
-        const top=Math.max(0,Math.min(maxTop,dragState.top+e.clientY-dragState.y));
+        const dx=e.clientX-dragState.x,dy=e.clientY-dragState.y;
+        if(Math.abs(dx)+Math.abs(dy)>5)dragState.moved=true;
+        if(!dragState.moved)return;
+        // Không clamp toàn bộ panel: chừa tối thiểu 30px mép để kéo trở lại.
+        const edge=30, maxLeft=window.innerWidth-edge, minLeft=edge-panel.offsetWidth;
+        const maxTop=window.innerHeight-edge, minTop=edge-panel.offsetHeight;
+        const left=Math.max(minLeft,Math.min(maxLeft,dragState.left+dx));
+        const top=Math.max(minTop,Math.min(maxTop,dragState.top+dy));
         panel.style.left=`${left}px`;panel.style.top=`${top}px`;
+        e.preventDefault();e.stopPropagation();
       });
-      const stopPanelDrag=e=>{if(dragState&&(!e||dragState.id===e.pointerId))dragState=null;};
-      dragHandle.addEventListener('pointerup',stopPanelDrag);dragHandle.addEventListener('pointercancel',stopPanelDrag);
-      panel.addEventListener('pointerdown',e=>e.stopPropagation());
+      const stopPanelDrag=e=>{
+        if(!dragState|| (e&&dragState.id!==e.pointerId))return;
+        suppressInspectorClick=dragState.moved;dragState=null;
+      };
+      panel.addEventListener('pointerup',stopPanelDrag);panel.addEventListener('pointercancel',stopPanelDrag);
+      panel.addEventListener('click',e=>{
+        if(suppressInspectorClick){e.preventDefault();e.stopPropagation();suppressInspectorClick=false;}
+      },true);
       panel.querySelector('#ci-list').addEventListener('click',e=>{const row=e.target.closest('[data-ci-key]');if(row)selectChartInspectorField(row.dataset.ciKey);});
       panel.querySelector('#ci-slider').addEventListener('input',e=>{
         const idx=chartInspectorSlotIndex,field=chartInspectorField(chartInspectorActiveKey);if(idx==null||!field)return;
@@ -8449,7 +8469,19 @@ function toggleHeaderDetails() {
       else if(!isChartFullscreenActive()&&panel.parentElement!==document.body)document.body.appendChild(panel);
       selectSlot(idx);
       // selectSlot tự cập nhật Inspector nếu đang mở; render bổ sung chỉ cần cho lần mở đầu.
-      if(!wasOpen){panel.classList.remove('hidden');renderChartInspector();}
+      if(!wasOpen){
+        panel.classList.remove('hidden');renderChartInspector();
+        // Chỉ chạy entrance animation một lần trong vòng đời panel.
+        if(!panel.dataset.ciEntrancePlayed){
+          panel.dataset.ciEntrancePlayed='true';
+          panel.classList.remove('ci-entering');
+          void panel.offsetWidth; // Buộc trình duyệt ghi nhận trạng thái ban đầu.
+          panel.classList.add('ci-entering');
+          panel.addEventListener('animationend',e=>{
+            if(e.animationName==='ciSlideFadeIn')panel.classList.remove('ci-entering');
+          },{once:false});
+        }
+      }
     }
     function closeChartInspector(){const panel=document.getElementById('chart-context-inspector');if(panel)panel.classList.add('hidden');chartInspectorSlotIndex=null;}
 
