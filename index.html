@@ -180,6 +180,30 @@
     body.admin-details-open #app-workspace > header {
       z-index:95 !important;
     }
+    /* Hành chính: chuyển động mở/đóng độc lập, không làm dịch chuyển header/workspace. */
+    @keyframes adminDetailsEnter {
+      from { opacity:0; transform:translateY(-10px) scale(.992); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    @keyframes adminDetailsLeave {
+      from { opacity:1; transform:translateY(0) scale(1); }
+      to   { opacity:0; transform:translateY(-8px) scale(.994); }
+    }
+    #header-collapsible-body.admin-details-enter {
+      animation:adminDetailsEnter 220ms cubic-bezier(.2,.75,.25,1) both !important;
+      transform-origin:top center;
+      will-change:opacity,transform;
+    }
+    #header-collapsible-body.admin-details-leave {
+      animation:adminDetailsLeave 180ms ease-in both !important;
+      transform-origin:top center;
+      pointer-events:none !important;
+      will-change:opacity,transform;
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #header-collapsible-body.admin-details-enter,
+      #header-collapsible-body.admin-details-leave { animation-duration:1ms !important; }
+    }
     #header-collapsible-body:not(.hidden) {
       position:absolute !important;
       top:100% !important;
@@ -6441,22 +6465,40 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       const wStr = state.patient.weight ? `${state.patient.weight}kg` : '--kg';
       el.textContent = `${nameStr} • ${wStr}`;
     }
-function toggleHeaderDetails() {
+let adminDetailsCloseTimer = null;
+    function toggleHeaderDetails() {
       const body = document.getElementById('header-collapsible-body');
       const txt = document.getElementById('toggle-header-text');
       const btn = document.getElementById('toggle-header-btn');
       const icon = document.getElementById('toggle-header-icon');
       if (!body) return;
-      const willOpen = body.classList.contains('hidden');
-      // Ghi nhớ đúng chiều rộng nút "Mở hành chính" trước khi thay chữ bằng biểu tượng.
+
+      // Dựa trên trạng thái công bố của nút để có thể mở lại ngay trong lúc đang chạy OUT.
+      const willOpen = btn ? btn.getAttribute('aria-expanded') !== 'true' : body.classList.contains('hidden');
+      if (adminDetailsCloseTimer) {
+        clearTimeout(adminDetailsCloseTimer);
+        adminDetailsCloseTimer = null;
+      }
+      body.classList.remove('admin-details-leave', 'admin-details-enter');
+
+      // Ghi nhớ đúng chiều rộng nút trước khi thay chữ bằng biểu tượng.
       if (btn && willOpen && !btn.dataset.expandedWidth) {
         btn.dataset.expandedWidth = `${btn.getBoundingClientRect().width}px`;
       }
-      body.classList.toggle('hidden', !willOpen);
-      if (txt) txt.textContent = willOpen ? '' : 'Mở hành chính';
-      if (icon) icon.innerHTML = willOpen
-        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/><path d="m7 20 5-5 5 5"/></svg>'
-        : svgIcon('clipboard', 16);
+
+      if (willOpen) {
+        body.classList.remove('hidden');
+        // Khởi động lại entrance animation kể cả khi người dùng mở lại ngay lúc đang đóng.
+        void body.offsetWidth;
+        body.classList.add('admin-details-enter');
+        if (txt) txt.textContent = '';
+        if (icon) icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/><path d="m7 20 5-5 5 5"/></svg>';
+      } else {
+        body.classList.add('admin-details-leave');
+        if (txt) txt.textContent = 'Mở hành chính';
+        if (icon) icon.innerHTML = svgIcon('clipboard', 16);
+      }
+
       if (btn) {
         btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         btn.setAttribute('aria-label', willOpen ? 'Thu gọn thông tin hành chính' : 'Mở hành chính');
@@ -6472,14 +6514,28 @@ function toggleHeaderDetails() {
         }
       }
 
-      // Chỉ cho phép nhập/chọn trong khối hành chính khi khối này đang mở.
+      // Khóa/mở vùng thao tác bên ngoài theo trạng thái logic; không chờ animation kết thúc.
       document.body.classList.toggle('admin-details-open', willOpen);
       if (willOpen) {
         document.querySelectorAll('details.vital-quick-select[open]').forEach(menu => menu.open = false);
         const quickActions = document.getElementById('chart-quick-actions');
         if (quickActions && !quickActions.classList.contains('hidden')) closeChartQuickActions(false);
+      } else {
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const closeDelay = reduceMotion ? 5 : 185;
+        adminDetailsCloseTimer = setTimeout(() => {
+          body.classList.add('hidden');
+          body.classList.remove('admin-details-leave');
+          adminDetailsCloseTimer = null;
+        }, closeDelay);
       }
     }
+    document.getElementById('header-collapsible-body')?.addEventListener('animationend', event => {
+      if (event.target !== event.currentTarget) return;
+      if (event.animationName === 'adminDetailsEnter') {
+        event.currentTarget.classList.remove('admin-details-enter');
+      }
+    });
 
     // Tự thu gọn khung Hành chính khi chạm/click ra bên ngoài khung đang mở.
     // Nút mở/thu gọn và các trường bên trong khung không kích hoạt hành vi này.
