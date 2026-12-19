@@ -2994,6 +2994,36 @@
 #chart-context-inspector .ci-med-options .ci-row{margin:3px 0}
 body.light-mode #chart-context-inspector .ci-med-dropdown{background:linear-gradient(110deg,#eff6ff,#f5f3ff 55%,#fff1f2);border-color:#cbd5e1}
 body.light-mode #chart-context-inspector .ci-med-dropdown>summary{color:#1e293b}
+
+    /* Bảng chi tiết sự kiện: giao diện và quy tắc in tách biệt phiếu A4. */
+    .event-detail-table th,.event-detail-table td{border:1px solid #94a3b8;padding:5px 6px;vertical-align:top;text-align:left}
+    .event-detail-table thead th{background:#e2e8f0;color:#0f172a;font-weight:800;white-space:nowrap}
+    .event-detail-table tbody tr:nth-child(even){background:#f8fafc}
+    .event-detail-table td{white-space:pre-line;min-width:48px}
+    .event-detail-table td:nth-child(10),.event-detail-table td:nth-child(11){min-width:150px}
+    body.light-mode #event-table-modal{background:rgba(241,245,249,.97)}
+    body.light-mode #event-table-modal .event-table-toolbar{background:#fff;border-color:#cbd5e1}
+    body.light-mode #event-table-modal .event-table-toolbar .font-bold{color:#0f172a}
+    @media print{
+      body.event-table-print-active *{visibility:hidden!important}
+      body.event-table-print-active #event-table-modal,
+      body.event-table-print-active #event-table-modal *{visibility:visible!important}
+      body.event-table-print-active #event-table-modal{
+        display:block!important;position:absolute!important;inset:0!important;z-index:2147483647!important;
+        overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important
+      }
+      body.event-table-print-active #event-table-modal .event-table-toolbar{display:none!important}
+      body.event-table-print-active #event-table-print-area{
+        display:block!important;max-width:none!important;width:100%!important;margin:0!important;padding:0!important;
+        border:0!important;border-radius:0!important;box-shadow:none!important
+      }
+      body.event-table-print-active .event-detail-table{width:100%!important;font-size:8pt!important}
+      body.event-table-print-active .event-detail-table th,
+      body.event-table-print-active .event-detail-table td{padding:4px!important;border:1px solid #333!important;color:#000!important;background:#fff!important}
+      body.event-table-print-active .event-detail-table thead{display:table-header-group}
+      body.event-table-print-active .event-detail-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+      @page{size:A4 landscape;margin:8mm}
+    }
 </style>
 
 <style id="pastel-clinical-notes-fields">
@@ -4661,6 +4691,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
     <div id="print-preview-toolbar" class="no-print max-w-5xl mx-auto flex items-center justify-end bg-slate-900 border border-slate-700 rounded-2xl px-2 sm:px-4 py-2 sm:py-3 mb-4">
       <div id="print-preview-actions" class="flex items-center gap-1 sm:gap-2 flex-nowrap justify-end w-full min-w-0">
+        <button type="button" onclick="openEventDetailTable()" class="print-preview-action bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">▤ In bảng</button>
         <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
           <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
           <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
@@ -4776,6 +4807,48 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     </div>
   </div>
 </div>
+
+
+  <!-- Bảng chi tiết sự kiện: vùng in độc lập, không thuộc phiếu A4 hiện tại -->
+  <div id="event-table-modal" class="hidden fixed inset-0 z-[120] bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
+    <div class="event-table-toolbar no-print max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 mb-3">
+      <div>
+        <div class="font-bold text-sm text-white">Bảng chi tiết sự kiện</div>
+        <div class="text-[11px] text-slate-400">Bản in riêng · Không thay đổi phiếu theo dõi gây mê</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="printEventDetailTable()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2">▤ In bảng / Lưu PDF</button>
+        <button type="button" onclick="closeEventDetailTable()" class="rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2">Đóng</button>
+      </div>
+    </div>
+    <div id="event-table-print-area" class="event-table-paper max-w-6xl mx-auto rounded-xl border border-slate-300 bg-white text-slate-900 p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b-2 border-slate-800 pb-3 mb-3">
+        <div>
+          <div class="text-lg font-extrabold uppercase tracking-wide">BẢNG CHI TIẾT SỰ KIỆN</div>
+          <div class="text-xs text-slate-600">Diễn biến theo từng thời điểm trên biểu đồ gây mê</div>
+        </div>
+        <div class="text-xs text-right">
+          <div><strong>Họ tên:</strong> <span id="event-table-patient-name">---</span></div>
+          <div><strong>Mã BN:</strong> <span id="event-table-patient-id">---</span></div>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="event-detail-table w-full border-collapse text-[10px] sm:text-xs">
+          <thead>
+            <tr>
+              <th>STT</th><th>Ngày</th><th>Giờ</th><th>Mạch</th><th>HA / HATB</th><th>SpO₂</th><th>EtCO₂</th>
+              <th>Chỉ số khác</th><th>Máy thở</th><th>Thuốc / Dịch truyền</th><th>Sự kiện / Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="event-table-rows"></tbody>
+        </table>
+      </div>
+      <div id="event-table-empty" class="hidden py-8 text-center text-sm text-slate-500">Chưa có dữ liệu sự kiện, sinh hiệu, thuốc hoặc dịch truyền để lập bảng.</div>
+      <div class="mt-3 pt-2 border-t border-slate-300 text-[9px] text-slate-500 flex justify-between gap-2">
+        <span>Trích xuất từ dữ liệu hồ sơ hiện tại.</span><span id="event-table-generated-at"></span>
+      </div>
+    </div>
+  </div>
 
 <script>
     let universalModalResolver = null;
@@ -11985,6 +12058,106 @@ let adminDetailsCloseTimer = null;
       });
       roots.forEach(root => observer.observe(root, {childList:true,subtree:true}));
     })();
+
+
+    // Bảng sự kiện được dựng trực tiếp từ cùng dữ liệu slot/thuốc/dịch của biểu đồ.
+    function openEventDetailTable() {
+      renderEventDetailTable();
+      const modal = document.getElementById('event-table-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeEventDetailTable() {
+      document.body.classList.remove('event-table-print-active');
+      document.getElementById('event-table-modal')?.classList.add('hidden');
+    }
+
+    function printEventDetailTable() {
+      renderEventDetailTable();
+      document.body.classList.add('event-table-print-active');
+      const after = () => {
+        document.body.classList.remove('event-table-print-active');
+        window.removeEventListener('afterprint', after);
+      };
+      window.addEventListener('afterprint', after);
+      window.print();
+    }
+
+    function renderEventDetailTable() {
+      const body = document.getElementById('event-table-rows');
+      if (!body || !Array.isArray(state.slots)) return;
+      const p = state.patient || {};
+      document.getElementById('event-table-patient-name').textContent = p.name || '---';
+      document.getElementById('event-table-patient-id').textContent = p.id || '---';
+      document.getElementById('event-table-generated-at').textContent =
+        'Ngày xuất: ' + new Date().toLocaleString('vi-VN');
+      const bySlot = Array.from({length:state.slots.length}, () => ({meds:[],events:[]}));
+      const safe = value => escapeHtmlAttr(String(value ?? '').trim());
+      const addItem = (index, text) => {
+        if (index >= 0 && index < bySlot.length && String(text || '').trim()) bySlot[index].meds.push(String(text));
+      };
+      (state.bolusLogs || []).forEach(log => {
+        const idx = findClosestSlotIndexForDateTime(log.date || getDateForTimeNearSlot(log.time,0), log.time, false);
+        addItem(idx, `Thuốc tiêm: ${log.name || ''} ${log.amount ?? ''}${log.unit || ''}`);
+      });
+      (state.fluidsIn || []).forEach(fl => {
+        const idx = findClosestSlotIndexForTime(fl.time, false);
+        addItem(idx, `Dịch truyền: ${fl.name || ''} +${fl.volume ?? ''} mL`);
+      });
+      (state.infusions || []).forEach(inf => {
+        if (inf.startTime) {
+          const idx = findClosestSlotIndexForTime(inf.startTime, false);
+          addItem(idx, `Bắt đầu truyền: ${inf.drug || ''} · ${inf.rate || ''}`);
+        }
+        if (inf.endTime) {
+          const idx = findClosestSlotIndexForTime(inf.endTime, false);
+          addItem(idx, `Dừng truyền: ${inf.drug || ''}`);
+        }
+      });
+      (state.events || []).forEach(ev => {
+        let idx = Number(ev.slotIndex);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= bySlot.length) {
+          idx = findClosestSlotIndexForDateTime(ev.date || getDateForTimeNearSlot(ev.time,0), ev.time, false);
+        }
+        if (idx >= 0 && idx < bySlot.length) bySlot[idx].events.push(`${ev.label || 'Sự kiện'}`);
+      });
+
+      const hasValue = v => v !== null && v !== undefined && String(v).trim() !== '';
+      const rows = [];
+      state.slots.forEach((slot, index) => {
+        const extras = [
+          hasValue(slot.rso2) ? `rSO₂: ${slot.rso2}` : '',
+          hasValue(slot.cvp) ? `CVP: ${slot.cvp}` : '',
+          hasValue(slot.temperature) ? `T: ${slot.temperature}°C` : '',
+          hasValue(slot.bis) ? `BIS: ${slot.bis}` : '',
+          hasValue(slot.mac) ? `MAC: ${slot.mac}` : ''
+        ].filter(Boolean).join('\n');
+        const vent = [
+          hasValue(slot.vt) ? `Vt ${slot.vt}` : '',
+          hasValue(slot.rr) ? `f ${slot.rr}` : '',
+          hasValue(slot.pi) ? `Pi ${slot.pi}` : '',
+          hasValue(slot.peep) ? `PEEP ${slot.peep}` : '',
+          hasValue(slot.fio2) ? `FiO₂ ${slot.fio2}%` : ''
+        ].filter(Boolean).join('\n');
+        const bp = (hasValue(slot.sbp) || hasValue(slot.dbp))
+          ? `${hasValue(slot.sbp)?slot.sbp:'—'}/${hasValue(slot.dbp)?slot.dbp:'—'}${hasValue(slot.hatb)?' / '+slot.hatb:''}`
+          : (hasValue(slot.hatb) ? `HATB ${slot.hatb}` : '');
+        const meaningful = [slot.hr,slot.spo2,slot.etco2,slot.sbp,slot.dbp,slot.hatb,slot.rso2,slot.cvp,
+          slot.temperature,slot.bis,slot.mac,slot.vt,slot.rr,slot.pi,slot.peep,slot.fio2].some(hasValue) ||
+          bySlot[index].meds.length || bySlot[index].events.length;
+        if (!meaningful) return;
+        const dt = getSlotDateTimeParts(index);
+        rows.push(`<tr>
+          <td>${rows.length+1}</td><td>${safe(dt.date.split('-').reverse().join('/'))}</td><td><strong>${safe(dt.time)}</strong></td>
+          <td>${safe(slot.hr)}</td><td>${safe(bp)}</td><td>${safe(slot.spo2)}</td><td>${safe(slot.etco2)}</td>
+          <td>${safe(extras)}</td><td>${safe(vent)}</td>
+          <td>${bySlot[index].meds.length ? bySlot[index].meds.map(safe).join('<br>') : '—'}</td>
+          <td>${bySlot[index].events.length ? bySlot[index].events.map(safe).join('<br>') : '—'}</td>
+        </tr>`);
+      });
+      body.innerHTML = rows.join('');
+      document.getElementById('event-table-empty')?.classList.toggle('hidden', rows.length > 0);
+    }
 
 </script>
 
