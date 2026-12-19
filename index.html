@@ -13236,5 +13236,217 @@ body.light-mode #app-workspace #events-list > span[role="button"] button { color
   }
 </style>
 
+
+<style id="dark-mode-ibp-inspector-palette">
+/* Dark mode only: IBP uses a restrained rose palette; inspector uses a coordinated navy/teal palette. */
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle {
+  color:#fecdd3 !important;
+  background:linear-gradient(135deg,#4c1d2b 0%,#3b1b2a 52%,#252338 100%) !important;
+  border:1px solid rgba(251,207,232,.78) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:not(:has(input:checked)) {
+  color:#cbd5e1 !important;
+  background:linear-gradient(135deg,#263548 0%,#202b3b 100%) !important;
+  border-color:rgba(148,163,184,.62) !important;
+  box-shadow:0 2px 6px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:has(input:checked) {
+  color:#fff1f2 !important;
+  background:linear-gradient(135deg,#9f2948 0%,#7f1d3d 52%,#54243f 100%) !important;
+  border-color:#fda4af !important;
+  box-shadow:0 0 0 1px rgba(251,113,133,.18),0 3px 10px rgba(159,18,57,.32),inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:hover {
+  filter:brightness(1.13) !important;
+  box-shadow:0 5px 12px rgba(0,0,0,.32),0 0 0 1px rgba(251,207,232,.22) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:not(:has(input:checked)):hover {
+  background:linear-gradient(135deg,#34465c 0%,#29394d 100%) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:has(input:checked):hover {
+  background:linear-gradient(135deg,#be3458 0%,#92264a 55%,#682b4d 100%) !important;
+}
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle input { accent-color:#fb7185 !important; }
+body:not(.light-mode) #active-slot-quick-controls .ibp-toggle:focus-within {
+  outline-color:rgba(251,113,133,.62) !important;
+}
+
+body:not(.light-mode) #chart-context-inspector {
+  background:linear-gradient(155deg,rgba(15,31,48,.985),rgba(12,25,40,.985) 58%,rgba(17,38,48,.985)) !important;
+  border-color:rgba(125,211,252,.72) !important;
+  color:#e2e8f0 !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.48),0 0 0 1px rgba(45,212,191,.08),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-head {
+  background:linear-gradient(105deg,#164e63 0%,#164e63 42%,#253b59 100%) !important;
+  color:#f0fdfa !important;
+  border-bottom-color:rgba(125,211,252,.55) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-time { color:#bae6fd !important; }
+body:not(.light-mode) #chart-context-inspector .ci-close {
+  color:#e0f2fe !important;
+  background:linear-gradient(145deg,#29465b,#1e3549) !important;
+  border-color:rgba(186,230,253,.65) !important;
+  box-shadow:0 2px 7px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-group-title {
+  color:#ccfbf1 !important;
+  background:linear-gradient(100deg,rgba(13,148,136,.22),rgba(30,64,90,.52)) !important;
+  border-color:rgba(94,234,212,.42) !important;
+  box-shadow:0 2px 7px rgba(0,0,0,.2) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-row {
+  color:#dbeafe !important;
+  background:linear-gradient(110deg,rgba(30,58,82,.96),rgba(35,48,73,.96) 58%,rgba(34,55,68,.96)) !important;
+  border-color:rgba(125,211,252,.42) !important;
+  box-shadow:0 2px 6px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-row .ci-val { color:#a5f3fc !important; }
+body:not(.light-mode) #chart-context-inspector .ci-row:hover {
+  background:linear-gradient(110deg,rgba(37,99,125,.92),rgba(49,61,100,.94) 58%,rgba(35,91,91,.94)) !important;
+  border-color:rgba(103,232,249,.82) !important;
+  filter:brightness(1.08);
+}
+body:not(.light-mode) #chart-context-inspector .ci-row.active {
+  color:#f0fdfa !important;
+  background:linear-gradient(110deg,#0e7490,#31558a 58%,#0f766e) !important;
+  border-color:#a5f3fc !important;
+  box-shadow:0 0 0 2px rgba(34,211,238,.20),0 4px 11px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-slider-wrap {
+  color:#dbeafe !important;
+  background:linear-gradient(180deg,#164e63 0%,#253b59 52%,#164e63 100%) !important;
+  border-color:rgba(125,211,252,.65) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body:not(.light-mode) #chart-context-inspector input[type=range] { accent-color:#22d3ee !important; }
+body:not(.light-mode) #chart-context-inspector .ci-slider-value { color:#a5f3fc !important; }
+body:not(.light-mode) #chart-context-inspector .ci-hint { color:#94a3b8 !important; }
+body:not(.light-mode) #chart-context-inspector .ci-mode {
+  color:#e0f2fe !important;
+  background:linear-gradient(110deg,#1e3a52,#263b59) !important;
+  border-color:rgba(125,211,252,.58) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-med-dropdown {
+  background:linear-gradient(110deg,#1e3a52,#263b59) !important;
+  border-color:rgba(125,211,252,.58) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-med-dropdown>summary { color:#dbeafe !important; }
+body:not(.light-mode) #chart-context-inspector .ci-med-count {
+  color:#cffafe !important;
+  background:rgba(8,145,178,.28) !important;
+}
+body:not(.light-mode) #chart-context-inspector .ci-med-options { border-top-color:rgba(125,211,252,.3) !important; }
+body:not(.light-mode) #chart-context-inspector .ci-head:focus-visible { outline-color:#67e8f9 !important; }
+@media print {
+  body:not(.light-mode) #chart-context-inspector { display:none !important; }
+}
+</style>
+
+
+<style id="vital-quick-value-soft-gradients">
+/* Chỉ đổi màu các nút giá trị chọn nhanh; giữ nguyên kích thước và hành vi hiện có. */
+.vital-quick-options button {
+  background:linear-gradient(135deg,#f0fdfa 0%,#e0f2fe 52%,#f8fafc 100%) !important;
+  color:#164e63 !important;
+  border:1px solid #99d6df !important;
+  box-shadow:0 1px 3px rgba(15,118,110,.10),inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .16s ease,filter .18s ease !important;
+}
+.vital-quick-options button:hover {
+  background:linear-gradient(135deg,#ccfbf1 0%,#dbeafe 55%,#eff6ff 100%) !important;
+  border-color:#5bb8c5 !important;
+  box-shadow:0 3px 9px rgba(14,116,144,.18),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transform:translateY(-1px);
+}
+.vital-quick-options button:active {
+  background:linear-gradient(135deg,#99f6e4 0%,#bfdbfe 100%) !important;
+  transform:scale(.96);
+  filter:brightness(.98);
+}
+.vital-quick-options button:focus-visible {
+  outline:2px solid #0e7490 !important;
+  outline-offset:2px;
+}
+body:not(.light-mode) .vital-quick-options button {
+  background:linear-gradient(135deg,#26394b 0%,#243b50 52%,#263548 100%) !important;
+  color:#d9f3f7 !important;
+  border-color:#456779 !important;
+  box-shadow:0 1px 4px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+body:not(.light-mode) .vital-quick-options button:hover {
+  background:linear-gradient(135deg,#285568 0%,#294d68 52%,#31566a 100%) !important;
+  color:#ecfeff !important;
+  border-color:#67c5d2 !important;
+  box-shadow:0 3px 10px rgba(0,0,0,.3),0 0 0 1px rgba(103,232,249,.12) !important;
+  transform:translateY(-1px);
+}
+body:not(.light-mode) .vital-quick-options button:active {
+  background:linear-gradient(135deg,#0e7490 0%,#28547a 100%) !important;
+  border-color:#67e8f9 !important;
+  transform:scale(.96);
+}
+body:not(.light-mode) .vital-quick-options button:focus-visible {
+  outline:2px solid #67e8f9 !important;
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .vital-quick-options button { transition:none !important; }
+}
+@media print {
+  .vital-quick-options { display:none !important; }
+}
+</style>
+
+
+
+<style id="vital-quick-select-trigger-soft-gradient">
+/* Nút mở danh sách chọn nhanh (mũi tên v): chỉ thay đổi màu sắc, giữ nguyên kích thước/vị trí. */
+.vital-quick-select > summary {
+  background:linear-gradient(135deg,#e6fffb 0%,#eaf4ff 55%,#ffffff 100%) !important;
+  color:#0f7180 !important;
+  border:1px solid #9bd7d8 !important;
+  box-shadow:0 1px 4px rgba(15,118,110,.14),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,filter .18s ease !important;
+}
+.vital-quick-select > summary:hover {
+  background:linear-gradient(135deg,#ccfbf1 0%,#dbeafe 58%,#f0f9ff 100%) !important;
+  color:#075985 !important; border-color:#67bfc8 !important;
+  box-shadow:0 2px 7px rgba(14,116,144,.2) !important;
+}
+.vital-quick-select > summary:active {
+  background:linear-gradient(135deg,#b9f3e8 0%,#c7defa 100%) !important;
+  filter:brightness(.97);
+}
+.vital-quick-select[open] > summary {
+  background:linear-gradient(135deg,#c9f7ef 0%,#d7eaff 100%) !important;
+  color:#075985 !important; border-color:#38aebc !important;
+  box-shadow:0 0 0 1px rgba(56,174,188,.18),0 2px 7px rgba(14,116,144,.15) !important;
+}
+.vital-quick-select > summary:focus-visible { outline:2px solid #0e7490 !important; outline-offset:2px; }
+body:not(.light-mode) .vital-quick-select > summary,
+body:not(.light-mode) #fullscreen-inputs-dropdown .vital-quick-select > summary {
+  background:linear-gradient(135deg,#263c50 0%,#24485a 55%,#293b52 100%) !important;
+  color:#bcecf0 !important; border-color:#527889 !important;
+  box-shadow:0 1px 5px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body:not(.light-mode) .vital-quick-select > summary:hover {
+  background:linear-gradient(135deg,#28576a 0%,#2b526d 58%,#315b69 100%) !important;
+  color:#ecfeff !important; border-color:#67c5d2 !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.32),0 0 0 1px rgba(103,232,249,.12) !important;
+}
+body:not(.light-mode) .vital-quick-select > summary:active {
+  background:linear-gradient(135deg,#0e7490 0%,#28547a 100%) !important;
+}
+body:not(.light-mode) .vital-quick-select[open] > summary {
+  background:linear-gradient(135deg,#155e68 0%,#164e72 100%) !important;
+  color:#ecfeff !important; border-color:#67e8f9 !important;
+}
+body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-color:#67e8f9 !important; }
+@media (prefers-reduced-motion:reduce) { .vital-quick-select > summary { transition:none !important; } }
+@media print { .vital-quick-select > summary { display:none !important; } }
+</style>
+
 </body>
 </html>
