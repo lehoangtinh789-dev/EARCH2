@@ -38,6 +38,8 @@
     }
   </script>
   <style>
+/* 01 · CORE LAYOUT, TYPOGRAPHY, THEMES AND PRINT BASE · cascade order intentionally preserved */
+
 
     /* Bốn tab thuốc/dịch/Medtimeline luôn nằm gọn trong khung, kể cả iPhone dọc. */
     #section-meds-fluids > .grid.grid-cols-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -647,7 +649,6 @@
 
     /* Hiệu ứng OUT dùng lớp riêng, không ghi đè transform/layout của từng panel. */
     @keyframes popupSlideFadeOut {
-      from { opacity:1; transform:translate3d(0,0,0) scale(1); }
       to   { opacity:0; transform:translate3d(0,10px,0) scale(.985); }
     }
     @keyframes popupOverlayFadeOut {
@@ -705,7 +706,6 @@
     .fluid-catalog-edit:hover { filter:brightness(1.12); }
     body.light-mode .fluid-catalog-edit { background:#fff !important; border:1px solid var(--fluid-edit-border, #d97706) !important; color:#334155 !important; box-shadow:0 1px 2px rgba(15,23,42,.10) !important; }
     body.light-mode .fluid-catalog-edit svg { color:#334155 !important; }
-    #clinical-drawer .drawer-drag-handle { touch-action:pan-y; cursor:grab; }
     #clinical-drawer-close {
       min-height:0 !important; width:24px; height:28px; padding:0 !important;
       display:inline-flex; align-items:center; justify-content:center;
@@ -1609,53 +1609,6 @@
 
     /* Signature pad: use the full landscape viewport while keeping controls visible. */
     @media screen and (orientation: landscape) and (max-width: 1024px) {
-      #signature-pad-modal {
-        align-items: stretch !important;
-        justify-content: stretch !important;
-        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
-        overflow: hidden !important;
-      }
-      #signature-pad-modal > .signature-pad-panel {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-        max-width: none !important;
-        height: 100% !important;
-        max-height: 100% !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 8px 10px !important;
-        overflow: hidden !important;
-        border-radius: 12px !important;
-        gap: 0 !important;
-      }
-      #signature-pad-modal .signature-pad-header { flex: 0 0 auto !important; margin-bottom: 4px !important; }
-      #signature-pad-modal #signature-pad-title { font-size: 16px !important; line-height: 1.25 !important; }
-      #signature-pad-modal .signature-pad-header button { min-height: 34px !important; padding: 5px 12px !important; }
-      #signature-pad-modal .signature-pad-instructions { flex: 0 0 auto !important; margin: 0 0 6px !important; font-size: 11px !important; line-height: 1.3 !important; }
-      #signature-pad-modal .signature-pad-surface {
-        flex: 1 1 0 !important;
-        min-height: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        border-radius: 9px !important;
-      }
-      #signature-pad-modal #signature-pad-svg {
-        display: block !important;
-        width: 100% !important;
-        height: 100% !important;
-        max-width: none !important;
-        max-height: none !important;
-        touch-action: none !important;
-      }
-      #signature-pad-modal .signature-pad-actions {
-        flex: 0 0 auto !important;
-        align-items: center !important;
-        margin-top: 7px !important;
-        padding-bottom: 1px !important;
-        gap: 7px !important;
-      }
-      #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
     }
 
     /* Landscape phones and tablets: dialogs fit the visible viewport and scroll internally. */
@@ -3069,6 +3022,8 @@ body.light-mode #chart-context-inspector .ci-med-dropdown>summary{color:#1e293b}
 </style>
 
 <style id="pastel-clinical-notes-fields">
+/* 02 · CLINICAL NOTES INPUTS · cascade order intentionally preserved */
+
 /* Ô ghi chú lâm sàng liên quan GMHS: đồng bộ với ô nhập pastel ở nền sáng.
    Chỉ áp dụng cho hai trường được yêu cầu; chế độ tối và xử lý nhập liệu giữ nguyên. */
 body.light-mode #clinical-findings,
@@ -3097,6 +3052,8 @@ body.light-mode #clinical-history:focus {
 
 
 <style id="contextual-inspector-styles">
+/* 03 · CHART CONTEXT INSPECTOR · cascade order intentionally preserved */
+
 #chart-context-inspector{position:fixed;z-index:2147483500;right:10px;top:50%;transform:translateY(-50%);width:min(224px,calc(100vw - 14px));touch-action:none;max-height:min(76dvh,680px);display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(255,255,255,.96);border-radius:14px;background:linear-gradient(155deg,rgba(30,41,59,.97),rgba(15,23,42,.97));color:#f8fafc;box-shadow:0 12px 30px rgba(0,0,0,.28),0 2px 8px rgba(255,255,255,.13) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:10px 'Inter',sans-serif}
 #chart-context-inspector.hidden{display:none!important}
 /* Hiệu ứng xuất hiện lần đầu: trượt nhẹ từ mép phải kết hợp fade-in. */
@@ -3136,6 +3093,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 </style>
 
   <style id="vitals-dropdown-visibility">
+/* 04 · VITALS DROPDOWN VISIBILITY · cascade order intentionally preserved */
+
     /* IBP và giữ mức trước đi cùng khối nhập liệu; ẩn cả dải chỉ số bổ sung khi khối thu gọn. */
     #chart-workspace-card:has(#fullscreen-inputs-dropdown:not([open])) #chart-additional-vitals {
       display:none !important;
@@ -3146,6 +3105,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     #fullscreen-inputs-dropdown #active-slot-quick-controls { flex-wrap:wrap; }
 </style>
 <style id="quick-dose-modal-in-chart-fullscreen">
+/* 05 · QUICK DOSE MODAL / FULLSCREEN · cascade order intentionally preserved */
+
 #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #dose-modal {
   position:fixed !important; inset:0 !important; z-index:2147483000 !important;
 }
@@ -3153,6 +3114,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 </style>
 
 <style id="unified-button-hover-system">
+/* 06 · SHARED BUTTON INTERACTIONS · cascade order intentionally preserved */
+
   /* Hover thống nhất: chỉ kích hoạt khi thiết bị thực sự có chuột */
   @media (hover: hover) and (pointer: fine) {
     button:not(:disabled),
@@ -5290,52 +5253,82 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       async function getDraft(key) { return get(draftKey(key)); }
 
       async function migrateLegacyArchive() {
-        // Việc nâng cấp schema và chuyển kho IndexedDB cũ diễn ra tự động trong onupgradeneeded.
+        // Chỉ đánh dấu migration hoàn tất sau khi ghi và đọc xác minh được dữ liệu.
+        // Nguồn localStorage luôn được giữ nguyên để có thể phục hồi nếu có lỗi.
         await open();
         if (localStorage.getItem(PATIENT_ARCHIVE_MIGRATION_KEY) === '1') return;
         const raw = localStorage.getItem(PATIENT_ARCHIVE_KEY);
         let legacy = {}, archiveParseFailed = false;
         try {
           legacy = raw ? JSON.parse(raw) : {};
+          if (legacy && (typeof legacy !== 'object' || Array.isArray(legacy))) {
+            throw new Error('Kho hồ sơ cũ không có cấu trúc đối tượng hợp lệ.');
+          }
         } catch (parseError) {
-          // Không để kho hồ sơ cũ bị lỗi JSON ngăn việc đọc/lưu bản nháp.
-          // Giữ nguyên chuỗi localStorage để người dùng còn có thể phục hồi thủ công.
           archiveParseFailed = true;
-          console.error('Kho hồ sơ localStorage cũ không phải JSON hợp lệ; giữ nguyên dữ liệu gốc.', parseError);
+          console.error('Kho hồ sơ localStorage cũ không hợp lệ; giữ nguyên dữ liệu gốc.', parseError);
         }
         const entries = legacy && typeof legacy === 'object' && !Array.isArray(legacy)
           ? Object.entries(legacy) : [];
-        // Nếu kho IndexedDB cũ đã được chuyển ở bước nâng cấp schema nhưng cờ localStorage
-        // chưa kịp ghi, tránh nhập trùng lại các mã bệnh nhân đã có.
         const alreadyStored = await getAllCases();
-        const existingCodes = new Set(alreadyStored.map(row =>
-          String(row.patientCode || row.state?.patient?.id || '').trim()
-        ).filter(Boolean));
+        const existingCodes = new Set(alreadyStored
+          .filter(row => row && row.state && typeof row.state === 'object' && !Array.isArray(row.state))
+          .map(row => String(row.patientCode || row.state?.patient?.id || '').trim())
+          .filter(Boolean));
         const legacyDraftRaw = localStorage.getItem(STORAGE_KEY);
-        let legacyDraft = null;
+        let legacyDraft = null, draftParseFailed = false;
         try {
           legacyDraft = legacyDraftRaw ? JSON.parse(legacyDraftRaw) : null;
+          if (legacyDraftRaw && (!legacyDraft || typeof legacyDraft !== 'object' || Array.isArray(legacyDraft))) {
+            throw new Error('Bản nháp cũ không có cấu trúc đối tượng hợp lệ.');
+          }
         } catch (draftParseError) {
-          console.error('Bản nháp localStorage cũ không phải JSON hợp lệ; giữ nguyên dữ liệu gốc.', draftParseError);
+          draftParseFailed = true;
+          console.error('Bản nháp localStorage cũ không hợp lệ; giữ nguyên dữ liệu gốc.', draftParseError);
         }
+
+        if (archiveParseFailed || draftParseFailed) {
+          throw new Error('Không thể xác minh đầy đủ dữ liệu localStorage cũ. Dữ liệu gốc được giữ nguyên; migration sẽ được thử lại khi mở ứng dụng.');
+        }
+
+        const recordsToMigrate = [];
         for (const [patientCode, item] of entries) {
-          const normalizedCode = String(patientCode).trim();
-          if (!normalizedCode || !item?.state || existingCodes.has(normalizedCode)) continue;
-          await saveCase(createRecordId(), {
+          const normalizedCode = String(patientCode || '').trim();
+          if (!normalizedCode) throw new Error('Phát hiện hồ sơ cũ không có Mã BN; không đánh dấu migration hoàn tất để tránh bỏ sót dữ liệu.');
+          if (!item || typeof item !== 'object' || !item.state || typeof item.state !== 'object') {
+            throw new Error(`Hồ sơ cũ ${normalizedCode} không có state hợp lệ; dữ liệu gốc được giữ nguyên.`);
+          }
+          if (existingCodes.has(normalizedCode)) continue;
+          recordsToMigrate.push({
+            recordId: createRecordId(),
             patientCode: normalizedCode,
             state: item.state,
-            savedAt: item.savedAt || new Date().toISOString()
+            savedAt: item.savedAt || new Date().toISOString(),
+            legacyId: normalizedCode
           });
         }
+
+        // Ghi toàn bộ hồ sơ trong một transaction; không để lại một phần lô migration.
+        if (recordsToMigrate.length) await saveCasesAtomic(recordsToMigrate);
+        for (const expected of recordsToMigrate) {
+          const actual = await getCase(expected.recordId);
+          if (!actual || actual.recordId !== expected.recordId ||
+              String(actual.patientCode || '') !== expected.patientCode || !actual.state) {
+            throw new Error(`Không xác minh được hồ sơ ${expected.patientCode} sau migration.`);
+          }
+        }
+
         if (legacyDraft && typeof legacyDraft === 'object') {
           await saveDraft(STORAGE_KEY, legacyDraft);
+          const verifiedDraft = await getDraft(STORAGE_KEY);
+          if (!verifiedDraft?.state || verifiedDraft.kind !== 'draft') {
+            throw new Error('Không xác minh được bản nháp sau migration. Dữ liệu localStorage cũ vẫn được giữ nguyên.');
+          }
         }
-        // Chỉ đánh dấu hoàn tất nếu kho hồ sơ cũ đọc được; JSON lỗi sẽ được thử lại
-        // ở lần mở sau, trong khi bản nháp vẫn có thể được khôi phục độc lập.
-        if (!archiveParseFailed) {
-          localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
-        }
-        console.info(`IndexedDB migration ${archiveParseFailed ? 'chưa hoàn tất do kho cũ lỗi định dạng' : 'hoàn tất'}: ${entries.length} hồ sơ; dữ liệu cũ vẫn được giữ nguyên.`);
+
+        // Marker được ghi cuối cùng, sau khi mọi hồ sơ và bản nháp đã được xác minh.
+        localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
+        console.info(`IndexedDB migration hoàn tất và đã xác minh: ${recordsToMigrate.length} hồ sơ mới; dữ liệu localStorage cũ vẫn được giữ nguyên.`);
       }
 
       return { open, createRecordId, getAllCases, getCase, saveCase, saveCasesAtomic, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
@@ -5441,6 +5434,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       }
     };
 
+/* B · SHARED SETTINGS AND CATALOGS */
+
     function getEventColorTheme(ev) {
       if (ev && ev.icon && EVENT_COLOR_MAP[ev.icon]) {
         return EVENT_COLOR_MAP[ev.icon];
@@ -5520,6 +5515,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     // Thời điểm hiện tại theo giờ địa phương, làm tròn xuống mốc 10 phút.
+
+/* C · INITIAL STATE AND PERSISTENCE / AUTOSAVE */
     function getRoundedCurrentDateTime(date = new Date()) {
       const d = new Date(date);
       d.setSeconds(0, 0);
@@ -5667,10 +5664,35 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     // Gộp các lần autosave liên tiếp và tuần tự hóa ghi IndexedDB.
-    // Mọi lời gọi saveState() trong khoảng debounce dùng chung một lần ghi mới nhất.
+    // Revision giúp không hiển thị "Đã lưu" nếu đã có thay đổi mới hơn snapshot đang ghi.
     let pendingSaveTimer = null;
     let pendingSaveWaiters = [];
     let saveWriteQueue = Promise.resolve();
+    let saveRevision = 0;
+    let persistedRevision = 0;
+    let saveInFlight = false;
+
+    function updateSaveIndicator(status, detail = '') {
+      const indicator = document.getElementById('save-indicator');
+      if (!indicator) return;
+      const styles = {
+        pending: ['● Chờ lưu', 'bg-amber-500/15 text-amber-400 border-amber-500/30'],
+        saving: ['● Đang lưu…', 'bg-sky-500/15 text-sky-400 border-sky-500/30'],
+        saved: [`● Đã lưu${detail ? ' ' + detail : ''}`, 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'],
+        failed: ['● Lưu thất bại', 'bg-rose-500/15 text-rose-400 border-rose-500/30']
+      };
+      const [label, classes] = styles[status] || styles.pending;
+      indicator.textContent = label;
+      indicator.title = status === 'failed'
+        ? 'Dữ liệu chưa được xác nhận lưu vào IndexedDB. Hãy giữ nguyên trang và thử sao lưu hồ sơ.'
+        : status === 'saved' ? 'Đã ghi hoàn tất vào IndexedDB.' : 'Có thay đổi đang chờ được ghi vào IndexedDB.';
+      indicator.className = `text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full border font-medium ${classes}`;
+    }
+
+    function hasUnsavedChanges() {
+      return saveRevision > persistedRevision || pendingSaveWaiters.length > 0 ||
+        pendingSaveTimer !== null || saveInFlight;
+    }
 
     function flushPendingSave() {
       if (pendingSaveTimer !== null) {
@@ -5679,6 +5701,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       }
       if (!pendingSaveWaiters.length) return saveWriteQueue;
       const waiters = pendingSaveWaiters.splice(0);
+      const batchRevision = saveRevision;
       let writes;
       try {
         // Gán recordId trước khi tạo snapshot để bản nháp và hồ sơ lưu cùng khóa.
@@ -5691,42 +5714,59 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           });
         }
         const draftSnapshot = JSON.parse(JSON.stringify(state));
+        const archiveId = activeArchiveId;
+        const patientCode = String(state.patient?.id || '').trim();
+        const savedAt = new Date().toISOString();
         writes = [() => PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)];
-        if (activeArchiveId) {
+        if (archiveId) {
           const snapshot = JSON.parse(JSON.stringify(state));
-          const archiveId = activeArchiveId;
           writes.push(() => PatientDB.saveCase(archiveId, {
-            state: snapshot, patientCode: String(state.patient?.id || '').trim(),
-            savedAt: new Date().toISOString()
+            state: snapshot, patientCode, savedAt
           }));
         }
       } catch (e) {
         console.error('Lỗi chuẩn bị dữ liệu lưu:', e);
+        updateSaveIndicator('failed');
         showToast('Không thể chuẩn bị dữ liệu để lưu', 'error');
         waiters.forEach(resolve => resolve(false));
         return Promise.resolve(false);
       }
 
+      updateSaveIndicator('saving');
+      saveInFlight = true;
       const job = saveWriteQueue.then(() => Promise.all(writes.map(write => write())));
       saveWriteQueue = job.catch(() => {});
       return job.then(() => {
-        const indicator = document.getElementById('save-indicator');
-        if (indicator) {
-          indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', {
+        persistedRevision = Math.max(persistedRevision, batchRevision);
+        const fullySaved = persistedRevision >= saveRevision && pendingSaveWaiters.length === 0 && pendingSaveTimer === null;
+        if (fullySaved) {
+          updateSaveIndicator('saved', new Date().toLocaleTimeString('vi-VN', {
             hour: '2-digit', minute: '2-digit', second: '2-digit'
-          });
+          }));
+        } else {
+          updateSaveIndicator('pending');
         }
         waiters.forEach(resolve => resolve(true));
         return true;
       }).catch(e => {
         console.error('Lỗi lưu dữ liệu vào IndexedDB:', e);
+        updateSaveIndicator('failed');
         showToast('Không thể lưu đầy đủ dữ liệu. Hãy giữ nguyên trang và sao lưu hồ sơ.', 'error');
         waiters.forEach(resolve => resolve(false));
         return false;
+      }).finally(() => {
+        saveInFlight = false;
+        if (persistedRevision >= saveRevision && pendingSaveWaiters.length === 0 && pendingSaveTimer === null) {
+          updateSaveIndicator('saved', new Date().toLocaleTimeString('vi-VN', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          }));
+        }
       });
     }
 
     function saveState() {
+      saveRevision++;
+      updateSaveIndicator('pending');
       return new Promise(resolve => {
         pendingSaveWaiters.push(resolve);
         if (pendingSaveTimer !== null) clearTimeout(pendingSaveTimer);
@@ -5734,9 +5774,19 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       });
     }
 
-    // Cố gắng đẩy lần lưu đang chờ khi người dùng rời trang/đóng tab.
-    // IndexedDB có thể tiếp tục hoàn tất sau pagehide; không phụ thuộc vào localStorage đồng bộ.
+    // Khi tab chuyển nền, đẩy sớm autosave. pagehide cũng kích hoạt flush như một nỗ lực
+    // cuối cùng; không giả định trình duyệt sẽ chờ giao dịch IndexedDB hoàn tất.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushPendingSave();
+    });
     window.addEventListener('pagehide', () => { flushPendingSave(); });
+    window.addEventListener('beforeunload', event => {
+      if (!hasUnsavedChanges()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+
+/* D · PATIENT ARCHIVE AND BACKUP / RESTORE */
 
     async function commitPatientArchiveId() {
       const input = document.getElementById('pt-id');
@@ -5899,7 +5949,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
     // Sao lưu/khôi phục hồ sơ bằng JSON (hoạt động ngoại tuyến trên máy hiện tại).
     function downloadJsonFile(data, filename) {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -6040,6 +6090,16 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       if (!isPlainObject(imported)) throw new Error('Cấu trúc hồ sơ phải là một đối tượng JSON.');
       const initial = getInitialState();
       const incoming = imported;
+      const importedStartDateTime = String(incoming.startDateTime || (incoming.startTime
+        ? `${getRoundedCurrentDateTime().slice(0,10)}T${incoming.startTime}`
+        : initial.startDateTime)).slice(0,16);
+      const [importStartDate, importStartTime] = importedStartDateTime.split('T');
+      const importedStart = getLocalDateTime(importStartDate, importStartTime);
+      if (!importedStart) throw new Error('Ngày/giờ bắt đầu trong hồ sơ không hợp lệ.');
+      const getImportedOffset = (date, time) => {
+        const point = getLocalDateTime(String(date || ''), String(time || ''));
+        return point ? Math.round((point.getTime() - importedStart.getTime()) / 60000) : NaN;
+      };
       const objectFields = ['patient','team','clinicalNotes','outputs','airwayNoteChecks','airwayAccessNotes'];
       objectFields.forEach(key => {
         if (incoming[key] !== undefined && !isPlainObject(incoming[key])) throw new Error(`Trường ${key} trong hồ sơ không hợp lệ.`);
@@ -6049,13 +6109,20 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (incoming[key] !== undefined && !Array.isArray(incoming[key])) throw new Error(`Trường ${key} phải là danh sách.`);
         if (Array.isArray(incoming[key]) && incoming[key].some(item => !isPlainObject(item))) throw new Error(`Danh sách ${key} chứa phần tử không hợp lệ.`);
       });
+      let normalizedSlotOffsets = null;
       if (Array.isArray(incoming.slots)) {
         if (!incoming.slots.length) throw new Error('Hồ sơ không có mốc thời gian nào.');
-        if (incoming.slots.length > MAX_TIMELINE_SLOTS) throw new Error('Hồ sơ có quá 5.000 mốc thời gian; từ chối nhập để tránh treo trình duyệt.');
-        incoming.slots.forEach((slot, index) => {
-          if (slot.minuteOffset !== undefined && (!Number.isFinite(Number(slot.minuteOffset)) || Number(slot.minuteOffset) < 0 || Number(slot.minuteOffset) > MAX_TIMELINE_MINUTES)) {
-            throw new Error(`Mốc thời gian thứ ${index + 1} có minuteOffset không hợp lệ.`);
+        if (incoming.slots.length > MAX_TIMELINE_SLOTS) throw new Error('Hồ sơ vượt giới hạn biểu đồ 3 ngày; từ chối nhập để tránh treo trình duyệt.');
+        const legacyStep = Math.min(20, Math.max(1, parseInt(incoming.timeStep, 10) || 5));
+        normalizedSlotOffsets = incoming.slots.map((slot, index) => {
+          const offset = Number(slot.minuteOffset ?? index * legacyStep);
+          if (!Number.isFinite(offset) || !Number.isInteger(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) {
+            throw new Error(`Mốc thời gian thứ ${index + 1} có minuteOffset không hợp lệ hoặc vượt giới hạn 3 ngày.`);
           }
+          if (index > 0 && offset <= Number(incoming.slots[index - 1].minuteOffset ?? (index - 1) * legacyStep)) {
+            throw new Error(`Các mốc biểu đồ bị trùng hoặc không tăng dần tại mốc thứ ${index + 1}. Từ chối nhập để tránh ghép nhầm dữ liệu.`);
+          }
+          return offset;
         });
       }
       if (Array.isArray(incoming.events)) incoming.events.forEach((ev, index) => {
@@ -6065,12 +6132,32 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             (ev.date && ev.time && !getLocalDateTime(String(ev.date), String(ev.time)))) {
           throw new Error(`Sự kiện thứ ${index + 1} có tên, ngày hoặc giờ không hợp lệ.`);
         }
-        if (ev.date && ev.time) {
-          const eventOffset = getMinuteOffsetForDateTime(String(ev.date), String(ev.time));
-          if (!Number.isFinite(eventOffset) || eventOffset < 0 || eventOffset > MAX_TIMELINE_MINUTES) {
-            throw new Error(`Sự kiện thứ ${index + 1} nằm ngoài giới hạn 7 ngày của biểu đồ.`);
+        const hasDateTime = Boolean(ev.date && ev.time);
+        const hasOffset = ev.minuteOffset !== undefined && ev.minuteOffset !== null && ev.minuteOffset !== '';
+        const eventOffset = hasDateTime ? getImportedOffset(String(ev.date), String(ev.time))
+          : (hasOffset ? Number(ev.minuteOffset) : NaN);
+        if (hasDateTime || hasOffset) {
+          if (!Number.isFinite(eventOffset) || !Number.isInteger(eventOffset) || eventOffset < 0 || eventOffset > MAX_TIMELINE_MINUTES) {
+            throw new Error(`Sự kiện thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
           }
         }
+      });
+      const validateImportedMedicationTime = (item, timeKey, dateKey, label, index) => {
+        const time = String(item?.[timeKey] || '').trim();
+        if (!time) return;
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error(`${label} thứ ${index + 1} có giờ không hợp lệ.`);
+        const date = String(item?.[dateKey] || '').trim();
+        if (!date) return; // Dữ liệu cũ chỉ có HH:mm được giữ tương thích.
+        const offset = getImportedOffset(date, time);
+        if (!Number.isFinite(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) {
+          throw new Error(`${label} thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
+        }
+      };
+      (incoming.bolusLogs || []).forEach((item, index) => validateImportedMedicationTime(item, 'time', 'date', 'Thuốc tiêm', index));
+      (incoming.fluidsIn || []).forEach((item, index) => validateImportedMedicationTime(item, 'time', 'date', 'Dịch truyền', index));
+      (incoming.infusions || []).forEach((item, index) => {
+        validateImportedMedicationTime(item, 'startTime', 'startDate', 'Lần bắt đầu truyền', index);
+        validateImportedMedicationTime(item, 'endTime', 'endDate', 'Lần dừng truyền', index);
       });
       const merged = { ...initial, ...incoming };
       merged.patient = { ...initial.patient, ...(incoming.patient || {}) };
@@ -6079,20 +6166,34 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       merged.outputs = { blood: 0, urine: 0, custom: {}, ...(incoming.outputs || {}) };
       merged.airwayNoteChecks = { ...initial.airwayNoteChecks, ...(incoming.airwayNoteChecks || {}) };
       merged.airwayAccessNotes = { ...initial.airwayAccessNotes, ...(incoming.airwayAccessNotes || {}) };
-      merged.slots = Array.isArray(incoming.slots) ? incoming.slots : initial.slots;
-      merged.events = Array.isArray(incoming.events) ? incoming.events.map(ev => ({
-        ...ev, label: String(ev.label ?? ''), time: String(ev.time ?? '')
-      })) : [];
+      merged.slots = Array.isArray(incoming.slots)
+        ? incoming.slots.map((slot, index) => ({ ...slot, minuteOffset: normalizedSlotOffsets[index] }))
+        : initial.slots;
+      merged.events = Array.isArray(incoming.events) ? incoming.events.map(ev => {
+        const hasDateTime = Boolean(ev.date && ev.time);
+        const legacyStep = Math.min(20, Math.max(1, parseInt(incoming.timeStep, 10) || 5));
+        const oldIndex = Number(ev.slotIndex);
+        const hasOffset = ev.minuteOffset !== undefined && ev.minuteOffset !== null && ev.minuteOffset !== '';
+        const offset = hasDateTime ? getImportedOffset(String(ev.date), String(ev.time))
+          : (hasOffset && Number.isFinite(Number(ev.minuteOffset)) ? Number(ev.minuteOffset)
+            : (Number.isInteger(oldIndex) && oldIndex >= 0 ? (normalizedSlotOffsets?.[oldIndex] ?? oldIndex * legacyStep) : NaN));
+        let slotIndex = Number.isFinite(offset) ? 0 : Number.isInteger(oldIndex) ? oldIndex : 0;
+        if (Number.isFinite(offset) && merged.slots.length) {
+          let bestDiff = Infinity;
+          merged.slots.forEach((slot, index) => {
+            const diff = Math.abs(Number(slot.minuteOffset) - offset);
+            if (diff < bestDiff) { bestDiff = diff; slotIndex = index; }
+          });
+        }
+        return { ...ev, label: String(ev.label ?? ''), time: String(ev.time ?? ''),
+          ...(Number.isFinite(offset) ? { minuteOffset: offset, slotIndex } : {}) };
+      }) : [];
       merged.bolusLogs = Array.isArray(incoming.bolusLogs) ? incoming.bolusLogs : [];
       merged.infusions = Array.isArray(incoming.infusions) ? incoming.infusions : [];
       merged.fluidsIn = Array.isArray(incoming.fluidsIn) ? incoming.fluidsIn : [];
       merged.medicationReminders = Array.isArray(incoming.medicationReminders) ? incoming.medicationReminders : [];
       merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths : [];
-      if (!merged.startDateTime) merged.startDateTime = incoming.startTime
-        ? `${getRoundedCurrentDateTime().slice(0,10)}T${incoming.startTime}` : getRoundedCurrentDateTime();
-      const startText = String(merged.startDateTime || '').slice(0,16);
-      const [startDate, startTime] = startText.split('T');
-      if (!getLocalDateTime(startDate, startTime)) throw new Error('Ngày/giờ bắt đầu trong hồ sơ không hợp lệ.');
+      merged.startDateTime = importedStartDateTime;
       return merged;
     }
 
@@ -6232,6 +6333,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       }
     }
 
+/* E · THEME AND DATE / TIMELINE UTILITIES */
+
     function applyTheme(theme) {
       const light = theme === 'light';
       document.body.classList.toggle('light-mode', light);
@@ -6292,7 +6395,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return base && target ? Math.round((target.getTime() - base.getTime()) / 60000) : NaN;
     }
 
-    const MAX_TIMELINE_MINUTES = 7 * 24 * 60;
+    const MAX_TIMELINE_MINUTES = 3 * 24 * 60;
     const MAX_TIMELINE_SLOTS = 5000;
     function canExpandTimelineToOffset(offset, step = Math.max(1, parseInt(state.timeStep, 10) || 5)) {
       if (!Number.isFinite(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) return false;
@@ -6313,7 +6416,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       if (expandSlots && state.slots.length) {
         const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
         if (!canExpandTimelineToOffset(diffMins, step)) {
-          showToast('Mốc thời gian vượt giới hạn an toàn (7 ngày hoặc 5.000 cột). Không thay đổi biểu đồ.', 'error');
+          showToast('Mốc thời gian vượt giới hạn 3 ngày. Không thay đổi dữ liệu biểu đồ.', 'error');
           return 0;
         }
         const lastOffset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0);
@@ -6385,6 +6488,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     // =========================================================================
     // 1. HÀNH CHÍNH, Ê-KÍP & TÍNH TOÁN LIỀU THUỐC THEO CÂN NẶNG
     // =========================================================================
+
+/* F · STAFF DIRECTORY AND CLINICAL LOOKUPS */
     function getStaffDirectory() {
       if (sharedStaffDirectory !== null) return sharedStaffDirectory;
       try { return JSON.parse(localStorage.getItem(STAFF_DIRECTORY_KEY) || '{}'); } catch (_) { return {}; }
@@ -6611,6 +6716,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       a.href = url; a.download = 'mau_danh_sach_nhan_vien.csv'; a.click(); URL.revokeObjectURL(url);
     }
 
+/* G · SHARED CLINICAL OPTIONS */
+
     function getClinicalOptions(kind) {
       if (kind === 'diagnosis' && Array.isArray(sharedDiagnosisOptions)) return sharedDiagnosisOptions;
       if (kind === 'procedure' && Array.isArray(sharedProcedureOptions)) return sharedProcedureOptions;
@@ -6789,6 +6896,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       reader.onerror = () => { showToast('Không đọc được file danh mục', 'error'); input.value = ''; };
       reader.readAsText(file, 'UTF-8');
     }
+
+/* H · PATIENT ADMINISTRATION AND HEADER */
 
     function setPatientQuickChoice(key, value) {
       if (!['stomachStatus', 'surgeryUrgency'].includes(key)) return;
@@ -7022,6 +7131,8 @@ let adminDetailsCloseTimer = null;
       saveState();
     }
 
+/* I · CLINICAL CALCULATIONS AND ANESTHESIA DETAILS */
+
     function calculateWeightDoses() {
       const w = state.patient.weight;
       const h = state.patient.height;
@@ -7099,6 +7210,8 @@ let adminDetailsCloseTimer = null;
     // =========================================================================
     // 2. BIỂU ĐỒ SINH HIỆU, CHỌN KHÍ MÊ (SEVO / DES) & THÊM/XÓA CỘT THEO BƯỚC NHẢY
     // =========================================================================
+
+/* J · TIME SLOTS AND CHART TIMELINE */
     function changeStartTime(newValue) {
       if (!newValue) return;
       const normalized = newValue.length >= 16 ? newValue.slice(0, 16) : `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-${String(new Date().getDate()).padStart(2,'0')}T${newValue}`;
@@ -7166,7 +7279,7 @@ let adminDetailsCloseTimer = null;
        const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
        if (!canExpandTimelineToOffset(offset, step)) {
          updateActiveSlotUI();
-         showToast('Không thể mở rộng biểu đồ quá 7 ngày hoặc 5.000 cột. Dữ liệu hiện tại được giữ nguyên.', 'error');
+         showToast('Không thể mở rộng biểu đồ quá 3 ngày. Dữ liệu hiện tại được giữ nguyên.', 'error');
          return;
        }
 
@@ -7236,6 +7349,10 @@ let adminDetailsCloseTimer = null;
       const lastOffset = state.slots.reduce((max, slot, i) =>
         Math.max(max, Number(slot.minuteOffset ?? i * step)), 0);
       const nextOffset = lastOffset + step;
+      if (!canExpandTimelineToOffset(nextOffset, step)) {
+        showToast('Không thể mở rộng biểu đồ quá 3 ngày. Dữ liệu hiện tại được giữ nguyên.', 'error');
+        return;
+      }
       state.slots.push({
         index: nextIdx,
         minuteOffset: nextOffset,
@@ -7306,6 +7423,8 @@ let adminDetailsCloseTimer = null;
       updateActiveSlotUI(); renderEvents(); calculateDurations(); drawVitalsChart(); saveState();
       showToast(`−${step}p → Đã xóa cột ${removedTime} ngày ${removedDate}`);
     }
+
+/* K · ANESTHETIC GAS AND CHART SERIES */
 
     function selectVolatileAgent(agentName) {
       const macInput = document.getElementById('in-mac');
@@ -7410,6 +7529,8 @@ let adminDetailsCloseTimer = null;
         });
       }
     }, true);
+
+/* L · CLINICAL DRAWER AND REGIONAL FIELDS */
 
     function toggleClinicalDrawer(open = null) {
       const drawer = document.getElementById('clinical-drawer');
@@ -7531,6 +7652,8 @@ let adminDetailsCloseTimer = null;
 
 
     // Thanh trượt Clinical Bento đồng bộ hai chiều với ô số hiện hữu.
+
+/* M · CLINICAL VITAL SLIDERS */
     function initClinicalVitalSliders() {
       const root = document.getElementById('fullscreen-inputs-dropdown');
       if (!root || root.dataset.slidersReady === 'true') return;
@@ -7593,6 +7716,8 @@ let adminDetailsCloseTimer = null;
         }
       });
     }
+
+/* N · ADDITIONAL VITALS DISPLAY */
 
     function toggleAdditionalVitals(forceOpen = null) {
       const fields = document.getElementById('additional-vitals-fields');
@@ -7678,7 +7803,16 @@ let adminDetailsCloseTimer = null;
         </div>`;
     }
 
+    let additionalVitalsRenderRaf = 0;
     function renderAdditionalVitalsStrip() {
+      if (additionalVitalsRenderRaf) return;
+      additionalVitalsRenderRaf = requestAnimationFrame(() => {
+        additionalVitalsRenderRaf = 0;
+        if (!document.hidden) renderAdditionalVitalsStripNow();
+      });
+    }
+
+    function renderAdditionalVitalsStripNow() {
       ensureBisSlotCompatibility();
       const container = document.getElementById('chart-additional-vitals');
       if (!container) return;
@@ -7731,6 +7865,8 @@ let adminDetailsCloseTimer = null;
         });
       });
     }
+
+/* O · ACTIVE SLOT AND VITALS UI */
 
     function updateActiveSlotUI() {
       ensureBisSlotCompatibility();
@@ -7786,6 +7922,8 @@ let adminDetailsCloseTimer = null;
       }
       syncClinicalVitalSliders();
     }
+
+/* P · VITALS ENTRY AND VENTILATOR MODES */
 
     function setCurrentBpRed(isRed) {
       const idx = state.activeSlotIndex;
@@ -7909,6 +8047,8 @@ let adminDetailsCloseTimer = null;
       return value !== null && value !== undefined && value !== '';
     }
 
+/* Q · COPY PREVIOUS VENTILATOR / VITAL VALUES */
+
     function findNearestPreviousSlotWithData(index, keys) {
       for (let i = index - 1; i >= 0; i--) {
         const candidate = state.slots[i];
@@ -8000,6 +8140,8 @@ let adminDetailsCloseTimer = null;
 
     // iOS/iPadOS dùng CSS fullscreen để tránh Safari không hỗ trợ hoặc tự thoát
     // native element fullscreen khi chạm. Các trình duyệt khác dùng Fullscreen API.
+
+/* R · RESPONSIVE AND FULLSCREEN CHART CONTROLS */
     function isIOSLikeDevice() {
       const ua = navigator.userAgent || '';
       return /iPhone|iPad|iPod/i.test(ua) ||
@@ -8081,6 +8223,12 @@ let adminDetailsCloseTimer = null;
     }, true);
 
     document.addEventListener('fullscreenchange', updateChartFullscreenUI);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        drawVitalsChart();
+        renderAdditionalVitalsStrip();
+      }
+    });
     window.addEventListener('orientationchange', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); });
     window.addEventListener('resize', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); }, { passive:true });
 
@@ -8144,7 +8292,23 @@ let adminDetailsCloseTimer = null;
     // Mặc định phiếu được xem trước và in ở chế độ màu.
     let printColorMode = 'color';
 
+    // Gộp nhiều yêu cầu vẽ trong cùng một frame thành một lần vẽ Canvas.
+    // Canvas in được truyền targetCanvas nên vẫn vẽ đồng bộ, không ảnh hưởng quy trình in.
+    let chartDrawRaf = 0;
+
+/* S · CHART RENDERING AND COORDINATES */
     function drawVitalsChart(targetCanvas = null, isPrintMode = false, slotRange = null) {
+      if (targetCanvas || isPrintMode || slotRange) {
+        return drawVitalsChartNow(targetCanvas, isPrintMode, slotRange);
+      }
+      if (chartDrawRaf) return;
+      chartDrawRaf = requestAnimationFrame(() => {
+        chartDrawRaf = 0;
+        if (!document.hidden) drawVitalsChartNow(null, false, null);
+      });
+    }
+
+    function drawVitalsChartNow(targetCanvas = null, isPrintMode = false, slotRange = null) {
       const canvas = targetCanvas || document.getElementById('vitals-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -8178,15 +8342,27 @@ let adminDetailsCloseTimer = null;
       const endIdx = slotRange ? Math.min(state.slots.length - 1, slotRange.endIdx) : (state.slots.length - 1);
       const visibleSlots = state.slots.slice(startIdx, endIdx + 1);
 
-      const dpr = isPrintMode ? 3 : (window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       const width = isPrintMode ? 960 : (rect.width || 650);
       // Dành thêm chiều cao cho các nhãn Sevo/Des khi nhiều mốc nằm sát nhau.
       const height = isPrintMode ? (yAxisStep === 10 ? 460 : 285) : (rect.height || 340);
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
+      // Giới hạn bitmap Canvas trên màn hình để chế độ cuộn 3 ngày không cấp phát
+      // hàng trăm MB (đặc biệt trên màn hình DPR cao). Tọa độ vẽ vẫn theo CSS px.
+      const deviceDpr = window.devicePixelRatio || 1;
+      const pixelBudget = 12_000_000; // xấp xỉ tối đa 48 MB cho bitmap RGBA
+      const maxCanvasDimension = 16384;
+      const safeDpr = isPrintMode ? 3 : Math.max(0.05, Math.min(
+        deviceDpr,
+        Math.sqrt(pixelBudget / Math.max(1, width * height)),
+        maxCanvasDimension / Math.max(1, width),
+        maxCanvasDimension / Math.max(1, height)
+      ));
+      const pixelWidth = Math.max(1, Math.round(width * safeDpr));
+      const pixelHeight = Math.max(1, Math.round(height * safeDpr));
+      // Không reset backing store nếu kích thước không đổi; setTransform tránh scale cộng dồn.
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      ctx.setTransform(safeDpr, 0, 0, safeDpr, 0, 0);
 
       const colors = isPrintMode ? (printColorMode === 'bw' ? {
         bg: '#ffffff', grid: '#b8b8b8', gridStrong: '#555555', text: '#000000',
@@ -8597,6 +8773,8 @@ let adminDetailsCloseTimer = null;
     let quickActionsHome = null;
     let quickActionsPlaceholder = null;
     let doseModalPlaceholder = null;
+
+/* T · CHART MODALS AND QUICK ACTIONS */
     function placeDoseModalInFullscreen() {
       const modal = document.getElementById('dose-modal');
       const card = document.getElementById('chart-workspace-card');
@@ -8690,6 +8868,8 @@ let adminDetailsCloseTimer = null;
     }
 
     // Xóa riêng nhóm dữ liệu tại cột đang chọn; không ảnh hưởng nhóm còn lại.
+
+/* U · CLEARING AND DELETING CHART DATA */
     async function clearCurrentSlotVitals() {
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
@@ -8818,6 +8998,8 @@ let adminDetailsCloseTimer = null;
     let chartContextClipboard = null;
     const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis','bpRed'];
     const CHART_VENT_KEYS = ['ventMode','vt','rr','pi','peep','fio2'];
+
+/* V · CHART CONTEXT MENU AND INSPECTOR */
 
     function ensureChartContextMenu() {
       let menu = document.getElementById('chart-column-context-menu');
@@ -9098,6 +9280,8 @@ let adminDetailsCloseTimer = null;
       chartInspectorSlotIndex=null;
     }
 
+/* W · CANVAS POINTER / TOUCH INTERACTIONS */
+
     function initCanvasInteractions() {
       const canvas = document.getElementById('vitals-canvas');
       let lastTapAt = 0;
@@ -9325,6 +9509,8 @@ let adminDetailsCloseTimer = null;
     // =========================================================================
     // 3. MỐC SỰ KIỆN (BAO GỒM MỐC KHÁC), MÁY THỞ & GIỌNG NÓI
     // =========================================================================
+
+/* X · EVENTS AND DURATION TRACKING */
     function stampEvent(label, icon, customTimeStr = null, customDateStr = null) {
       const activeParts = getSlotDateTimeParts(state.activeSlotIndex);
       const timeStr = customTimeStr || activeParts.time;
@@ -9337,7 +9523,7 @@ let adminDetailsCloseTimer = null;
         showToast('Ngày/giờ sự kiện không thể trước thời điểm bắt đầu biểu đồ', 'error'); return;
       }
       if (!canExpandTimelineToOffset(minuteOffset)) {
-        showToast('Mốc sự kiện vượt giới hạn 7 ngày hoặc 5.000 cột; không thể thêm.', 'error'); return;
+        showToast('Mốc sự kiện vượt giới hạn 3 ngày; không thể thêm.', 'error'); return;
       }
       const slotIdx = (customTimeStr || customDateStr) ? findClosestSlotIndexForDateTime(dateStr, timeStr) : state.activeSlotIndex;
       const duplicate = state.events.some(ev => String(ev.label || '').trim().toLocaleLowerCase() === String(label).trim().toLocaleLowerCase() &&
@@ -9400,7 +9586,7 @@ let adminDetailsCloseTimer = null;
        if (!getLocalDateTime(result.date, normalizedTime)) { showToast('Ngày hoặc giờ sự kiện không hợp lệ', 'error'); return; }
        const offset=getMinuteOffsetForDateTime(result.date,normalizedTime);
       if(!Number.isFinite(offset)||offset<0){showToast('Mốc sự kiện không thể trước thời điểm bắt đầu biểu đồ','error');return;}
-      if(offset > MAX_TIMELINE_MINUTES){showToast('Mốc sự kiện vượt giới hạn 7 ngày tính từ lúc bắt đầu biểu đồ.','error');return;}
+      if(offset > MAX_TIMELINE_MINUTES){showToast('Mốc sự kiện vượt giới hạn 3 ngày tính từ lúc bắt đầu biểu đồ.','error');return;}
       ev.time=normalizedTime; ev.date=result.date; ev.minuteOffset=offset; ev.slotIndex=findClosestSlotIndexForDateTime(ev.date,ev.time,false); ev.customTime=true;
       renderEvents();calculateDurations();drawVitalsChart();saveState();showToast('Đã cập nhật giờ mốc sự kiện');
     }
@@ -9518,6 +9704,8 @@ let adminDetailsCloseTimer = null;
       if (surgEl) surgEl.textContent = formatMins(surgMins);
     }
 
+/* Y · VENTILATOR MODE FIELD SYNCHRONIZATION */
+
     function updateVentilatorModeFields() {
       const mode = document.getElementById('vent-mode-select')?.value || state.ventilatorMode || '';
       const vt = document.getElementById('vent-vt');
@@ -9565,6 +9753,8 @@ let adminDetailsCloseTimer = null;
     // =========================================================================
     // 4. QUẢN LÝ THUỐC BOLUS (ISO 26825), TRUYỀN LIÊN TỤC & DỊCH TRUYỀN
     // =========================================================================
+
+/* Z · RIGHT PANEL AND MEDICATION CATALOG */
     function switchRightTab(tabName) {
       ['bolus', 'infusion', 'fluids', 'medtimeline'].forEach(t => {
         const panel = document.getElementById(`tab-panel-${t}`);
@@ -9673,6 +9863,8 @@ let adminDetailsCloseTimer = null;
         </div>
       `).join('');
     }
+
+/* AA · DOSE ENTRY AND MEDICATION REMINDERS */
 
     function openDoseModal(drugId) {
       const drug = getAllBolusDrugs().find(d => d.id === drugId);
@@ -9843,10 +10035,12 @@ let adminDetailsCloseTimer = null;
 
     // Chuẩn hóa thời điểm thực hiện theo ngày + giờ; dữ liệu cũ chỉ có HH:mm
     // được suy ra ngày gần thời điểm bắt đầu biểu đồ để vẫn tương thích.
+
+/* AB · MEDICATION DATE / TIME MAPPING AND TIMELINE */
     function getMedicationRecordDate(item, timeKey = 'time', dateKey = 'date') {
       const explicit = String(item?.[dateKey] || '').slice(0, 10);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(explicit)) return explicit;
       const time = String(item?.[timeKey] || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(explicit) && (!time || getLocalDateTime(explicit, time))) return explicit;
       return /^\d{1,2}:\d{2}$/.test(time) ? getDateForTimeNearSlot(time, 0) : String(state.startDateTime || '').slice(0,10);
     }
 
@@ -9855,6 +10049,13 @@ let adminDetailsCloseTimer = null;
       const date = getMedicationRecordDate(item, timeKey, dateKey);
       const point = getLocalDateTime(date, time);
       return point ? point.getTime() : Number.POSITIVE_INFINITY;
+    }
+
+    function getMedicationRecordSlotIndex(item, timeKey = 'time', dateKey = 'date') {
+      const time = String(item?.[timeKey] || '').trim();
+      if (!time) return -1;
+      const date = getMedicationRecordDate(item, timeKey, dateKey);
+      return findClosestSlotIndexForDateTime(date, time, false);
     }
 
     function formatShortDate(dateValue) {
@@ -9931,6 +10132,8 @@ let adminDetailsCloseTimer = null;
       if (/ephedrine|atropine|adrenaline|epinephrine|noradrenaline|norepinephrine|phenylephrine/.test(n)) return '#9871c7';
       return '#159b89';
     }
+
+/* AC · MEDICATION TIMELINE AND SUMMARIES */
 
     function renderMedicationTimeline() {
       const content = document.getElementById('medication-timeline-content');
@@ -10035,6 +10238,8 @@ let adminDetailsCloseTimer = null;
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
     }
+
+/* AD · INFUSION CATALOG AND MANAGEMENT */
 
     function renderInfusionDrugOptions() {
       const selectEl = document.getElementById('inf-drug');
@@ -10850,7 +11055,8 @@ let adminDetailsCloseTimer = null;
       });
 
       state.fluidsIn.forEach(fl => {
-        const idx = findClosestSlotIndexForTime(fl.time, false);
+        const idx = getMedicationRecordSlotIndex(fl, 'time', 'date');
+        if (idx < 0 || idx >= allSlotItems.length) return;
         allSlotItems[idx].push({
           type: 'fluid',
           text: `${fl.name} +${fl.volume}mL`,
@@ -10860,7 +11066,7 @@ let adminDetailsCloseTimer = null;
 
       state.infusions.forEach(inf => {
         if (inf.startTime) {
-          const startIdx = findClosestSlotIndexForTime(inf.startTime, false);
+          const startIdx = getMedicationRecordSlotIndex(inf, 'startTime', 'startDate');
           allSlotItems[startIdx].push({
             type: 'inf-start',
             text: `▶ ${inf.drug}: ${inf.rate}`,
@@ -10868,7 +11074,7 @@ let adminDetailsCloseTimer = null;
           });
         }
         if (inf.endTime) {
-          const endIdx = findClosestSlotIndexForTime(inf.endTime, false);
+          const endIdx = getMedicationRecordSlotIndex(inf, 'endTime', 'endDate');
           allSlotItems[endIdx].push({
             type: 'inf-stop',
             text: `⏹ Dừng ${inf.drug}`,
@@ -12333,21 +12539,23 @@ let adminDetailsCloseTimer = null;
         addItem(idx, `Thuốc tiêm: ${log.name || ''} ${log.amount ?? ''}${log.unit || ''}`);
       });
       (state.fluidsIn || []).forEach(fl => {
-        const idx = findClosestSlotIndexForTime(fl.time, false);
+        const idx = getMedicationRecordSlotIndex(fl, 'time', 'date');
         addItem(idx, `Dịch truyền: ${fl.name || ''} +${fl.volume ?? ''} mL`);
       });
       (state.infusions || []).forEach(inf => {
         if (inf.startTime) {
-          const idx = findClosestSlotIndexForTime(inf.startTime, false);
+          const idx = getMedicationRecordSlotIndex(inf, 'startTime', 'startDate');
           addItem(idx, `Bắt đầu truyền: ${inf.drug || ''} · ${inf.rate || ''}`);
         }
         if (inf.endTime) {
-          const idx = findClosestSlotIndexForTime(inf.endTime, false);
+          const idx = getMedicationRecordSlotIndex(inf, 'endTime', 'endDate');
           addItem(idx, `Dừng truyền: ${inf.drug || ''}`);
         }
       });
       (state.events || []).forEach(ev => {
-        let idx = Number(ev.slotIndex);
+        let idx = ev.date && ev.time
+          ? findClosestSlotIndexForDateTime(ev.date, ev.time, false)
+          : Number(ev.slotIndex);
         if (!Number.isInteger(idx) || idx < 0 || idx >= bySlot.length) {
           idx = findClosestSlotIndexForDateTime(ev.date || getDateForTimeNearSlot(ev.time,0), ev.time, false);
         }
@@ -12394,6 +12602,8 @@ let adminDetailsCloseTimer = null;
 </script>
 
 <style id="pastel-profile-and-dialogs">
+/* 07 · PATIENT PROFILE AND DIALOGS · cascade order intentionally preserved */
+
 /* Đồng bộ phong cách pastel cho Hồ sơ và ba hộp thoại được yêu cầu.
    Chỉ tác động ở chế độ sáng; giao diện tối và logic ứng dụng giữ nguyên. */
 body.light-mode #archive-modal > div,
@@ -12674,6 +12884,8 @@ body:not(.light-mode) #universal-confirm-modal button {
 </style>
 
 <style id="bolus-summary-neutral-appearance">
+/* 08 · BOLUS SUMMARY · cascade order intentionally preserved */
+
 /* Chỉ hoàn nguyên giao diện khu vực Tổng hợp thuốc đã tiêm (Cộng dồn).
    Không tác động các nhãn thuốc/dịch/Bolus ở những khu vực khác. */
 #tab-panel-bolus > div > div.bg-slate-900\/90:has(#bolus-summary-list) {
@@ -12711,6 +12923,8 @@ body:not(.light-mode) #tab-panel-bolus:has(#bolus-summary-list) #bolus-summary-l
 
 
 <style id="neutral-previous-level-and-vent-inputs">
+/* 09 · PREVIOUS LEVEL AND VENTILATOR INPUTS · cascade order intentionally preserved */
+
 /* Giao diện trung tính cho nút giữ/lấy mốc trước và các ô Máy thở mốc này.
    Chỉ thay đổi trình bày; giữ nguyên ID, sự kiện và logic nhập/lưu dữ liệu. */
 #active-slot-quick-controls .quick-clone-btn,
@@ -12783,6 +12997,8 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number inp
 </style>
 
 <style id="ventilator-vital-cell-effects">
+/* 10 · VENTILATOR AND VITAL CELL STATES · cascade order intentionally preserved */
+
 /* Thanh trượt máy thở theo phong cách clinical pastel; giữ nguyên logic và bố cục ô. */
 #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
   box-sizing:border-box;
@@ -12858,6 +13074,8 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vit
 
 
 <style id="ventilator-vital-color-effects">
+/* 11 · VENTILATOR AND VITAL COLORS · cascade order intentionally preserved */
+
 /* Đồng bộ màu nhận diện của các ô máy thở với các ô sinh hiệu.
    Mỗi ô dùng màu accent riêng đã được gán cho thanh trượt tương ứng. */
 #active-slot-toolbar .clinical-vent-panel {
@@ -12927,6 +13145,8 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-heading {
 
 
 <style id="ventilator-cell-white-borders">
+/* 12 · VENTILATOR CELL BORDERS · cascade order intentionally preserved */
+
 /* Viền trắng đồng nhất cho từng ô thông số máy thở, ở cả sáng và tối. */
 #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
   border:1px solid #ffffff !important;
@@ -12958,6 +13178,8 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-heading {
 
 
 <style id="quick-actions-and-flat-time-controls">
+/* 13 · CHART QUICK ACTIONS AND TIME CONTROLS · cascade order intentionally preserved */
+
 /* Giờ thực hiện và các thao tác sửa/xóa: bỏ viền sáng và bóng nổi không cần thiết. */
 #bolus-summary-list .bolus-time-item,
 #bolus-summary-list .bolus-time-clock,
@@ -13064,6 +13286,8 @@ body:not(.light-mode) #chart-quick-actions button:hover {
 
 
 <style id="final-infusion-and-quick-action-overrides">
+/* 14 · INFUSION AND QUICK ACTION FINISHING RULES · cascade order intentionally preserved */
+
 /* Danh sách bơm tiêm điện: bỏ viền sáng/bóng ở giờ thực hiện và nút sửa/xóa. */
 #infusion-list .infusion-time-value,
 #infusion-list .infusion-time-edit,
@@ -13175,6 +13399,8 @@ body:not(.light-mode) #chart-quick-actions section button:hover {
 
 
 <style id="quick-dialog-each-control-skin">
+/* 15 · QUICK DIALOG CONTROLS · cascade order intentionally preserved */
+
 /* Áp dụng giao diện riêng cho TỪNG nút và từng nhóm trong hộp thoại thao tác nhanh. */
 #chart-quick-actions > div {
   overflow:hidden;
@@ -13311,6 +13537,8 @@ body:not(.light-mode) #chart-quick-actions section button:hover {
 
 
 <style id="quick-actions-white-border-dark-text-desktop-header">
+/* 16 · QUICK ACTION HEADER / DESKTOP · cascade order intentionally preserved */
+
 /* Hộp thoại thao tác nhanh: đồng bộ toàn bộ viền thành trắng, chữ đậm/tối hơn ở giao diện sáng. */
 body.light-mode #chart-quick-actions > div,
 body.light-mode #chart-quick-actions section,
@@ -13383,6 +13611,8 @@ body.chart-quick-actions-open #chart-quick-actions {
 
 
 <style id="unified-bolus-infusion-fluid-cards">
+/* 17 · MEDICATION AND FLUID CARDS · cascade order intentionally preserved */
+
 /* Đồng bộ thẻ Bơm tiêm điện và Dịch xuất/nhập theo phong cách thẻ Thuốc Bolus. */
 #section-meds-fluids #infusion-list > div:not(.infusion-edit-card),
 #section-meds-fluids #fluid-in-list > div,
@@ -13461,6 +13691,8 @@ body:not(.light-mode) #section-meds-fluids #fluid-out-grid > div input {
 
 
 <style id="quick-actions-unified-light-pastel-final">
+/* 18 · QUICK ACTION LIGHT THEME · cascade order intentionally preserved */
+
 /* Đồng bộ tuyệt đối bảng màu pastel của hộp thao tác nhanh ở chế độ thường và toàn màn hình. */
 body.light-mode #chart-quick-actions > div,
 body.light-mode #chart-workspace-card #chart-quick-actions > div {
@@ -13532,6 +13764,8 @@ body.light-mode #app-workspace button[onclick="openCustomEventModal()"]:hover {
 
 
 <style id="event-milestone-button-border-unified">
+/* 19 · EVENT MILESTONE BUTTONS · cascade order intentionally preserved */
+
 /* Các nút mốc sự kiện: loại bỏ viền màu theo từng loại, chỉ dùng viền trắng và bóng đổ nhẹ. */
 #app-workspace #event-vent-card button[onclick^="stampEvent("],
 #app-workspace #event-vent-card button[onclick="openCustomEventModal()"] {
@@ -13549,6 +13783,8 @@ body.light-mode #app-workspace button[onclick="openCustomEventModal()"]:hover {
 
 
 <style id="event-timeline-pastel-white-border">
+/* 20 · EVENT TIMELINE · cascade order intentionally preserved */
+
 /* Nhãn mốc thời gian sự kiện: pastel, viền trắng và bóng đổ nhẹ như nút mốc. */
 body.light-mode #app-workspace #events-list > span[role="button"] {
   border:1.5px solid #ffffff !important;
@@ -13574,6 +13810,8 @@ body.light-mode #app-workspace #events-list > span[role="button"] button { color
 
 
 <style id="ibp-toggle-visual-states">
+/* 21 · IBP TOGGLE STATES · cascade order intentionally preserved */
+
   /* IBP/NIBP toggle: nền gradient sáng, viền trắng và trạng thái rõ ràng */
   #active-slot-quick-controls .ibp-toggle {
     cursor: pointer;
@@ -13627,6 +13865,8 @@ body.light-mode #app-workspace #events-list > span[role="button"] button { color
 
 
 <style id="header-title-gradient-style">
+/* 22 · HEADER TITLE · cascade order intentionally preserved */
+
   /* Gradient tiêu đề đồng bộ với sắc trắng, emerald và xanh dịu của header */
   #app-workspace > header .header-title-gradient {
     background: linear-gradient(90deg, #ffffff 0%, #d1fae5 48%, #bfdbfe 100%);
@@ -13643,6 +13883,8 @@ body.light-mode #app-workspace #events-list > span[role="button"] button { color
 
 
 <style id="dark-mode-ibp-inspector-palette">
+/* 23 · DARK THEME IBP AND INSPECTOR · cascade order intentionally preserved */
+
 /* Dark mode only: IBP uses a restrained rose palette; inspector uses a coordinated navy/teal palette. */
 body:not(.light-mode) #active-slot-quick-controls .ibp-toggle {
   color:#fecdd3 !important;
@@ -13751,6 +13993,8 @@ body:not(.light-mode) #chart-context-inspector .ci-head:focus-visible { outline-
 
 
 <style id="vital-quick-value-soft-gradients">
+/* 24 · QUICK VITAL VALUE BUTTONS · cascade order intentionally preserved */
+
 /* Chỉ đổi màu các nút giá trị chọn nhanh; giữ nguyên kích thước và hành vi hiện có. */
 .vital-quick-options button {
   background:linear-gradient(135deg,#f0fdfa 0%,#e0f2fe 52%,#f8fafc 100%) !important;
@@ -13807,6 +14051,8 @@ body:not(.light-mode) .vital-quick-options button:focus-visible {
 
 
 <style id="vital-quick-select-trigger-soft-gradient">
+/* 25 · QUICK SELECT TRIGGERS · cascade order intentionally preserved */
+
 /* Nút mở danh sách chọn nhanh (mũi tên v): chỉ thay đổi màu sắc, giữ nguyên kích thước/vị trí. */
 .vital-quick-select > summary {
   background:linear-gradient(135deg,#e6fffb 0%,#eaf4ff 55%,#ffffff 100%) !important;
@@ -13855,6 +14101,8 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 
 
 <style id="header-action-buttons-unified">
+/* 26 · HEADER ACTION BUTTONS · cascade order intentionally preserved */
+
 /* Đồng bộ kiểu chữ cho 5 nút thao tác trên thanh đầu trang. */
 #toggle-header-btn,
 #app-workspace button[onclick="openArchiveModal()"],
