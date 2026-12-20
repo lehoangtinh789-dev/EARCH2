@@ -1168,8 +1168,6 @@
     body.light-mode #app-workspace button[class*="bg-teal-400/"],
     body.light-mode #app-workspace button[class*="bg-slate-700/"],
     body.light-mode #app-workspace button[class*="bg-slate-600/"] {
-      background-color:#ffffff !important;
-      box-shadow:none !important;
     }
     body.light-mode #app-workspace button[class*="bg-sky-"],
     body.light-mode #app-workspace button[class*="bg-blue-"],
@@ -3051,6 +3049,22 @@ body.light-mode #chart-context-inspector .ci-med-dropdown>summary{color:#1e293b}
       background:linear-gradient(115deg,#c8f1e5 0%,#d2eef7 52%,#dfe4ff 100%) !important;
       border-color:#9bd6d1 !important;
       box-shadow:0 4px 11px rgba(71,132,145,.18), inset 0 1px 0 rgba(255,255,255,.95) !important;
+    }
+
+
+    /* Viền trắng và bóng mờ nhẹ cho hai nút thao tác chính ở thanh đầu trang */
+    button[onclick="openPrintPreview()"],
+    button[onclick="confirmResetCase()"] {
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, 0.24),
+                  0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+      transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+    button[onclick="openPrintPreview()"]:hover,
+    button[onclick="confirmResetCase()"]:hover {
+      border-color: #ffffff !important;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.30),
+                  0 0 0 1px rgba(255, 255, 255, 0.24) !important;
     }
 </style>
 
@@ -13649,5 +13663,42 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 @media print { .vital-quick-select > summary { display:none !important; } }
 </style>
 
+
+<style id="header-action-buttons-unified">
+/* Đồng bộ kiểu chữ cho 5 nút thao tác trên thanh đầu trang. */
+#toggle-header-btn,
+#app-workspace button[onclick="openArchiveModal()"],
+#theme-toggle-btn,
+#app-workspace button[onclick="openPrintPreview()"],
+#app-workspace button[onclick="confirmResetCase()"] {
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.01em !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Bóng mờ đồng nhất cho Hồ sơ, Xem & Xuất Phiếu và Mới. */
+#app-workspace button[onclick="openArchiveModal()"],
+#app-workspace button[onclick="openPrintPreview()"],
+#app-workspace button[onclick="confirmResetCase()"] {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22),
+              0 1px 2px rgba(15, 23, 42, 0.12) !important;
+  transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+#app-workspace button[onclick="openArchiveModal()"]:hover,
+#app-workspace button[onclick="openPrintPreview()"]:hover,
+#app-workspace button[onclick="confirmResetCase()"]:hover {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28),
+              0 1px 3px rgba(15, 23, 42, 0.14) !important;
+}
+#app-workspace button[onclick="openArchiveModal()"]:active,
+#app-workspace button[onclick="openPrintPreview()"]:active,
+#app-workspace button[onclick="confirmResetCase()"]:active {
+  transform: translateY(1px);
+}
+</style>
 </body>
 </html>
