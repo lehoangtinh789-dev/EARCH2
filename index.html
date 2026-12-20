@@ -5248,6 +5248,25 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         });
       }
 
+      // Ghi nhiều hồ sơ trong MỘT transaction. Dùng add() để không âm thầm ghi đè
+      // hồ sơ hiện có khi recordId từ file sao lưu bị trùng.
+      async function saveCasesAtomic(items) {
+        if (!Array.isArray(items) || !items.length) return 0;
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          let requestError = null;
+          for (const item of items) {
+            const req = store.add(item);
+            req.onerror = () => { requestError = req.error || new Error('Không thể thêm hồ sơ'); };
+          }
+          tx.oncomplete = () => resolve(items.length);
+          tx.onerror = () => reject(requestError || tx.error || new Error('Không thể nhập đồng bộ các hồ sơ'));
+          tx.onabort = () => reject(requestError || tx.error || new Error('Nhập hồ sơ đã được hủy; không có hồ sơ nào được ghi một phần'));
+        });
+      }
+
       async function deleteCase(recordId) { return remove(String(recordId)); }
 
       async function clearCases() {
@@ -5275,7 +5294,15 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         await open();
         if (localStorage.getItem(PATIENT_ARCHIVE_MIGRATION_KEY) === '1') return;
         const raw = localStorage.getItem(PATIENT_ARCHIVE_KEY);
-        const legacy = raw ? JSON.parse(raw) : {};
+        let legacy = {}, archiveParseFailed = false;
+        try {
+          legacy = raw ? JSON.parse(raw) : {};
+        } catch (parseError) {
+          // Không để kho hồ sơ cũ bị lỗi JSON ngăn việc đọc/lưu bản nháp.
+          // Giữ nguyên chuỗi localStorage để người dùng còn có thể phục hồi thủ công.
+          archiveParseFailed = true;
+          console.error('Kho hồ sơ localStorage cũ không phải JSON hợp lệ; giữ nguyên dữ liệu gốc.', parseError);
+        }
         const entries = legacy && typeof legacy === 'object' && !Array.isArray(legacy)
           ? Object.entries(legacy) : [];
         // Nếu kho IndexedDB cũ đã được chuyển ở bước nâng cấp schema nhưng cờ localStorage
@@ -5285,7 +5312,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           String(row.patientCode || row.state?.patient?.id || '').trim()
         ).filter(Boolean));
         const legacyDraftRaw = localStorage.getItem(STORAGE_KEY);
-        const legacyDraft = legacyDraftRaw ? JSON.parse(legacyDraftRaw) : null;
+        let legacyDraft = null;
+        try {
+          legacyDraft = legacyDraftRaw ? JSON.parse(legacyDraftRaw) : null;
+        } catch (draftParseError) {
+          console.error('Bản nháp localStorage cũ không phải JSON hợp lệ; giữ nguyên dữ liệu gốc.', draftParseError);
+        }
         for (const [patientCode, item] of entries) {
           const normalizedCode = String(patientCode).trim();
           if (!normalizedCode || !item?.state || existingCodes.has(normalizedCode)) continue;
@@ -5298,12 +5330,15 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (legacyDraft && typeof legacyDraft === 'object') {
           await saveDraft(STORAGE_KEY, legacyDraft);
         }
-        // Chỉ đánh dấu sau khi toàn bộ dữ liệu localStorage đã được ghi thành công.
-        localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
-        console.info(`IndexedDB migration hoàn tất: ${entries.length} hồ sơ; dữ liệu cũ vẫn được giữ nguyên.`);
+        // Chỉ đánh dấu hoàn tất nếu kho hồ sơ cũ đọc được; JSON lỗi sẽ được thử lại
+        // ở lần mở sau, trong khi bản nháp vẫn có thể được khôi phục độc lập.
+        if (!archiveParseFailed) {
+          localStorage.setItem(PATIENT_ARCHIVE_MIGRATION_KEY, '1');
+        }
+        console.info(`IndexedDB migration ${archiveParseFailed ? 'chưa hoàn tất do kho cũ lỗi định dạng' : 'hoàn tất'}: ${entries.length} hồ sơ; dữ liệu cũ vẫn được giữ nguyên.`);
       }
 
-      return { open, createRecordId, getAllCases, getCase, saveCase, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
+      return { open, createRecordId, getAllCases, getCase, saveCase, saveCasesAtomic, deleteCase, clearCases, saveDraft, getDraft, migrateLegacyArchive };
     })();
 
     const STAFF_DIRECTORY_KEY = 'or_staff_directory_v1';
@@ -5631,9 +5666,23 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return getInitialState();
     }
 
-    function saveState() {
+    // Gộp các lần autosave liên tiếp và tuần tự hóa ghi IndexedDB.
+    // Mọi lời gọi saveState() trong khoảng debounce dùng chung một lần ghi mới nhất.
+    let pendingSaveTimer = null;
+    let pendingSaveWaiters = [];
+    let saveWriteQueue = Promise.resolve();
+
+    function flushPendingSave() {
+      if (pendingSaveTimer !== null) {
+        clearTimeout(pendingSaveTimer);
+        pendingSaveTimer = null;
+      }
+      if (!pendingSaveWaiters.length) return saveWriteQueue;
+      const waiters = pendingSaveWaiters.splice(0);
+      let writes;
       try {
-        // Chuẩn hóa dữ liệu cũ: chỉ lưu bốn chế độ được hỗ trợ, không tạo lại chế độ V.
+        // Gán recordId trước khi tạo snapshot để bản nháp và hồ sơ lưu cùng khóa.
+        if (activeArchiveId) state.recordId = activeArchiveId;
         if (Array.isArray(state.slots)) {
           state.slots.forEach(slot => {
             if (!slot) return;
@@ -5642,37 +5691,52 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           });
         }
         const draftSnapshot = JSON.parse(JSON.stringify(state));
-        const writes = [PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)];
+        writes = [() => PatientDB.saveDraft(STORAGE_KEY, draftSnapshot)];
         if (activeArchiveId) {
-          state.recordId = activeArchiveId;
           const snapshot = JSON.parse(JSON.stringify(state));
-          writes.push(PatientDB.saveCase(activeArchiveId, {
+          const archiveId = activeArchiveId;
+          writes.push(() => PatientDB.saveCase(archiveId, {
             state: snapshot, patientCode: String(state.patient?.id || '').trim(),
             savedAt: new Date().toISOString()
           }));
         }
-        // Khi người dùng đang sửa Mã BN nhưng chưa blur/xác nhận, chỉ lưu bản nháp.
-        // Không ghi nội dung có Mã BN mới đè lên hồ sơ đang mang khóa cũ.
-        // Chỉ cập nhật trạng thái "Đã lưu" sau khi mọi transaction đã commit.
-        return Promise.all(writes).then(() => {
-          const indicator = document.getElementById('save-indicator');
-          if (indicator) {
-            indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', {
-              hour: '2-digit', minute: '2-digit', second: '2-digit'
-            });
-          }
-          return true;
-        }).catch(e => {
-          console.error('Lỗi lưu dữ liệu vào IndexedDB:', e);
-          showToast('Không thể lưu đầy đủ dữ liệu. Hãy giữ nguyên trang và sao lưu hồ sơ.', 'error');
-          return false;
-        });
       } catch (e) {
         console.error('Lỗi chuẩn bị dữ liệu lưu:', e);
         showToast('Không thể chuẩn bị dữ liệu để lưu', 'error');
+        waiters.forEach(resolve => resolve(false));
         return Promise.resolve(false);
       }
+
+      const job = saveWriteQueue.then(() => Promise.all(writes.map(write => write())));
+      saveWriteQueue = job.catch(() => {});
+      return job.then(() => {
+        const indicator = document.getElementById('save-indicator');
+        if (indicator) {
+          indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          });
+        }
+        waiters.forEach(resolve => resolve(true));
+        return true;
+      }).catch(e => {
+        console.error('Lỗi lưu dữ liệu vào IndexedDB:', e);
+        showToast('Không thể lưu đầy đủ dữ liệu. Hãy giữ nguyên trang và sao lưu hồ sơ.', 'error');
+        waiters.forEach(resolve => resolve(false));
+        return false;
+      });
     }
+
+    function saveState() {
+      return new Promise(resolve => {
+        pendingSaveWaiters.push(resolve);
+        if (pendingSaveTimer !== null) clearTimeout(pendingSaveTimer);
+        pendingSaveTimer = setTimeout(() => flushPendingSave(), 250);
+      });
+    }
+
+    // Cố gắng đẩy lần lưu đang chờ khi người dùng rời trang/đóng tab.
+    // IndexedDB có thể tiếp tục hoàn tất sau pagehide; không phụ thuộc vào localStorage đồng bộ.
+    window.addEventListener('pagehide', () => { flushPendingSave(); });
 
     async function commitPatientArchiveId() {
       const input = document.getElementById('pt-id');
@@ -5972,8 +6036,42 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     function normalizeImportedState(imported) {
+      const isPlainObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
+      if (!isPlainObject(imported)) throw new Error('Cấu trúc hồ sơ phải là một đối tượng JSON.');
       const initial = getInitialState();
-      const incoming = imported && typeof imported === 'object' ? imported : {};
+      const incoming = imported;
+      const objectFields = ['patient','team','clinicalNotes','outputs','airwayNoteChecks','airwayAccessNotes'];
+      objectFields.forEach(key => {
+        if (incoming[key] !== undefined && !isPlainObject(incoming[key])) throw new Error(`Trường ${key} trong hồ sơ không hợp lệ.`);
+      });
+      const arrayFields = ['slots','events','bolusLogs','infusions','fluidsIn','medicationReminders','signaturePaths'];
+      arrayFields.forEach(key => {
+        if (incoming[key] !== undefined && !Array.isArray(incoming[key])) throw new Error(`Trường ${key} phải là danh sách.`);
+        if (Array.isArray(incoming[key]) && incoming[key].some(item => !isPlainObject(item))) throw new Error(`Danh sách ${key} chứa phần tử không hợp lệ.`);
+      });
+      if (Array.isArray(incoming.slots)) {
+        if (!incoming.slots.length) throw new Error('Hồ sơ không có mốc thời gian nào.');
+        if (incoming.slots.length > MAX_TIMELINE_SLOTS) throw new Error('Hồ sơ có quá 5.000 mốc thời gian; từ chối nhập để tránh treo trình duyệt.');
+        incoming.slots.forEach((slot, index) => {
+          if (slot.minuteOffset !== undefined && (!Number.isFinite(Number(slot.minuteOffset)) || Number(slot.minuteOffset) < 0 || Number(slot.minuteOffset) > MAX_TIMELINE_MINUTES)) {
+            throw new Error(`Mốc thời gian thứ ${index + 1} có minuteOffset không hợp lệ.`);
+          }
+        });
+      }
+      if (Array.isArray(incoming.events)) incoming.events.forEach((ev, index) => {
+        if (String(ev.label ?? '').length > 200 ||
+            (ev.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(ev.time))) ||
+            (ev.date && !/^\d{4}-\d{2}-\d{2}$/.test(String(ev.date))) ||
+            (ev.date && ev.time && !getLocalDateTime(String(ev.date), String(ev.time)))) {
+          throw new Error(`Sự kiện thứ ${index + 1} có tên, ngày hoặc giờ không hợp lệ.`);
+        }
+        if (ev.date && ev.time) {
+          const eventOffset = getMinuteOffsetForDateTime(String(ev.date), String(ev.time));
+          if (!Number.isFinite(eventOffset) || eventOffset < 0 || eventOffset > MAX_TIMELINE_MINUTES) {
+            throw new Error(`Sự kiện thứ ${index + 1} nằm ngoài giới hạn 7 ngày của biểu đồ.`);
+          }
+        }
+      });
       const merged = { ...initial, ...incoming };
       merged.patient = { ...initial.patient, ...(incoming.patient || {}) };
       merged.team = { ...initial.team, ...(incoming.team || {}) };
@@ -5982,7 +6080,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       merged.airwayNoteChecks = { ...initial.airwayNoteChecks, ...(incoming.airwayNoteChecks || {}) };
       merged.airwayAccessNotes = { ...initial.airwayAccessNotes, ...(incoming.airwayAccessNotes || {}) };
       merged.slots = Array.isArray(incoming.slots) ? incoming.slots : initial.slots;
-      merged.events = Array.isArray(incoming.events) ? incoming.events : [];
+      merged.events = Array.isArray(incoming.events) ? incoming.events.map(ev => ({
+        ...ev, label: String(ev.label ?? ''), time: String(ev.time ?? '')
+      })) : [];
       merged.bolusLogs = Array.isArray(incoming.bolusLogs) ? incoming.bolusLogs : [];
       merged.infusions = Array.isArray(incoming.infusions) ? incoming.infusions : [];
       merged.fluidsIn = Array.isArray(incoming.fluidsIn) ? incoming.fluidsIn : [];
@@ -5990,6 +6090,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths : [];
       if (!merged.startDateTime) merged.startDateTime = incoming.startTime
         ? `${getRoundedCurrentDateTime().slice(0,10)}T${incoming.startTime}` : getRoundedCurrentDateTime();
+      const startText = String(merged.startDateTime || '').slice(0,16);
+      const [startDate, startTime] = startText.split('T');
+      if (!getLocalDateTime(startDate, startTime)) throw new Error('Ngày/giờ bắt đầu trong hồ sơ không hợp lệ.');
       return merged;
     }
 
@@ -6055,31 +6158,51 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (!validEntries.length && !drafts.length) {
           throw new Error('Không tìm thấy dữ liệu phiếu gây mê hợp lệ trong file JSON.');
         }
+        if (drafts.length > 1) {
+          throw new Error('File chứa nhiều phiếu nháp không có Mã BN. Vui lòng tách thành từng file để tránh chỉ khôi phục nhầm phiếu đầu tiên.');
+        }
+        // Kiểm tra toàn bộ hồ sơ trước khi hỏi xác nhận hoặc ghi bất kỳ dữ liệu nào.
+        const preparedRecords = validEntries.map(([legacyKey, item]) => {
+          const importedState = normalizeImportedState(getImportedRecordState(item));
+          const recordId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.recordId || '')
+            ? item.recordId : PatientDB.createRecordId();
+          importedState.recordId = recordId;
+          return {
+            recordId,
+            patientCode: String(item.patientCode || importedState.patient?.id || '').trim(),
+            state: importedState,
+            savedAt: item.savedAt || new Date().toISOString()
+          };
+        });
+        const uniqueIds = new Set();
+        preparedRecords.forEach(item => {
+          if (uniqueIds.has(item.recordId)) throw new Error('File sao lưu có recordId trùng nhau; không thể nhập an toàn.');
+          uniqueIds.add(item.recordId);
+        });
+        const preparedDraft = drafts.length ? normalizeImportedState(drafts[0]) : null;
         const count = validEntries.length + drafts.length;
         const message = drafts.length
           ? `Tìm thấy ${validEntries.length} hồ sơ và ${drafts.length} phiếu không có Mã BN. ${drafts.length ? 'Phiếu không có Mã BN sẽ được mở thành phiếu hiện tại, không đưa vào danh sách lưu trữ.' : ''}`
           : `Nhập ${validEntries.length} hồ sơ? Mỗi hồ sơ sẽ được giữ bằng recordId riêng.`;
         if (!(await openUniversalConfirm(message))) return;
 
-        if (validEntries.length) {
-          // Giữ recordId hợp lệ từ bản sao lưu; nếu là JSON cũ thì tạo UUID mới.
-          for (const [legacyKey, item] of validEntries) {
-            const importedState = normalizeImportedState(getImportedRecordState(item));
-            const recordId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.recordId || '')
-              ? item.recordId : PatientDB.createRecordId();
-            importedState.recordId = recordId;
-            const patientCode = String(item.patientCode || importedState.patient?.id || '').trim();
-            await PatientDB.saveCase(recordId, {
-              patientCode, state: importedState,
-              savedAt: item.savedAt || new Date().toISOString()
-            });
+        if (preparedRecords.length) {
+          // Transaction duy nhất: nếu một recordId đã tồn tại hoặc có lỗi ghi,
+          // toàn bộ lô nhập bị rollback, không để lại trạng thái nhập dở dang.
+          try {
+            await PatientDB.saveCasesAtomic(preparedRecords);
+          } catch (writeError) {
+            if (writeError?.name === 'ConstraintError') {
+              throw new Error('Một hoặc nhiều recordId đã tồn tại trên thiết bị này. Không có hồ sơ nào bị ghi đè; hãy kiểm tra kho hồ sơ trước khi nhập lại.');
+            }
+            throw writeError;
           }
         }
 
         // Nếu file có phiếu không mã, phục hồi phiếu đầu tiên vào màn hình hiện tại.
         // Không tạo Mã BN giả và không đưa phiếu này vào kho lưu trữ theo Mã BN.
         if (drafts.length) {
-          state = normalizeImportedState(drafts[0]);
+          state = preparedDraft;
           state.patient.id = '';
           state.recordId = '';
           activeArchiveId = '';
@@ -6130,11 +6253,16 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     function getLocalDateTime(dateValue, timeValue) {
-      const [y, m, d] = String(dateValue || '').split('-').map(Number);
-      const [hh, mm] = String(timeValue || '').split(':').map(Number);
-      if (![y,m,d,hh,mm].every(Number.isFinite)) return null;
+      const dateText = String(dateValue || ''), timeText = String(timeValue || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeText)) return null;
+      const [y, m, d] = dateText.split('-').map(Number);
+      const [hh, mm] = timeText.split(':').map(Number);
+      if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
       const value = new Date(y, m - 1, d, hh, mm, 0, 0);
-      return Number.isFinite(value.getTime()) ? value : null;
+      // Date() tự chuẩn hóa 31/02 thành tháng 03; round-trip để từ chối ngày không tồn tại.
+      if (!Number.isFinite(value.getTime()) || value.getFullYear() !== y || value.getMonth() !== m - 1 ||
+          value.getDate() !== d || value.getHours() !== hh || value.getMinutes() !== mm) return null;
+      return value;
     }
 
     function getDateForTimeNearSlot(timeStr, referenceIndex = state.activeSlotIndex) {
@@ -6164,13 +6292,34 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return base && target ? Math.round((target.getTime() - base.getTime()) / 60000) : NaN;
     }
 
+    const MAX_TIMELINE_MINUTES = 7 * 24 * 60;
+    const MAX_TIMELINE_SLOTS = 5000;
+    function canExpandTimelineToOffset(offset, step = Math.max(1, parseInt(state.timeStep, 10) || 5)) {
+      if (!Number.isFinite(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) return false;
+      const existing = new Set((state.slots || []).map((slot, index) =>
+        Number(slot?.minuteOffset ?? index * step)).filter(value => Number.isFinite(value) && value >= 0));
+      let projectedCount = existing.size;
+      for (let minuteOffset = 0; minuteOffset <= offset; minuteOffset += step) {
+        if (!existing.has(minuteOffset)) projectedCount++;
+        if (projectedCount > MAX_TIMELINE_SLOTS) return false;
+      }
+      if (!existing.has(offset)) projectedCount++;
+      return projectedCount <= MAX_TIMELINE_SLOTS;
+    }
+
     function findClosestSlotIndexForDateTime(dateValue, timeValue, expandSlots = true) {
       const diffMins = getMinuteOffsetForDateTime(dateValue, timeValue);
       if (!Number.isFinite(diffMins) || diffMins < 0) return 0;
       if (expandSlots && state.slots.length) {
         const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
-        while (Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) < diffMins) {
-          const offset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0) + step;
+        if (!canExpandTimelineToOffset(diffMins, step)) {
+          showToast('Mốc thời gian vượt giới hạn an toàn (7 ngày hoặc 5.000 cột). Không thay đổi biểu đồ.', 'error');
+          return 0;
+        }
+        const lastOffset = Number(state.slots[state.slots.length - 1].minuteOffset ?? 0);
+        const needed = Math.max(0, Math.ceil((diffMins - lastOffset) / step));
+        for (let i = 1; i <= needed; i++) {
+          const offset = lastOffset + step * i;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
             bpRed:false, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
             rso2:null, cvp:null, temperature:null, bis:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
@@ -7007,18 +7156,25 @@ let adminDetailsCloseTimer = null;
           !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(timeValue || ''))) {
         updateActiveSlotUI(); return;
       }
-      const base = new Date((state.startDateTime || getRoundedCurrentDateTime()).slice(0, 16));
-      const target = new Date(`${dateValue}T${timeValue}`);
-      if (!Number.isFinite(base.getTime()) || !Number.isFinite(target.getTime())) { updateActiveSlotUI(); return; }
-      const offset = Math.round((target.getTime() - base.getTime()) / 60000);
+      const baseText = String(state.startDateTime || getRoundedCurrentDateTime()).slice(0, 16);
+      const [baseDate, baseTime] = baseText.split('T');
+      const base = getLocalDateTime(baseDate, baseTime);
+      const target = getLocalDateTime(dateValue, timeValue);
+      if (!base || !target) { updateActiveSlotUI(); showToast('Ngày hoặc giờ không hợp lệ.', 'error'); return; }
+       const offset = Math.round((target.getTime() - base.getTime()) / 60000);
       if (offset < 0) { updateActiveSlotUI(); showToast('Mốc đang chọn không thể trước thời điểm bắt đầu biểu đồ.', 'error'); return; }
+       const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
+       if (!canExpandTimelineToOffset(offset, step)) {
+         updateActiveSlotUI();
+         showToast('Không thể mở rộng biểu đồ quá 7 ngày hoặc 5.000 cột. Dữ liệu hiện tại được giữ nguyên.', 'error');
+         return;
+       }
 
       let index = state.slots.findIndex(slot => Number(slot.minuteOffset) === offset);
         // Mở rộng liên tục toàn bộ trục thời gian đến ngày/giờ được chọn,
         // kể cả khi đích đã tồn tại từ phiên bản cũ nhưng các cột trung gian bị thiếu.
         // Không chỉ thêm một cột ở đích: phải tạo đủ mọi mốc trung gian theo
         // bước nhảy hiện hành để biểu đồ, dải chỉ số và thao tác chọn cột đồng bộ.
-        const step = Math.max(1, parseInt(state.timeStep, 10) || 5);
         const blankSlot = (minuteOffset) => ({
           index: 0, minuteOffset, bpRed: false,
           sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
@@ -9174,8 +9330,14 @@ let adminDetailsCloseTimer = null;
       const timeStr = customTimeStr || activeParts.time;
       const dateStr = customDateStr || (customTimeStr ? getDateForTimeNearSlot(timeStr, state.activeSlotIndex) : activeParts.date);
       const minuteOffset = getMinuteOffsetForDateTime(dateStr, timeStr);
+      if (!getLocalDateTime(dateStr, timeStr)) {
+        showToast('Ngày hoặc giờ sự kiện không hợp lệ', 'error'); return;
+      }
       if (!Number.isFinite(minuteOffset) || minuteOffset < 0) {
         showToast('Ngày/giờ sự kiện không thể trước thời điểm bắt đầu biểu đồ', 'error'); return;
+      }
+      if (!canExpandTimelineToOffset(minuteOffset)) {
+        showToast('Mốc sự kiện vượt giới hạn 7 ngày hoặc 5.000 cột; không thể thêm.', 'error'); return;
       }
       const slotIdx = (customTimeStr || customDateStr) ? findClosestSlotIndexForDateTime(dateStr, timeStr) : state.activeSlotIndex;
       const duplicate = state.events.some(ev => String(ev.label || '').trim().toLocaleLowerCase() === String(label).trim().toLocaleLowerCase() &&
@@ -9235,8 +9397,10 @@ let adminDetailsCloseTimer = null;
       if(result===null)return;
       const normalizedTime=result.time.trim();
       if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizedTime) || !/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
-      const offset=getMinuteOffsetForDateTime(result.date,normalizedTime);
+       if (!getLocalDateTime(result.date, normalizedTime)) { showToast('Ngày hoặc giờ sự kiện không hợp lệ', 'error'); return; }
+       const offset=getMinuteOffsetForDateTime(result.date,normalizedTime);
       if(!Number.isFinite(offset)||offset<0){showToast('Mốc sự kiện không thể trước thời điểm bắt đầu biểu đồ','error');return;}
+      if(offset > MAX_TIMELINE_MINUTES){showToast('Mốc sự kiện vượt giới hạn 7 ngày tính từ lúc bắt đầu biểu đồ.','error');return;}
       ev.time=normalizedTime; ev.date=result.date; ev.minuteOffset=offset; ev.slotIndex=findClosestSlotIndexForDateTime(ev.date,ev.time,false); ev.customTime=true;
       renderEvents();calculateDurations();drawVitalsChart();saveState();showToast('Đã cập nhật giờ mốc sự kiện');
     }
@@ -9270,62 +9434,88 @@ let adminDetailsCloseTimer = null;
 
     function renderEvents() {
       const container = document.getElementById('events-list');
-      if (state.events.length === 0) {
+      if (!container) return;
+      if (!Array.isArray(state.events) || state.events.length === 0) {
         container.innerHTML = '<span class="text-xs text-slate-500 italic">Chưa gắn mốc sự kiện nào</span>';
         return;
       }
-      // Sắp xếp bản sao để hiển thị theo giờ tăng dần, không làm thay đổi
-      // thứ tự dữ liệu gốc đang được dùng cho các phép tính khác.
-      const sortedEvents = [...state.events].sort((a, b) => {
-        const toMinutes = (time) => {
-          const match = String(time || '').match(/^(\d{1,2}):(\d{2})$/);
+      // Sắp xếp bản sao; mọi nội dung từ hồ sơ/JSON được đưa vào DOM bằng textContent.
+      const sortedEvents = [...state.events].filter(ev => ev && typeof ev === 'object').sort((a, b) => {
+        const toMinutes = time => {
+          const match = String(time || '').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
           return match ? Number(match[1]) * 60 + Number(match[2]) : Number.MAX_SAFE_INTEGER;
         };
-        const da = a.date || getSlotDateLabel(a.slotIndex || 0), db = b.date || getSlotDateLabel(b.slotIndex || 0);
+        const da = String(a.date || getSlotDateLabel(a.slotIndex || 0));
+        const db = String(b.date || getSlotDateLabel(b.slotIndex || 0));
         const diffDate = da.localeCompare(db); if (diffDate) return diffDate;
         const diff = toMinutes(a.time) - toMinutes(b.time);
-        if (diff !== 0) return diff;
-        return (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0);
+        return diff || (Number(a.slotIndex) || 0) - (Number(b.slotIndex) || 0);
       });
-
-      container.innerHTML = sortedEvents.map(ev => {
+      const fragment = document.createDocumentFragment();
+      sortedEvents.forEach(ev => {
         const theme = getEventColorTheme(ev);
-        return `
-          <span role="button" tabindex="0" title="Chạm để đến mốc thời gian ${ev.time} ngày ${ev.date || getSlotDateLabel(ev.slotIndex || 0)}"
-            onclick="jumpToEventTime(${ev.id})"
-            onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();jumpToEventTime(${ev.id})}"
-            class="inline-flex items-center gap-1.5 border ${theme.chipClass} px-2.5 py-1 rounded-lg text-xs cursor-pointer hover:ring-2 hover:ring-sky-400/60 transition">
-            <span>${renderEventIcon(ev.icon, ev.label)}</span>
-            <button type="button" onclick="event.stopPropagation(); editEventTime(${ev.id})"
-              class="font-mono ${theme.timeClass} underline decoration-dotted hover:text-sky-400"
-              title="Nhấn để xem và chỉnh sửa đầy đủ ngày, giờ">${ev.time}</button>
-            <span>${ev.label}</span>
-            <button onclick="event.stopPropagation(); removeEvent(${ev.id})" class="text-slate-300 hover:text-rose-400 ml-1 font-bold" title="Xóa mốc">×</button>
-          </span>
-        `;
-      }).join('');
+        const eventId = ev.id;
+        const dateLabel = String(ev.date || getSlotDateLabel(ev.slotIndex || 0));
+        const timeLabel = String(ev.time || '');
+        const chip = document.createElement('span');
+        chip.setAttribute('role', 'button'); chip.tabIndex = 0;
+        chip.title = `Chạm để đến mốc thời gian ${timeLabel} ngày ${dateLabel}`;
+        chip.className = `inline-flex items-center gap-1.5 border ${theme.chipClass} px-2.5 py-1 rounded-lg text-xs cursor-pointer hover:ring-2 hover:ring-sky-400/60 transition`;
+        chip.addEventListener('click', () => jumpToEventTime(eventId));
+        chip.addEventListener('keydown', event => {
+          if (event.target === chip && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault(); jumpToEventTime(eventId);
+          }
+        });
+        const iconWrap = document.createElement('span');
+        iconWrap.innerHTML = renderEventIcon(ev.icon, String(ev.label || ''));
+        const timeButton = document.createElement('button');
+        timeButton.type = 'button'; timeButton.className = `font-mono ${theme.timeClass} underline decoration-dotted hover:text-sky-400`;
+        timeButton.title = 'Nhấn để xem và chỉnh sửa đầy đủ ngày, giờ'; timeButton.textContent = timeLabel;
+        timeButton.addEventListener('click', event => { event.stopPropagation(); editEventTime(eventId); });
+        const label = document.createElement('span'); label.textContent = String(ev.label || '');
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button'; removeButton.className = 'text-slate-300 hover:text-rose-400 ml-1 font-bold';
+        removeButton.title = 'Xóa mốc'; removeButton.textContent = '×';
+        removeButton.addEventListener('click', event => { event.stopPropagation(); removeEvent(eventId); });
+        chip.append(iconWrap, timeButton, label, removeButton);
+        fragment.appendChild(chip);
+      });
+      container.replaceChildren(fragment);
     }
 
     function calculateDurations() {
-      const findSlotByName = (keyword) => state.events.find(e => e.label.toLowerCase().includes(keyword));
-      const startAnes = findSlotByName('bắt đầu mê') || findSlotByName('khởi mê');
-      const endAnes = findSlotByName('rút nkq') || findSlotByName('hồi tỉnh');
-      const startSurg = findSlotByName('rạch da');
-      const endSurg = findSlotByName('đóng da');
-
-      const formatMins = (mins) => {
+      const events = (Array.isArray(state.events) ? state.events : []).filter(e => e && typeof e === 'object');
+      const eventOffset = event => {
+        if (Number.isFinite(Number(event.minuteOffset))) return Number(event.minuteOffset);
+        const date = event.date || getSlotDateLabel(event.slotIndex || 0);
+        const offset = getMinuteOffsetForDateTime(date, event.time);
+        if (Number.isFinite(offset)) return offset;
+        return Number(event.slotIndex || 0) * (parseInt(state.timeStep, 10) || 5);
+      };
+      const ordered = events.map(event => ({ event, offset: eventOffset(event) }))
+        .filter(item => Number.isFinite(item.offset))
+        .sort((a, b) => a.offset - b.offset);
+      const findFirst = test => ordered.find(item => test(String(item.event.label || '').toLocaleLowerCase('vi')));
+      const pairDuration = (startTests, endTests) => {
+        const start = findFirst(label => startTests.some(term => label.includes(term)));
+        if (!start) return 0;
+        const end = ordered.find(item => item.offset >= start.offset && endTests.some(term =>
+          String(item.event.label || '').toLocaleLowerCase('vi').includes(term)));
+        return end ? Math.max(0, Math.round(end.offset - start.offset)) : 0;
+      };
+      const formatMins = mins => {
         if (mins <= 0) return '00:00';
         const h = Math.floor(mins / 60).toString().padStart(2, '0');
         const m = (mins % 60).toString().padStart(2, '0');
         return `${h}:${m}`;
       };
-
-      const step = parseInt(state.timeStep, 10) || 5;
-      const anesMins = (startAnes && endAnes) ? (endAnes.slotIndex - startAnes.slotIndex) * step : 0;
-      const surgMins = (startSurg && endSurg) ? (endSurg.slotIndex - startSurg.slotIndex) * step : 0;
-
-      document.getElementById('duration-anes').textContent = formatMins(anesMins);
-      document.getElementById('duration-surg').textContent = formatMins(surgMins);
+      const anesMins = pairDuration(['bắt đầu mê', 'khởi mê'], ['rút nkq', 'rút nội khí quản', 'hồi tỉnh']);
+      const surgMins = pairDuration(['rạch da'], ['đóng da']);
+      const anesEl = document.getElementById('duration-anes');
+      const surgEl = document.getElementById('duration-surg');
+      if (anesEl) anesEl.textContent = formatMins(anesMins);
+      if (surgEl) surgEl.textContent = formatMins(surgMins);
     }
 
     function updateVentilatorModeFields() {
