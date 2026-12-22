@@ -3174,6 +3174,116 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   }
 </style>
 
+
+<style id="print-preview-svg-icons">
+  #print-preview-actions .print-action-icon { width:16px; height:16px; flex:0 0 16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+  #print-preview-actions .print-action-label { display:inline; }
+  @media screen and (max-width:480px) {
+    #print-preview-toolbar { overflow:hidden !important; }
+    #print-preview-actions { display:flex !important; flex-wrap:nowrap !important; gap:3px !important; width:100% !important; min-width:0 !important; }
+    #print-preview-actions > .print-preview-action,
+    #print-preview-actions > #print-mode-group { min-width:0 !important; flex-shrink:1 !important; }
+    #print-preview-actions > .print-preview-action { flex:1 1 0 !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:8px 2px !important; min-height:40px !important; }
+    #print-preview-actions > #print-mode-group { flex:1.25 1 0 !important; display:flex !important; gap:2px !important; padding:2px !important; }
+    #print-preview-actions #print-mode-group > .print-mode-option { flex:1 1 0 !important; min-width:0 !important; min-height:36px !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:5px 1px !important; }
+    #print-preview-actions .print-action-label { display:none !important; }
+    #print-preview-actions .print-action-icon { display:block !important; width:20px !important; height:20px !important; flex:0 0 20px !important; margin:0 !important; }
+  }
+</style>
+
+
+<style id="print-preview-toolbar-icon-label-inline">
+/* Biểu tượng SVG và nhãn nằm cùng một hàng trong từng nút. */
+#print-preview-actions > .print-preview-action,
+#print-preview-actions #print-mode-group > .print-mode-option {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+}
+#print-preview-actions .print-action-icon {
+  display: inline-block !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}
+#print-preview-actions .print-action-label {
+  display: inline !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
+@media screen and (max-width: 480px) {
+  /* Trên iPhone vẫn giữ đúng yêu cầu trước: chỉ hiện SVG, không hiện chữ. */
+  #print-preview-actions .print-action-label { display: none !important; }
+  #print-preview-actions .print-action-icon {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
+  }
+  #print-preview-actions > .print-preview-action,
+  #print-preview-actions #print-mode-group > .print-mode-option {
+    gap: 0 !important;
+  }
+}
+</style>
+
+
+<style id="print-bw-pure-white-final">
+/* In trắng đen: triệt tiêu mọi gradient/hình nền màu còn sót lại. */
+#printable-sheet.print-mode-bw,
+#printable-sheet.print-mode-bw *,
+#printable-sheet.print-mode-bw *::before,
+#printable-sheet.print-mode-bw *::after {
+  color: #000000 !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-color: #000000 !important;
+  print-color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
+}
+#printable-sheet.print-mode-bw {
+  background: #FFFFFF !important;
+  border: 1.5px solid #000000 !important;
+}
+#printable-sheet.print-mode-bw img {
+  filter: grayscale(1) contrast(1.18) !important;
+}
+#printable-sheet.print-mode-bw canvas {
+  background: #FFFFFF !important;
+}
+@media print {
+  html, body,
+  body #print-preview-modal,
+  body #print-preview-modal[data-print-mode="bw"],
+  body #print-preview-modal[data-print-mode="bw"] main,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *::before,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *::after {
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet {
+    background: #FFFFFF !important;
+    border-color: #000000 !important;
+  }
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet * {
+    border-color: #000000 !important;
+  }
+}
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -3279,11 +3389,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
         <!-- Nút thu/mở hành chính trên mobile & Nút hành động -->
         <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="openAccountModal()" id="account-open-btn"
+            class="bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5">Tài khoản</button>
           <button type="button" id="toggle-header-btn" onclick="toggleHeaderDetails()" aria-controls="header-collapsible-body" aria-expanded="false" title="Mở/thu gọn thông tin hành chính"
             class="bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 whitespace-nowrap">
             <span id="toggle-header-icon"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span id="toggle-header-text">Mở hành chính</span>
           </button>
-
           <button type="button" onclick="openArchiveModal()"
             class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Hồ sơ</button>
           <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
@@ -3308,37 +3419,40 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <label for="pt-hospital" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Bệnh viện</label>
               <select id="pt-hospital" onchange="handleInstitutionFieldChange('hospital')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option>BỆNH VIỆN NHI ĐỒNG 2</option>
-                <option value="__other">Khác</option>
+                <option value="">-- Chọn bệnh viện --</option><option value="__other">+ Nhập mới</option>
               </select>
-              <input id="pt-hospital-other" type="text" placeholder="Nhập tên bệnh viện" oninput="handleInstitutionFieldChange('hospital', true)"
-                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+              <div class="flex gap-1 mt-1">
+                <input id="pt-hospital-other" type="text" placeholder="Nhập tên bệnh viện mới" oninput="handleInstitutionFieldChange('hospital', true)"
+                  class="hidden min-w-0 flex-1 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+                <button type="button" id="pt-hospital-save" onclick="saveInstitutionOption('hospital')" class="hidden shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300">Lưu vào danh sách</button>
+                <button type="button" id="pt-hospital-delete" onclick="deleteInstitutionOption('hospital')" class="hidden shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-300">Xóa tên</button>
+              </div>
             </div>
             <div>
               <label for="pt-performing-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa thực hiện</label>
               <select id="pt-performing-department" onchange="handleInstitutionFieldChange('performingDepartment')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option>KHOA GÂY MÊ HỒI SỨC</option>
-                <option>KHOA PHẪU THUẬT TRONG NGÀY</option>
-                <option>KHOA LIÊN CHUYÊN KHOA</option>
-                <option>KHOA PT-HSTCTMLN</option>
-                <option value="__other">Khác</option>
+                <option value="">-- Chọn khoa thực hiện --</option><option value="__other">+ Nhập mới</option>
               </select>
-              <input id="pt-performing-department-other" type="text" placeholder="Nhập khoa thực hiện" oninput="handleInstitutionFieldChange('performingDepartment', true)"
-                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+              <div class="flex gap-1 mt-1">
+                <input id="pt-performing-department-other" type="text" placeholder="Nhập khoa thực hiện mới" oninput="handleInstitutionFieldChange('performingDepartment', true)"
+                  class="hidden min-w-0 flex-1 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+                <button type="button" id="pt-performing-department-save" onclick="saveInstitutionOption('performingDepartment')" class="hidden shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300">Lưu vào danh sách</button>
+                <button type="button" id="pt-performing-department-delete" onclick="deleteInstitutionOption('performingDepartment')" class="hidden shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-300">Xóa tên</button>
+              </div>
             </div>
             <div>
               <label for="pt-treatment-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa điều trị</label>
               <select id="pt-treatment-department" onchange="handleInstitutionFieldChange('treatmentDepartment')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option value="">-- Chọn khoa điều trị --</option>
-                <option>Ngoại tổng hợp</option><option>Thận niệu</option><option>Ngoại thần kinh</option>
-                <option>Bỏng - Chỉnh hình</option><option>Tiêu hóa</option><option>Ung bướu huyết học</option>
-                <option>Gan mật tụy - Ghép gan</option><option>Sơ sinh</option><option>Thận nội tiết</option>
-                <option>Cấp cứu</option><option>Nhiễm</option><option value="__other">Khác</option>
+                <option value="">-- Chọn khoa điều trị --</option><option value="__other">+ Nhập mới</option>
               </select>
-              <input id="pt-treatment-department-other" type="text" placeholder="Nhập khoa điều trị" oninput="handleInstitutionFieldChange('treatmentDepartment', true)"
-                class="hidden mt-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+              <div class="flex gap-1 mt-1">
+                <input id="pt-treatment-department-other" type="text" placeholder="Nhập khoa điều trị mới" oninput="handleInstitutionFieldChange('treatmentDepartment', true)"
+                  class="hidden min-w-0 flex-1 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+                <button type="button" id="pt-treatment-department-save" onclick="saveInstitutionOption('treatmentDepartment')" class="hidden shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300">Lưu vào danh sách</button>
+                <button type="button" id="pt-treatment-department-delete" onclick="deleteInstitutionOption('treatmentDepartment')" class="hidden shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-300">Xóa tên</button>
+              </div>
             </div>
           </div>
 
@@ -3347,7 +3461,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2 items-center bg-slate-900/80 p-2 rounded-xl border border-slate-800">
           <div class="col-span-2 lg:col-span-3">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Họ và tên bệnh nhân</label>
-            <input id="pt-name" type="text" placeholder="VD: NGUYỄN VĂN A" oninput="updatePatientInfo()"
+            <input id="pt-name" type="text" placeholder="VD: NGUYỄN VĂN A" disabled aria-disabled="true"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:border-sky-400 focus:outline-none" />
           </div>
 
@@ -3368,7 +3482,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
           <div class="col-span-1 lg:col-span-1">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Mã BN</label>
-            <input id="pt-id" type="text" placeholder="260192" oninput="updatePatientInfo()" onblur="commitPatientArchiveId()"
+            <input id="pt-id" type="text" placeholder="260192" disabled aria-disabled="true"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono text-white focus:border-sky-400 focus:outline-none" />
           </div>
 
@@ -3486,11 +3600,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> Ê-kíp Phẫu thuật & Gây mê hồi sức</span>
             <div class="flex items-center gap-2">
               <span class="text-[10px] text-slate-500">Tự động lưu & xuất trên phiếu A4</span>
-              <span id="shared-directory-status" class="text-[10px] text-slate-500">Đang kết nối danh mục chung…</span>
+              <span id="shared-directory-status" class="text-[10px] text-slate-500">Chưa cấu hình danh mục Google Sheets</span>
             </div>
           </div>
           <details class="mb-2 rounded-lg border border-slate-700 bg-slate-950/70 p-2 no-print">
-            <summary class="cursor-pointer text-xs font-semibold text-sky-300"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.55v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 8.1 15"/></svg> Cài đặt Google Sheets (đổi bảng tính)</summary>
+            <summary class="cursor-pointer text-xs font-semibold text-sky-300"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.55v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 8.1 15"/></svg> Kết nối Google Sheets (tùy chọn)</summary>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 items-end">
               <div>
                 <label for="shared-sheet-url" class="block text-[10px] text-slate-400 mb-1">Dán đường link Google Sheets hoặc mã bảng tính</label>
@@ -3498,11 +3612,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
               </div>
               <button type="button" onclick="saveSharedSheetSettings()" class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-2 text-xs font-semibold text-white">Lưu & tải lại</button>
-              <button type="button" onclick="resetSharedSheetSettings()" class="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-300">Khôi phục mặc định</button>
+              <button type="button" onclick="resetSharedSheetSettings()" class="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-300">Xóa liên kết</button>
             </div>
-            <p class="mt-2 text-[10px] text-slate-500">Bảng tính cần có 3 tab: ChanDoan, PhuongPhap, NhanVien. Ứng dụng chỉ đọc dữ liệu; việc đổi link chỉ lưu trên trình duyệt/máy này.</p>
+            <p class="mt-2 text-[10px] text-slate-500">Có thể để trống nếu không dùng Google Sheets. Khi kết nối, bảng tính cần có 3 tab: ChanDoan, PhuongPhap, NhanVien. Liên kết chỉ lưu trên trình duyệt/máy này.</p>
           </details>
-          <p class="text-[10px] text-slate-500 mb-2">Danh bạ dùng chung ở chế độ chỉ đọc. Nhập mã nhân viên hoặc họ tên để tìm và chọn nhân sự phù hợp.</p>
+          <p class="text-[10px] text-slate-500 mb-2">Danh bạ nhân viên từ Google Sheets (nếu đã kết nối). Nhập mã nhân viên hoặc họ tên để tìm và chọn nhân sự phù hợp.</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <div>
               <label class="block text-[10px] text-rose-300 font-semibold">PTV 1 (Chính)</label>
@@ -4693,27 +4807,68 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     </div>
   </div>
 
+  <!-- ACCOUNT / LICENSE MODAL: chỉ mở theo yêu cầu người dùng; app vẫn hoạt động offline. -->
+  <div id="account-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-3 mb-4"><h2 id="account-modal-title" class="font-extrabold text-lg">Tài khoản & Bản quyền</h2><button type="button" onclick="closeAccountModal()" class="rounded-xl bg-slate-800 px-3 py-1.5" aria-label="Đóng">×</button></div>
+      <div id="account-auth-view" class="space-y-3">
+        <div class="flex gap-2"><button type="button" id="account-mode-login" onclick="setAccountMode('login')" class="flex-1 rounded-xl bg-sky-700 px-3 py-2 text-sm font-bold">Đăng nhập</button><button type="button" id="account-mode-signup" onclick="setAccountMode('signup')" class="flex-1 rounded-xl bg-slate-800 px-3 py-2 text-sm font-bold">Đăng ký</button></div>
+        <label class="block text-xs text-slate-300">Email<input id="account-email" type="email" autocomplete="username" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm" placeholder="email@example.com"></label>
+        <label class="block text-xs text-slate-300">Mật khẩu<input id="account-password" type="password" autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm" placeholder="Ít nhất 6 ký tự"></label>
+        <button type="button" onclick="submitAccountAuth()" id="account-submit-btn" class="w-full rounded-xl bg-sky-600 px-3 py-3 text-sm font-bold">Đăng nhập</button>
+        <button type="button" onclick="signInWithGoogle()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm">Tiếp tục với Google</button>
+      </div>
+      <div id="account-user-view" class="hidden space-y-3">
+        <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><p id="account-user-email" class="font-semibold break-all"></p><div class="mt-2 flex items-center justify-between"><span class="text-xs text-slate-400">Gói hiện tại</span><strong id="account-plan" class="text-sm text-emerald-300">FREE</strong></div><p id="account-expiry" class="mt-1 text-xs text-slate-400">Ngày hết hạn: —</p><p id="account-license-status" class="mt-2 text-xs text-slate-400"></p></div>
+        <button type="button" onclick="checkLicenseNow()" class="w-full rounded-xl bg-sky-700 px-3 py-2.5 text-sm font-bold">Kiểm tra lại bản quyền</button>
+        <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 space-y-2"><strong class="text-sm text-amber-200">Nâng cấp Pro</strong><div class="flex items-center gap-3"><div id="pro-payment-qr" class="grid h-24 w-24 shrink-0 place-items-center rounded-lg bg-white p-2 text-center text-[10px] text-slate-700">QR thanh toán<br>cấu hình sau</div><div class="text-xs text-slate-300">STK: <span id="pro-bank-account">Chưa cấu hình</span><br>Ngân hàng: <span id="pro-bank-name">Chưa cấu hình</span><br>Nội dung: Email tài khoản</div></div><p class="text-xs text-slate-400">Sau khi chuyển khoản, gửi email và bill thanh toán theo địa chỉ hỗ trợ để quản trị viên mở khóa Pro thủ công.</p><a id="pro-support-email" href="mailto:" class="text-sm font-bold text-sky-300">Gửi email hỗ trợ</a></div>
+        <button type="button" onclick="signOutAccount()" class="w-full rounded-xl bg-rose-900 px-3 py-2.5 text-sm font-bold">Đăng xuất</button>
+      </div>
+      <p id="account-message" class="mt-3 min-h-5 text-xs text-rose-300" role="status" aria-live="polite"></p>
+      <p class="mt-3 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-500">Ứng dụng hỗ trợ ghi nhận theo dõi gây mê, không thay thế hồ sơ bệnh án chính thức. Không nhập thông tin định danh bệnh nhân nếu chưa được đơn vị cho phép.</p>
+    </div>
+  </div>
+
+  <!-- Ephemeral print data: chỉ tồn tại trong RAM, không đi qua state/autosave/backup. -->
+  <div id="ephemeral-print-modal" class="no-print hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ephemeral-print-title">
+    <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-700 bg-slate-950 p-4 text-slate-100 shadow-2xl">
+      <div class="flex items-center justify-between mb-3"><h2 id="ephemeral-print-title" class="font-bold">Thông tin in tạm thời</h2><button type="button" onclick="EphemeralPrint.cancel()" class="rounded-lg bg-slate-800 px-3 py-1.5">×</button></div>
+      <p class="mb-3 text-xs text-amber-300">Chỉ xuất hiện trên bản in lần này. Không lưu vào hồ sơ, bộ nhớ trình duyệt hoặc file sao lưu.</p>
+      <label class="block text-xs mb-2">Họ tên tạm<input id="ephemeral-name" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-2">Mã tạm<input id="ephemeral-code" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-3">Buồng / phòng<input id="ephemeral-room" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <div class="flex gap-2"><button type="button" onclick="EphemeralPrint.cancel()" class="flex-1 rounded-xl bg-slate-800 px-3 py-3 text-sm">Hủy</button><button type="button" onclick="EphemeralPrint.printNow()" class="flex-1 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-bold">In bản ẩn danh</button></div>
+    </div>
+  </div>
+
   <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
     <div id="print-preview-toolbar" class="no-print max-w-5xl mx-auto flex items-center justify-end bg-slate-900 border border-slate-700 rounded-2xl px-2 sm:px-4 py-2 sm:py-3 mb-4">
       <div id="print-preview-actions" class="flex items-center gap-1 sm:gap-2 flex-nowrap justify-end w-full min-w-0">
-        <button type="button" onclick="openEventDetailTable()" class="print-preview-action bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">▤ In bảng</button>
-        <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
-          <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
-          <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
-        </div>
-        <button type="button" onclick="openSignaturePad()" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">✍ Ký trực tiếp</button>
-        <button id="print-action-button" onclick="handlePrintAction()" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
-          <svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg> In / Lưu file PDF
+        <button type="button" onclick="EphemeralPrint.open()" aria-label="In bản ẩn danh" title="In bản ẩn danh" class="print-preview-action bg-violet-700 hover:bg-violet-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v3M7 3v6h7V3M5 12h14a2 2 0 0 1 2 2v5h-4v2H7v-2H3v-5a2 2 0 0 1 2-2Z"/><path d="M7 17h10M16 3v5h5"/></svg><span class="print-action-label">In bản ẩn danh</span>
         </button>
-        <button onclick="closePrintPreview()" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
-          Quay lại chỉnh sửa
+        <button type="button" onclick="openEventDetailTable()" aria-label="In bảng" title="In bảng" class="print-preview-action bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/></svg><span class="print-action-label">In bảng</span>
+        </button>
+        <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
+          <button type="button" id="print-mode-color" aria-label="In màu" title="In màu" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.3-3.5 1.7 1.7 0 0 1 1.1-3h1.2A4.2 4.2 0 0 0 21 10.3C21 6.3 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 11h.01"/></svg><span class="print-action-label">In màu</span></button>
+          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11h.01"/></svg><span class="print-action-label">In trắng đen</span></button>
+        </div>
+        <button type="button" onclick="openSignaturePad()" aria-label="Ký trực tiếp" title="Ký trực tiếp" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9.5-9.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg><span class="print-action-label">Ký trực tiếp</span>
+        </button>
+        <button id="print-action-button" onclick="handlePrintAction()" aria-label="In / Lưu file PDF" title="In / Lưu file PDF" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg><span class="print-action-label">In / Lưu file PDF</span>
+        </button>
+        <button onclick="closePrintPreview()" aria-label="Quay lại chỉnh sửa" title="Quay lại chỉnh sửa" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span class="print-action-label">Quay lại chỉnh sửa</span>
         </button>
       </div>
     </div>
 
     <!-- Tờ phiếu A4 nền trắng chuẩn bệnh viện -->
     <div id="printable-sheet" class="max-w-5xl mx-auto bg-white text-black p-6 rounded-xl shadow-2xl border border-slate-300 text-xs">
-      <div class="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
+<div class="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
         <div class="flex items-center gap-2.5">
           <!-- Logo vector đơn sắc: hồ sơ gây mê kết hợp đường sóng sinh hiệu -->
           <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 48 48"
@@ -4726,8 +4881,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <path d="M18 37h12"/>
           </svg>
           <div>
-            <p id="print-hospital" class="font-bold uppercase text-sm">BỆNH VIỆN NHI ĐỒNG 2</p>
-            <p id="print-performing-department" class="text-[11px] text-slate-700">KHOA GÂY MÊ HỒI SỨC</p>
+            <p id="print-hospital" class="font-bold uppercase text-sm">---</p>
+            <p id="print-performing-department" class="text-[11px] text-slate-700">---</p>
           </div>
         </div>
         <div class="text-center">
@@ -4736,6 +4891,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         </div>
         <div class="text-right font-mono text-[11px]">
           <p>Mã BN: <strong id="print-pt-id">---</strong></p>
+          <p id="print-ephemeral-room" class="hidden">Buồng: <strong></strong></p>
           <p>Phân loại: <strong id="print-pt-asa">ASA II</strong></p>
           <p>Mallampati: <strong id="print-pt-mallampati">---</strong></p>
         </div>
@@ -5194,8 +5350,15 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       const put = record => request('readwrite', store => store.put(record));
       const remove = recordId => request('readwrite', store => store.delete(String(recordId)));
       async function getAllCases() {
-        return (await request('readonly', store => store.getAll()))
+        const rows = (await request('readonly', store => store.getAll()))
           .filter(x => x && x.kind !== 'draft' && !String(x.recordId).startsWith('__draft__'));
+        const needsMetadata = rows.filter(row => !row.updatedAt || !row.syncStatus);
+        if (needsMetadata.length) {
+          const now = new Date().toISOString();
+          await Promise.all(needsMetadata.map(row => put({ ...row, updatedAt: row.updatedAt || row.savedAt || now, syncStatus: row.syncStatus || 'local' })));
+          needsMetadata.forEach(row => { row.updatedAt = row.updatedAt || row.savedAt || now; row.syncStatus = row.syncStatus || 'local'; });
+        }
+        return rows;
       }
       async function getCase(recordId) { return get(String(recordId)); }
 
@@ -5203,11 +5366,14 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const id = String(recordId || item?.recordId || createRecordId());
         const stateSnapshot = item?.state || {};
         const patientCode = String(item?.patientCode ?? stateSnapshot.patient?.id ?? '').trim();
+        const updatedAt = item?.updatedAt || new Date().toISOString();
         return put({
           recordId: id,
           patientCode,
           state: stateSnapshot,
-          savedAt: item?.savedAt || new Date().toISOString()
+          savedAt: item?.savedAt || updatedAt,
+          updatedAt,
+          syncStatus: item?.syncStatus || 'local'
         });
       }
 
@@ -5221,7 +5387,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           const store = tx.objectStore(STORE_NAME);
           let requestError = null;
           for (const item of items) {
-            const req = store.add(item);
+            // Metadata đồng bộ được thêm ở cấp record; không đổi schema/keyPath của IndexedDB.
+            const normalized = { ...item, updatedAt: item.updatedAt || item.savedAt || new Date().toISOString(), syncStatus: item.syncStatus || 'local' };
+            const req = store.add(normalized);
             req.onerror = () => { requestError = req.error || new Error('Không thể thêm hồ sơ'); };
           }
           tx.oncomplete = () => resolve(items.length);
@@ -5337,17 +5505,18 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     const STAFF_DIRECTORY_KEY = 'or_staff_directory_v1';
     const DIAGNOSIS_OPTIONS_KEY = 'or_diagnosis_options_v1';
     const PROCEDURE_OPTIONS_KEY = 'or_procedure_options_v1';
-    // Danh mục dùng chung: dữ liệu được đọc từ Google Sheets ở chế độ chỉ đọc.
-    // Người quản lý chỉnh sửa trực tiếp trong Google Sheets, không chỉnh trong ứng dụng.
-    const DEFAULT_SHARED_SHEET_ID = '1SUJP1-5W9T4KOI9U0HgcrRtWFrna3FHDbQnYp22XCxI';
+    // Danh mục Google Sheets là tùy chọn; không cấu hình sẵn mã bảng tính mặc định.
     const SHARED_SHEET_ID_KEY = 'or_shared_sheet_id_v1';
-    let SHARED_SHEET_ID = (() => { try { return localStorage.getItem(SHARED_SHEET_ID_KEY) || DEFAULT_SHARED_SHEET_ID; } catch (_) { return DEFAULT_SHARED_SHEET_ID; } })();
+    let SHARED_SHEET_ID = (() => { try { return localStorage.getItem(SHARED_SHEET_ID_KEY) || ''; } catch (_) { return ''; } })();
     const SHARED_SHEET_TABS = { diagnosis: 'ChanDoan', procedure: 'PhuongPhap', staff: 'NhanVien' };
     let sharedDiagnosisOptions = null;
     let sharedProcedureOptions = null;
     let sharedStaffDirectory = null;
-    const DEFAULT_DIAGNOSES = ['Viêm ruột thừa cấp','Sỏi túi mật','Thoát vị bẹn','Thoát vị thành bụng','U xơ tử cung','U nang buồng trứng','Gãy xương','Chấn thương bụng kín','Tắc ruột','U đại tràng','U dạ dày','Trĩ','Thai ngoài tử cung'];
-    const DEFAULT_PROCEDURES = ['Cắt ruột thừa nội soi','Cắt túi mật nội soi','Khâu / tạo hình thoát vị','Cắt tử cung','Nội soi ổ bụng','Kết hợp xương','Mổ mở ổ bụng','Cắt đoạn đại tràng','Cắt dạ dày','Tán sỏi / lấy sỏi','Dẫn lưu ổ bụng','Thay khớp'];
+    const INSTITUTION_OPTIONS_KEYS = {
+      hospital: 'or_institution_hospitals_v1',
+      performingDepartment: 'or_institution_performing_departments_v1',
+      treatmentDepartment: 'or_institution_treatment_departments_v1'
+    };
 
     const THEME_KEY = 'or_anesthesia_theme_v1';
     const CUSTOM_DRUGS_KEY = 'or_custom_drugs_v1';
@@ -5543,8 +5712,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           diagnosis: '',
           procedure: '',
           surgery: '',
-          performingDepartment: 'KHOA GÂY MÊ HỒI SỨC',
-          hospital: 'BỆNH VIỆN NHI ĐỒNG 2',
+          performingDepartment: '',
+          hospital: '',
           treatmentDepartment: ''
         },
         clinicalNotes: { allergy: '', relatedFindings: '', relatedHistory: '' },
@@ -5611,8 +5780,168 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       };
     }
 
+    // =====================================================================
+    // ACCOUNT / LICENSE / SYNC ARCHITECTURE
+    // Supabase client is loaded lazily; offline clinical workflow never waits for Auth.
+    // Supabase SQL policy (run manually in Dashboard):
+    // CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, email text, plan text NOT NULL DEFAULT 'FREE', expires_at timestamptz, note text, updated_at timestamptz NOT NULL DEFAULT now());
+    // ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+    // CREATE POLICY "profile_select_own" ON public.profiles FOR SELECT TO authenticated USING (auth.uid() = id);
+    // REVOKE INSERT, UPDATE, DELETE ON public.profiles FROM anon, authenticated;
+    // GRANT SELECT ON public.profiles TO authenticated;
+    // Do not add client-side INSERT/UPDATE policies; administrator provisions/updates plans.
+    // =====================================================================
+    const APP_CONFIG = Object.freeze({
+      supabaseUrl: '',       // Điền Project URL trong cấu hình triển khai
+      supabaseAnonKey: '',   // Chỉ dùng anon/public key; tuyệt đối không nhúng service_role key
+      supportEmail: '',
+      bankName: '', bankAccount: '', bankQrImage: ''
+    });
+    const FEATURE_FLAGS = Object.freeze({ enableFileBackup: true, enableCloudSync: false });
+    const LICENSE_CACHE_KEY = 'or_license_cache_v1';
+    const LICENSE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const LicenseManager = (() => {
+      let supabase = null, user = null, profile = null, isPro = false, lastCheckedAt = 0;
+      let authMode = 'login', loadingClient = null;
+      const readCache = () => { try { return JSON.parse(localStorage.getItem(LICENSE_CACHE_KEY) || 'null'); } catch (_) { return null; } };
+      const writeCache = value => { try { localStorage.setItem(LICENSE_CACHE_KEY, JSON.stringify(value)); } catch (_) {} };
+      function evaluate(plan, expiresAt, checkedAt = Date.now()) {
+        const expiryValid = !expiresAt || new Date(expiresAt).getTime() > Date.now();
+        isPro = String(plan || '').toUpperCase() === 'PRO' && expiryValid;
+        lastCheckedAt = checkedAt;
+        return isPro;
+      }
+      function applyOfflineCache() {
+        const cached = readCache();
+        if (!cached) { isPro = false; user = null; profile = null; return; }
+        user = cached.email ? { email: cached.email } : null;
+        profile = user ? { email: cached.email, plan: cached.plan || 'FREE', expires_at: cached.expiresAt || null } : null;
+        const age = Date.now() - Number(cached.lastCheckedAt || 0);
+        if (age >= 0 && age <= LICENSE_GRACE_MS) evaluate(cached.plan, cached.expiresAt, cached.lastCheckedAt);
+        else isPro = false;
+      }
+      async function loadClient() {
+        if (supabase) return supabase;
+        if (!APP_CONFIG.supabaseUrl || !APP_CONFIG.supabaseAnonKey) throw new Error('Chưa cấu hình Supabase URL và anon key.');
+        if (!loadingClient) loadingClient = new Promise((resolve, reject) => {
+          const existing = document.querySelector('script[data-supabase-sdk]');
+          const finish = () => { if (!window.supabase?.createClient) return reject(new Error('Không tải được thư viện xác thực.')); supabase = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); resolve(supabase); };
+          if (window.supabase?.createClient) return finish();
+          const script = existing || document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+          script.dataset.supabaseSdk = 'true'; script.onload = finish; script.onerror = () => reject(new Error('Không thể kết nối thư viện tài khoản; ứng dụng vẫn dùng offline.'));
+          if (!existing) document.head.appendChild(script);
+        });
+        return loadingClient;
+      }
+      async function refresh() {
+        if (!navigator.onLine) { applyOfflineCache(); return { offline: true, isPro }; }
+        const client = await loadClient();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        user = sessionData.session?.user || null;
+        if (!user) { profile = null; isPro = false; writeCache({ plan: 'FREE', expiresAt: null, lastCheckedAt: Date.now() }); return { user, profile, isPro }; }
+        const { data, error } = await client.from('profiles').select('id,email,plan,expires_at,note,updated_at').eq('id', user.id).maybeSingle();
+        if (error) throw error;
+        profile = data || { id: user.id, email: user.email, plan: 'FREE', expires_at: null };
+        const checked = Date.now(); evaluate(profile.plan, profile.expires_at, checked);
+        writeCache({ plan: profile.plan || 'FREE', expiresAt: profile.expires_at || null, email: user.email || '', lastCheckedAt: checked });
+        return { user, profile, isPro };
+      }
+      async function auth() { return loadClient(); }
+      async function requirePro(featureLabel = 'Tính năng Pro') {
+        if (isPro) return true;
+        openAccountModal();
+        setAccountMessage(`${featureLabel} yêu cầu gói Pro. Bạn vẫn có thể tiếp tục sử dụng bản Free.`);
+        return false;
+      }
+      function getState() { return { user, profile, isPro, lastCheckedAt, authMode }; }
+      function setMode(mode) { authMode = mode === 'signup' ? 'signup' : 'login'; }
+      return { get isPro() { return isPro; }, get user() { return user; }, get profile() { return profile; }, refresh, auth, requirePro, getState, setMode, applyOfflineCache };
+    })();
+
+    const SyncManager = (() => {
+      function buildSanitizedCasePayload(record) {
+        const src = record?.state || {};
+        const patient = src.patient || {};
+        const safePatient = { age: patient.age || '', gender: patient.gender || '', weight: patient.weight || '', height: patient.height || '', asa: patient.asa || '', mallampati: patient.mallampati || '' };
+        const safeTextKeys = new Set(['gender','asa','mallampati','ventMode','mode','unit','type','status','route','method','methods','drug','rateUnit','fluidType']);
+        const clean = (value, key = '') => {
+          if (typeof value === 'string') return safeTextKeys.has(key) ? value.slice(0, 80) : undefined;
+          if (typeof value === 'number' || typeof value === 'boolean' || value == null) return value;
+          if (Array.isArray(value)) return value.map(item => clean(item, key)).filter(item => item !== undefined);
+          if (typeof value !== 'object') return undefined;
+          const out = {};
+          for (const [childKey, val] of Object.entries(value)) {
+            if (/(name|patient.?id|patient.?code|hospital|department|staff|team|signature|address|phone|email|note|comment|room|date|datetime|record.?id)/i.test(childKey)) continue;
+            const safeValue = clean(val, childKey);
+            if (safeValue !== undefined) out[childKey] = safeValue;
+          }
+          return out;
+        };
+        const sanitized = clean(src);
+        sanitized.patient = safePatient;
+        delete sanitized.recordId;
+        delete sanitized.startDateTime;
+        return { schema: 'or-anesthesia-sanitized-v1', updatedAt: record?.updatedAt || new Date().toISOString(), syncStatus: record?.syncStatus || 'local', clinicalData: sanitized };
+      }
+      async function exportFileBackup() { if (!FEATURE_FLAGS.enableFileBackup) throw new Error('Sao lưu file đang tắt.'); return exportAllPatientRecords(); }
+      async function syncCloud() { if (!FEATURE_FLAGS.enableCloudSync) return { enabled: false, message: 'Đồng bộ cloud đang tắt; chưa gửi dữ liệu lên Supabase.' }; throw new Error('Chưa triển khai endpoint đồng bộ cloud.'); }
+      return { buildSanitizedCasePayload, exportFileBackup, syncCloud, flags: FEATURE_FLAGS };
+    })();
+
+    const EphemeralPrint = (() => {
+      let volatileData = null, cleanupTimer = null, printing = false;
+      const modal = () => document.getElementById('ephemeral-print-modal');
+      function clear() {
+        volatileData = null; printing = false;
+        if (cleanupTimer) clearTimeout(cleanupTimer); cleanupTimer = null;
+        ['ephemeral-name','ephemeral-code','ephemeral-room'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const room = document.getElementById('print-ephemeral-room'); if (room) { room.classList.add('hidden'); room.querySelector('strong').textContent = ''; }
+        const name = document.getElementById('print-pt-name'); if (name) name.textContent = state?.patient?.name || '---';
+        const code = document.getElementById('print-pt-id'); if (code) code.textContent = state?.patient?.id || '---';
+        modal()?.classList.add('hidden');
+      }
+      function open() { modal()?.classList.remove('hidden'); document.getElementById('ephemeral-name')?.focus(); }
+      function cancel() { clear(); }
+      function apply() {
+        const name = String(document.getElementById('ephemeral-name')?.value || '').trim();
+        const code = String(document.getElementById('ephemeral-code')?.value || '').trim();
+        const room = String(document.getElementById('ephemeral-room')?.value || '').trim();
+        volatileData = { name, code, room };
+        const nameEl = document.getElementById('print-pt-name'); if (nameEl) nameEl.textContent = name || 'ẨN DANH';
+        const codeEl = document.getElementById('print-pt-id'); if (codeEl) codeEl.textContent = code || 'ẨN DANH';
+        const roomEl = document.getElementById('print-ephemeral-room'); if (roomEl) { roomEl.classList.toggle('hidden', !room); roomEl.querySelector('strong').textContent = room; }
+        modal()?.classList.add('hidden');
+      }
+      function printStandaloneSnapshot() {
+        const popup = window.open('', '_blank');
+        if (!popup) { showToast('Trình duyệt chặn cửa sổ in. Hãy cho phép mở cửa sổ mới rồi thử lại.', 'error'); clear(); return; }
+        const styles = [...document.querySelectorAll('style,link[rel="stylesheet"]')].map(node => node.outerHTML).join('\n');
+        const sheet = document.getElementById('printable-sheet');
+        const mode = document.getElementById('print-preview-modal')?.dataset.printMode || 'color';
+        const bodyClass = document.body.className;
+        popup.document.open();
+        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title></head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
+        popup.document.close();
+      }
+      function printNow() {
+        apply(); printing = true; cleanupTimer = setTimeout(clear, 3 * 60 * 1000);
+        // Dựng preview và áp dữ liệu tạm trực tiếp vào DOM in, không đưa qua state/autosave.
+        openPrintPreview(); apply();
+        if (typeof isIOSStandaloneMode === 'function' && isIOSStandaloneMode()) printStandaloneSnapshot();
+        else handlePrintAction();
+      }
+      window.addEventListener('afterprint', clear);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && (volatileData || !modal()?.classList.contains('hidden'))) clear(); });
+      return { open, cancel, apply, printNow, clear };
+    })();
+
     let state = loadState();
     let activeArchiveId = String(state.recordId || '').trim();
+    // Khởi tạo quyền offline tức thì; không khóa hoặc trì hoãn màn hình làm việc.
+    LicenseManager.applyOfflineCache();
     let selectedDrugForModal = null;
     let selectedChartSlotIndex = null;
     let selectedChartMacSlotIndex = null;
@@ -5721,7 +6050,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (archiveId) {
           const snapshot = JSON.parse(JSON.stringify(state));
           writes.push(() => PatientDB.saveCase(archiveId, {
-            state: snapshot, patientCode, savedAt
+            state: snapshot, patientCode, savedAt, updatedAt: savedAt, syncStatus: 'local'
           }));
         }
       } catch (e) {
@@ -5817,6 +6146,57 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         showToast('Không thể lưu hồ sơ. Dữ liệu trước đó vẫn được giữ nguyên.', 'error');
       }
     }
+    function setAccountMessage(message) { const el = document.getElementById('account-message'); if (el) el.textContent = String(message || ''); }
+    function setAccountMode(mode) {
+      LicenseManager.setMode(mode);
+      const signup = mode === 'signup';
+      document.getElementById('account-submit-btn').textContent = signup ? 'Tạo tài khoản' : 'Đăng nhập';
+      document.getElementById('account-password').autocomplete = signup ? 'new-password' : 'current-password';
+      document.getElementById('account-mode-login').classList.toggle('bg-sky-700', !signup);
+      document.getElementById('account-mode-signup').classList.toggle('bg-sky-700', signup);
+    }
+    function renderAccountState() {
+      const auth = document.getElementById('account-auth-view'), userView = document.getElementById('account-user-view');
+      const user = LicenseManager.user, profile = LicenseManager.profile;
+      auth.classList.toggle('hidden', !!user); userView.classList.toggle('hidden', !user);
+      if (user) {
+        document.getElementById('account-user-email').textContent = user.email || '';
+        document.getElementById('account-plan').textContent = LicenseManager.isPro ? 'PRO' : 'FREE';
+        document.getElementById('account-expiry').textContent = `Ngày hết hạn: ${profile?.expires_at ? new Date(profile.expires_at).toLocaleDateString('vi-VN') : 'Không xác định / không giới hạn'}`;
+        document.getElementById('account-license-status').textContent = navigator.onLine ? 'Đã kiểm tra trạng thái trực tuyến.' : 'Đang ngoại tuyến; áp dụng Grace Period nếu còn hiệu lực.';
+      }
+      const support = document.getElementById('pro-support-email');
+      if (APP_CONFIG.supportEmail) { support.href = `mailto:${APP_CONFIG.supportEmail}?subject=${encodeURIComponent('Yêu cầu nâng cấp Pro')}`; support.textContent = `Gửi email: ${APP_CONFIG.supportEmail}`; }
+      document.getElementById('pro-bank-name').textContent = APP_CONFIG.bankName || 'Chưa cấu hình';
+      document.getElementById('pro-bank-account').textContent = APP_CONFIG.bankAccount || 'Chưa cấu hình';
+      if (APP_CONFIG.bankQrImage) document.getElementById('pro-payment-qr').innerHTML = `<img src="${escapeHtmlAttr(APP_CONFIG.bankQrImage)}" alt="QR thanh toán" class="h-full w-full object-contain">`;
+    }
+    function openAccountModal() {
+      const el = document.getElementById('account-modal'); el.classList.remove('hidden'); el.classList.add('flex');
+      setAccountMessage(''); renderAccountState();
+      LicenseManager.refresh().then(renderAccountState).catch(error => { setAccountMessage(navigator.onLine ? (error.message || 'Không thể kiểm tra tài khoản.') : 'Đang ngoại tuyến. Bạn vẫn có thể sử dụng dữ liệu đã lưu trên thiết bị.'); renderAccountState(); });
+    }
+    function closeAccountModal() { const el = document.getElementById('account-modal'); el.classList.add('hidden'); el.classList.remove('flex'); }
+    async function submitAccountAuth() {
+      const email = String(document.getElementById('account-email').value || '').trim();
+      const password = String(document.getElementById('account-password').value || '');
+      if (!email || !password) { setAccountMessage('Vui lòng nhập email và mật khẩu.'); return; }
+      try {
+        const client = await LicenseManager.auth();
+        const mode = LicenseManager.getState().authMode;
+        const result = mode === 'signup' ? await client.auth.signUp({ email, password }) : await client.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+        if (mode === 'signup' && !result.data.session) setAccountMessage('Đã tạo tài khoản. Vui lòng xác nhận email rồi đăng nhập.');
+        else { await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đăng nhập thành công.'); }
+      } catch (error) { setAccountMessage(error.message?.includes('Invalid login') ? 'Email hoặc mật khẩu không đúng.' : (error.message || 'Không thể đăng nhập lúc này.')); }
+    }
+    async function signInWithGoogle() {
+      try { const client = await LicenseManager.auth(); const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } }); if (error) throw error; }
+      catch (error) { setAccountMessage(error.message || 'Không thể đăng nhập Google.'); }
+    }
+    async function checkLicenseNow() { try { await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đã cập nhật trạng thái bản quyền.'); } catch (error) { setAccountMessage(error.message || 'Kiểm tra bản quyền thất bại.'); } }
+    async function signOutAccount() { try { const client = await LicenseManager.auth(); const { error } = await client.auth.signOut(); if (error) throw error; localStorage.removeItem(LICENSE_CACHE_KEY); await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đã đăng xuất.'); } catch (error) { setAccountMessage(error.message || 'Không thể đăng xuất.'); } }
+
     function openArchiveModal() {
       const search = document.getElementById('archive-search');
       if (search) search.value = '';
@@ -5835,7 +6215,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       try {
         const archive = await PatientDB.getAllCases();
         const q = String(document.getElementById('archive-search')?.value || '').trim().toLowerCase();
-        const rows = archive.filter(item => {
+        const recentArchive = LicenseManager.isPro ? archive : archive.slice().sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || ''))).slice(0, 5);
+        const rows = recentArchive.filter(item => {
           const code = String(item.patientCode || item.state?.patient?.id || '');
           const p = item?.state?.patient || {};
           const recordId = String(item.recordId || '').toLowerCase();
@@ -5931,6 +6312,10 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function openArchivedRecord(recordId) {
       try {
+        if (!LicenseManager.isPro) {
+          const recent = (await PatientDB.getAllCases()).sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || ''))).slice(0, 5);
+          if (!recent.some(row => String(row.recordId) === String(recordId))) { await LicenseManager.requirePro('Mở hồ sơ cũ ngoài 5 ca gần nhất'); return; }
+        }
         const item = await PatientDB.getCase(String(recordId));
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
         if (!(await openUniversalConfirm(`Mở hồ sơ ${item.patientCode || 'chưa có Mã BN'}? Dữ liệu hiện tại đã được tự lưu.`))) return;
@@ -5966,6 +6351,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function exportSinglePatientRecord(recordId) {
       try {
+        if (!FEATURE_FLAGS.enableFileBackup) { showToast('Sao lưu file hiện đang tắt.', 'error'); return; }
+        if (!(await LicenseManager.requirePro('Sao lưu JSON'))) return;
         const item = await PatientDB.getCase(String(recordId));
         if (!item || !item.state) { showToast('Không tìm thấy hồ sơ để xuất', 'error'); return; }
         const answer = await openUniversalModal({
@@ -5990,6 +6377,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function exportAllPatientRecords() {
       try {
+        if (!FEATURE_FLAGS.enableFileBackup) { showToast('Sao lưu file hiện đang tắt.', 'error'); return; }
+        if (!(await LicenseManager.requirePro('Sao lưu JSON'))) return;
         const storedCases = await PatientDB.getAllCases();
         const archive = storedCases.map(item => ({
           recordId: item.recordId, patientCode: item.patientCode || '',
@@ -6198,6 +6587,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     async function importPatientBackupFile(input) {
+      if (!FEATURE_FLAGS.enableFileBackup) { showToast('Khôi phục file hiện đang tắt.', 'error'); if (input) input.value = ''; return; }
+      if (!(await LicenseManager.requirePro('Khôi phục file JSON'))) { if (input) input.value = ''; return; }
       const file = input?.files?.[0];
       if (!file) return;
       try {
@@ -6722,9 +7113,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       if (kind === 'diagnosis' && Array.isArray(sharedDiagnosisOptions)) return sharedDiagnosisOptions;
       if (kind === 'procedure' && Array.isArray(sharedProcedureOptions)) return sharedProcedureOptions;
       const key = kind === 'diagnosis' ? DIAGNOSIS_OPTIONS_KEY : PROCEDURE_OPTIONS_KEY;
-      const defaults = kind === 'diagnosis' ? DEFAULT_DIAGNOSES : DEFAULT_PROCEDURES;
-      try { const saved = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(saved) ? saved : defaults.slice(); }
-      catch (_) { return defaults.slice(); }
+      try { const saved = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(saved) ? saved : []; }
+      catch (_) { return []; }
     }
 
     function sharedSheetCsvUrl(tabName) {
@@ -6752,13 +7142,15 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     async function resetSharedSheetSettings() {
-      SHARED_SHEET_ID = DEFAULT_SHARED_SHEET_ID;
+      SHARED_SHEET_ID = '';
       try { localStorage.removeItem(SHARED_SHEET_ID_KEY); } catch (_) {}
       const field = document.getElementById('shared-sheet-url');
-      if (field) field.value = DEFAULT_SHARED_SHEET_ID;
+      if (field) field.value = '';
       sharedDiagnosisOptions = null; sharedProcedureOptions = null; sharedStaffDirectory = null;
-      await loadSharedDirectories();
-      showToast('Đã khôi phục Google Sheets mặc định.');
+      const status = document.getElementById('shared-directory-status');
+      if (status) status.textContent = 'Chưa cấu hình danh mục Google Sheets';
+      renderClinicalOptionLists();
+      showToast('Đã xóa liên kết Google Sheets.');
     }
 
     function uniqueNonEmpty(values) {
@@ -6784,6 +7176,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function loadSharedDirectories() {
       const status = document.getElementById('shared-directory-status');
+      if (!SHARED_SHEET_ID) {
+        if (status) status.textContent = 'Chưa cấu hình danh mục Google Sheets';
+        renderClinicalOptionLists();
+        return;
+      }
       if (status) status.textContent = 'Đang tải danh mục chung…';
       const tasks = [
         fetchSharedSheet(SHARED_SHEET_TABS.diagnosis).then(raw => { sharedDiagnosisOptions = parseSharedClinicalCsv(raw); }),
@@ -6934,26 +7331,109 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       treatmentDepartment: 'pt-treatment-department'
     };
 
+    function getInstitutionOptions(key) {
+      const storageKey = INSTITUTION_OPTIONS_KEYS[key];
+      if (!storageKey) return [];
+      try {
+        const values = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        return Array.isArray(values) ? uniqueNonEmpty(values) : [];
+      } catch (_) { return []; }
+    }
+
+    function renderInstitutionOptions(key) {
+      const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
+      if (!select) return;
+      const placeholder = key === 'hospital' ? '-- Chọn bệnh viện --' : key === 'performingDepartment' ? '-- Chọn khoa thực hiện --' : '-- Chọn khoa điều trị --';
+      const current = select.value;
+      select.replaceChildren();
+      const empty = document.createElement('option'); empty.value = ''; empty.textContent = placeholder; select.appendChild(empty);
+      getInstitutionOptions(key).forEach(value => {
+        const option = document.createElement('option'); option.value = value; option.textContent = value; select.appendChild(option);
+      });
+      const other = document.createElement('option'); other.value = '__other'; other.textContent = '+ Nhập mới'; select.appendChild(other);
+      select.value = Array.from(select.options).some(option => option.value === current) ? current : '';
+    }
+
+    function renderAllInstitutionOptions() {
+      Object.keys(INSTITUTION_FIELD_IDS).forEach(renderInstitutionOptions);
+    }
+
     function handleInstitutionFieldChange(key, fromCustomInput = false) {
       const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
       const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
+      const saveButton = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-save`);
+      const deleteButton = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-delete`);
       if (!select || !customInput) return;
       const isOther = select.value === '__other';
       customInput.classList.toggle('hidden', !isOther);
+      if (saveButton) saveButton.classList.toggle('hidden', !isOther || !customInput.value.trim());
+      if (deleteButton) deleteButton.classList.toggle('hidden', isOther || !select.value || !getInstitutionOptions(key).includes(select.value));
       const value = isOther ? customInput.value.trim() : select.value;
       state.patient[key] = value;
       saveState();
     }
 
-    function syncInstitutionField(key, savedValue, defaultValue = '') {
+    async function deleteInstitutionOption(key) {
+      const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
+      const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
+      const deleteButton = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-delete`);
+      if (!select || !customInput || !select.value || select.value === '__other') return;
+      const value = select.value;
+      if (!getInstitutionOptions(key).includes(value)) return;
+      const confirmed = await openUniversalConfirm(
+        `Bạn có chắc muốn xóa “${value}” khỏi danh sách đã lưu? Thao tác này không xóa dữ liệu trong các hồ sơ đã lưu.`,
+        { title: 'Xóa tên khỏi danh sách', confirmText: 'Xóa tên', danger: true }
+      );
+      if (!confirmed) return;
+      const options = getInstitutionOptions(key).filter(item => item !== value);
+      try { localStorage.setItem(INSTITUTION_OPTIONS_KEYS[key], JSON.stringify(options)); }
+      catch (_) { showToast('Không thể cập nhật danh sách trên trình duyệt này.', 'error'); return; }
+      select.value = '';
+      customInput.value = '';
+      customInput.classList.add('hidden');
+      document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-save`)?.classList.add('hidden');
+      deleteButton?.classList.add('hidden');
+      state.patient[key] = '';
+      renderInstitutionOptions(key);
+      select.value = '';
+      saveState();
+      showToast('Đã xóa tên khỏi danh sách.');
+    }
+
+    function saveInstitutionOption(key) {
       const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
       const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
       if (!select || !customInput) return;
+      const value = customInput.value.trim();
+      if (!value) { showToast('Vui lòng nhập tên trước khi lưu.'); customInput.focus(); return; }
+      const options = uniqueNonEmpty([...getInstitutionOptions(key), value]);
+      try { localStorage.setItem(INSTITUTION_OPTIONS_KEYS[key], JSON.stringify(options)); }
+      catch (_) { showToast('Không thể lưu danh sách trên trình duyệt này.', 'error'); return; }
+      renderInstitutionOptions(key);
+      select.value = value;
+      customInput.value = '';
+      customInput.classList.add('hidden');
+      document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-save`)?.classList.add('hidden');
+      state.patient[key] = value;
+      saveState();
+      showToast('Đã lưu lựa chọn vào danh sách.');
+    }
+
+    function syncInstitutionField(key, savedValue, defaultValue = '') {
+      const select = document.getElementById(INSTITUTION_FIELD_IDS[key]);
+      const customInput = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-other`);
+      const saveButton = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-save`);
+      const deleteButton = document.getElementById(`${INSTITUTION_FIELD_IDS[key]}-delete`);
+      if (!select || !customInput) return;
+      renderInstitutionOptions(key);
       const value = String(savedValue || defaultValue || '');
       const hasOption = Array.from(select.options).some(option => option.value === value);
       select.value = hasOption ? value : (value ? '__other' : '');
       customInput.value = hasOption ? '' : value;
-      customInput.classList.toggle('hidden', hasOption || !value && select.value !== '__other');
+      const isOther = !hasOption && !!value;
+      customInput.classList.toggle('hidden', !isOther);
+      if (saveButton) saveButton.classList.add('hidden');
+      if (deleteButton) deleteButton.classList.toggle('hidden', !hasOption || !value);
     }
 
     function updatePatientInfo() {
@@ -10525,40 +11005,40 @@ let adminDetailsCloseTimer = null;
         if (editingInfusionId === inf.id) {
           return `
             <div class="infusion-edit-card bg-slate-900 border border-amber-400/60 rounded-xl p-2.5 space-y-2 shadow-lg">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="sm:col-span-2">
+              <div class="infusion-edit-main grid grid-cols-[minmax(0,1fr)_minmax(0,.65fr)_minmax(92px,.55fr)] gap-2">
+                <div class="infusion-edit-drug min-w-0 col-span-2">
                   <label class="block text-[10px] text-slate-400 mb-0.5">Tên thuốc & đơn vị</label>
                   <input id="edit-inf-drug-${inf.id}" type="text" value="${escapeHtmlAttr(inf.drug)}"
-                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
+                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
                 </div>
-                <div>
+                <div class="infusion-edit-rate min-w-0">
                   <label class="block text-[10px] text-slate-400 mb-0.5">Mức / Tốc độ</label>
                   <input id="edit-inf-rate-${inf.id}" type="number" step="0.05" value="${inf.rate}"
-                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
+                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div class="infusion-edit-status min-w-0">
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Trạng thái</label>
+                  <select id="edit-inf-active-${inf.id}"
+                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
+                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
+                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
+                  </select>
                 </div>
               </div>
-              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(82px,.72fr)] gap-1.5">
-                <div class="min-w-0">
+              <div class="infusion-edit-dates grid grid-cols-2 gap-1.5">
+                <div class="infusion-edit-date-field min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Bắt đầu · ngày / giờ</label>
                   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-start-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-start-${inf.id}" type="time" value="${escapeHtmlAttr(inf.startTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
                 </div>
-                <div class="min-w-0">
+                <div class="infusion-edit-date-field min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Dừng · ngày / giờ</label>
                   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-end-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-end-${inf.id}" type="time" value="${escapeHtmlAttr(inf.endTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
-                </div>
-                <div class="min-w-0">
-                  <label class="block text-[9px] text-slate-400 mb-0.5">Trạng thái</label>
-                  <select id="edit-inf-active-${inf.id}"
-                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
-                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
-                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
-                  </select>
                 </div>
               </div>
               <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800">
@@ -10983,8 +11463,8 @@ let adminDetailsCloseTimer = null;
       const formStartDate = String(state.startDateTime || '').slice(0, 10);
       const printDateObj = formStartDate ? new Date(formStartDate + 'T00:00:00') : new Date();
       document.getElementById('print-date').textContent = 'Ngày lập phiếu: ' + printDateObj.toLocaleDateString('vi-VN');
-      document.getElementById('print-performing-department').textContent = p.performingDepartment || 'KHOA GÂY MÊ HỒI SỨC';
-      document.getElementById('print-hospital').textContent = p.hospital || 'BỆNH VIỆN NHI ĐỒNG 2';
+      document.getElementById('print-performing-department').textContent = p.performingDepartment || '---';
+      document.getElementById('print-hospital').textContent = p.hospital || '---';
       document.getElementById('print-treatment-department').textContent = p.treatmentDepartment || '---';
       const notes = state.clinicalNotes || {};
       const allergyText = String(notes.allergy || '').trim();
@@ -11449,8 +11929,12 @@ let adminDetailsCloseTimer = null;
         button.classList.toggle('hover:bg-slate-800', !active);
       });
       document.body.classList.add('print-preview-active');
+      applyPrintLicenseMark();
       previewModal.classList.remove('hidden');
     }
+
+    // Gói Free luôn có dấu nhận diện trên A4; Pro in sạch.
+    function applyPrintLicenseMark() { /* Watermark đã được loại bỏ khỏi bản in/PDF. */ }
 
     // iOS không mở hộp thoại in ổn định khi ứng dụng được thêm vào Màn hình chính
     // (chế độ standalone). Chuyển sang Safari bằng tab mới; dữ liệu vẫn dùng chung
@@ -11778,8 +12262,8 @@ let adminDetailsCloseTimer = null;
       const yStepControl = document.getElementById('chart-y-step');
       if (yStepControl) yStepControl.value = String([10, 20].includes(Number(state.yAxisStep)) ? Number(state.yAxisStep) : 10);
       const p = state.patient;
-      syncInstitutionField('performingDepartment', p.performingDepartment, 'KHOA GÂY MÊ HỒI SỨC');
-      syncInstitutionField('hospital', p.hospital, 'BỆNH VIỆN NHI ĐỒNG 2');
+      syncInstitutionField('performingDepartment', p.performingDepartment, '');
+      syncInstitutionField('hospital', p.hospital, '');
       syncInstitutionField('treatmentDepartment', p.treatmentDepartment, '');
       document.getElementById('pt-name').value = p.name || '';
       document.getElementById('pt-age').value = p.age || '';
@@ -11868,7 +12352,8 @@ let adminDetailsCloseTimer = null;
       }
       applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
       const sheetField = document.getElementById('shared-sheet-url');
-      if (sheetField) sheetField.value = SHARED_SHEET_ID;
+      if (sheetField) sheetField.value = SHARED_SHEET_ID || '';
+      renderAllInstitutionOptions();
       initCanvasInteractions();
       syncInputsFromState();
       toggleAdditionalVitals(!!state.additionalVitalsEnabled);
@@ -13607,6 +14092,80 @@ body.chart-quick-actions-open #chart-quick-actions {
         padding-left:4px !important; padding-right:4px !important; font-size:11px !important;
       }
     }
+  /* Màn hình ngang / máy tính: tên thuốc, trạng thái và mức/tốc độ cùng một hàng. */
+  @media screen and (min-width: 601px) {
+    #section-meds-fluids #infusion-list .infusion-edit-main {
+      grid-template-columns: minmax(0, 1.65fr) minmax(130px, .8fr) minmax(130px, .8fr) !important;
+      gap: 8px 10px !important;
+      align-items: end !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-drug {
+      grid-column: 1 !important;
+      min-width: 0 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-status {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-rate {
+      grid-column: 3 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card label {
+      font-size: 10px !important;
+      line-height: 1.2 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card input,
+    #section-meds-fluids #infusion-list .infusion-edit-card select {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+    }
+  }
+
+  /* iPhone dọc: thông tin thuốc + trạng thái cùng hàng; ngày bắt đầu/dừng tách thành hai hàng. */
+  @media screen and (max-width: 600px) and (orientation: portrait) {
+    #section-meds-fluids #infusion-list .infusion-edit-main {
+      grid-template-columns: minmax(0,1fr) minmax(88px,.42fr) !important;
+      gap: 6px 7px !important;
+      align-items: end !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-drug {
+      grid-column: 1 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-status {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-rate {
+      grid-column: 1 / -1 !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-dates {
+      grid-template-columns: minmax(0,1fr) !important;
+      gap: 7px !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-date-field > div {
+      grid-template-columns: minmax(0,1fr) minmax(0,.72fr) !important;
+      gap: 5px !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card label {
+      font-size: 9px !important;
+      line-height: 1.15 !important;
+      margin-bottom: 3px !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card input,
+    #section-meds-fluids #infusion-list .infusion-edit-card select {
+      min-width: 0 !important;
+      min-height: 30px !important;
+      padding: 4px 5px !important;
+      font-size: 11px !important;
+      border-radius: 7px !important;
+    }
+  }
 </style>
 
 
@@ -14140,3 +14699,304 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 </style>
 </body>
 </html>
+
+
+<style id="light-mode-button-unification-v2">
+/* Đồng bộ nút thao tác ở header trong chế độ sáng. */
+body.light-mode #app-workspace > header button[onclick],
+body.light-mode #app-workspace > header button[ type="button" ][onclick] {
+  background:linear-gradient(135deg,#dff3ff,#eff8ff) !important;
+  background-color:#eff8ff !important;
+  color:#334155 !important;
+  border:1px solid #fff !important;
+  border-color:#fff !important;
+  font-family:inherit !important;
+  font-weight:600 !important;
+  box-shadow:0 2px 7px rgba(56,125,160,.12) !important;
+  filter:none !important;
+}
+body.light-mode #app-workspace > header button[onclick]:hover {
+  background:linear-gradient(135deg,#dff3ff,#eff8ff) !important;
+  filter:brightness(.985) !important;
+}
+body.light-mode #app-workspace > header button[onclick]:active {
+  transform:scale(.97);
+}
+
+/* Thanh công cụ xem trước/in: một kiểu nút thống nhất, không đổi thứ tự. */
+body.light-mode #print-preview-toolbar #print-preview-actions {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  gap:4px !important;
+  min-width:0 !important;
+}
+body.light-mode #print-preview-toolbar #print-preview-actions > button,
+body.light-mode #print-preview-toolbar #print-mode-group,
+body.light-mode #print-preview-toolbar #print-mode-group > button {
+  background:linear-gradient(135deg,#dff3ff,#eff8ff) !important;
+  background-color:#eff8ff !important;
+  color:#334155 !important;
+  border:1px solid #fff !important;
+  border-color:#fff !important;
+  font-family:inherit !important;
+  font-size:12px !important;
+  font-weight:600 !important;
+  line-height:1.2 !important;
+  box-shadow:0 2px 7px rgba(56,125,160,.12) !important;
+  text-shadow:none !important;
+  filter:none !important;
+  transition:transform .12s ease,filter .16s ease,box-shadow .16s ease !important;
+}
+body.light-mode #print-preview-toolbar #print-mode-group {
+  padding:0 !important;
+  gap:2px !important;
+  border-radius:10px !important;
+  flex:0 1 auto !important;
+  min-width:0 !important;
+}
+body.light-mode #print-preview-toolbar #print-preview-actions > button {
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  padding:8px 7px !important;
+  border-radius:10px !important;
+}
+body.light-mode #print-preview-toolbar #print-mode-group > button {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  padding:8px 7px !important;
+  border-radius:8px !important;
+}
+body.light-mode #print-preview-toolbar #print-preview-actions > button:hover,
+body.light-mode #print-preview-toolbar #print-mode-group > button:hover {
+  background:linear-gradient(135deg,#dff3ff,#eff8ff) !important;
+  filter:brightness(.985) !important;
+}
+body.light-mode #print-preview-toolbar #print-preview-actions > button:active,
+body.light-mode #print-preview-toolbar #print-mode-group > button:active {
+  transform:scale(.97) !important;
+}
+@media (max-width:480px) {
+  body.light-mode #print-preview-toolbar #print-preview-actions {
+    gap:3px !important;
+  }
+  body.light-mode #print-preview-toolbar #print-preview-actions > button,
+  body.light-mode #print-preview-toolbar #print-mode-group > button {
+    font-size:9px !important;
+    padding:7px 3px !important;
+    letter-spacing:-.15px !important;
+  }
+  body.light-mode #print-preview-toolbar #print-mode-group {
+    gap:1px !important;
+  }
+}
+</style>
+
+
+<style id="dark-mode-button-unification">
+/* Đồng bộ nút thao tác header trong chế độ tối; không tác động chế độ sáng. */
+body:not(.light-mode) #app-workspace > header button[onclick] {
+  background:linear-gradient(135deg,#26364a,#334155) !important;
+  background-color:#334155 !important;
+  color:#f1f5f9 !important;
+  border:1px solid #64748b !important;
+  border-color:#64748b !important;
+  font-family:inherit !important;
+  font-weight:600 !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.28) !important;
+  text-shadow:none !important;
+  filter:none !important;
+  transition:transform .12s ease,filter .16s ease,box-shadow .16s ease !important;
+}
+body:not(.light-mode) #app-workspace > header button[onclick]:hover {
+  background:linear-gradient(135deg,#2d4058,#3b5069) !important;
+  filter:brightness(1.06) !important;
+}
+body:not(.light-mode) #app-workspace > header button[onclick]:active {
+  transform:scale(.97) !important;
+}
+
+/* Đồng bộ toàn bộ nút xem trước/in, giữ nguyên thứ tự và bố cục một hàng. */
+body:not(.light-mode) #print-preview-toolbar #print-preview-actions {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  gap:4px !important;
+  min-width:0 !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-preview-actions > button,
+body:not(.light-mode) #print-preview-toolbar #print-mode-group,
+body:not(.light-mode) #print-preview-toolbar #print-mode-group > button {
+  background:linear-gradient(135deg,#26364a,#334155) !important;
+  background-color:#334155 !important;
+  color:#f1f5f9 !important;
+  border:1px solid #64748b !important;
+  border-color:#64748b !important;
+  font-family:inherit !important;
+  font-size:12px !important;
+  font-weight:600 !important;
+  line-height:1.2 !important;
+  box-shadow:0 2px 8px rgba(0,0,0,.28) !important;
+  text-shadow:none !important;
+  filter:none !important;
+  transition:transform .12s ease,filter .16s ease,box-shadow .16s ease !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-mode-group {
+  padding:0 !important;
+  gap:2px !important;
+  border-radius:10px !important;
+  flex:0 1 auto !important;
+  min-width:0 !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-preview-actions > button {
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  padding:8px 7px !important;
+  border-radius:10px !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-mode-group > button {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  padding:8px 7px !important;
+  border-radius:8px !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-preview-actions > button:hover,
+body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:hover {
+  background:linear-gradient(135deg,#2d4058,#3b5069) !important;
+  filter:brightness(1.06) !important;
+}
+body:not(.light-mode) #print-preview-toolbar #print-preview-actions > button:active,
+body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
+  transform:scale(.97) !important;
+}
+@media (max-width:480px) {
+  body:not(.light-mode) #print-preview-toolbar #print-preview-actions {
+    gap:3px !important;
+  }
+  body:not(.light-mode) #print-preview-toolbar #print-preview-actions > button,
+  body:not(.light-mode) #print-preview-toolbar #print-mode-group > button {
+    font-size:9px !important;
+    padding:7px 3px !important;
+    letter-spacing:-.15px !important;
+  }
+  body:not(.light-mode) #print-preview-toolbar #print-mode-group {
+    gap:1px !important;
+  }
+}
+</style>
+
+
+<style id="mobile-header-and-print-toolbar-icons-v1">
+/* iPhone dọc và ngang: toolbar in chỉ hiện biểu tượng SVG, ẩn nhãn chữ. */
+@media screen and (max-width: 767px) {
+  #print-preview-toolbar .print-action-label {
+    display: none !important;
+  }
+  #print-preview-toolbar #print-preview-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #print-preview-toolbar #print-preview-actions > .print-preview-action,
+  #print-preview-toolbar #print-mode-group > .print-mode-option {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 3px !important;
+    white-space: nowrap !important;
+    font-size: 0 !important;
+    line-height: 1 !important;
+  }
+  #print-preview-toolbar #print-mode-group {
+    display: flex !important;
+    flex: 1.2 1 0 !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+    padding: 2px !important;
+  }
+  #print-preview-toolbar .print-action-icon {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+}
+
+    /* Điều chỉnh lại đúng cụm nút thao tác của header trên iPhone dọc.
+       Tất cả nút dùng các cột bằng nhau, không co xuống dòng hoặc tràn ngang. */
+    @media screen and (max-width: 480px) and (orientation: portrait) {
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+        display:flex !important;
+        flex-direction:column !important;
+        flex-wrap:nowrap !important;
+        align-items:stretch !important;
+        gap:6px !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) {
+        display:grid !important;
+        grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+        grid-auto-flow:row !important;
+        width:100% !important;
+        min-width:0 !important;
+        gap:3px !important;
+        flex:0 0 auto !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button {
+        box-sizing:border-box !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        width:100% !important;
+        min-height:31px !important;
+        height:31px !important;
+        padding:2px 1px !important;
+        margin:0 !important;
+        gap:2px !important;
+        border-radius:7px !important;
+        font-size:clamp(6px, 1.95vw, 8px) !important;
+        line-height:1 !important;
+        font-weight:600 !important;
+        letter-spacing:-.3px !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        text-overflow:clip !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button svg,
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button .svg-ui-icon {
+        width:11px !important;
+        height:11px !important;
+        min-width:11px !important;
+        flex:0 0 11px !important;
+      }
+      #toggle-header-btn #toggle-header-text {
+        display:inline-block !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow:hidden !important;
+        white-space:nowrap !important;
+        font-size:clamp(5.5px, 1.65vw, 7px) !important;
+        letter-spacing:-.4px !important;
+      }
+      #toggle-header-btn.header-collapse-icon-only #toggle-header-text {
+        display:none !important;
+      }
+    }
+
+</style>
