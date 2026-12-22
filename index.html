@@ -11005,40 +11005,40 @@ let adminDetailsCloseTimer = null;
         if (editingInfusionId === inf.id) {
           return `
             <div class="infusion-edit-card bg-slate-900 border border-amber-400/60 rounded-xl p-2.5 space-y-2 shadow-lg">
-              <div class="infusion-edit-main grid grid-cols-[minmax(0,1fr)_minmax(0,.65fr)_minmax(92px,.55fr)] gap-2">
-                <div class="infusion-edit-drug min-w-0 col-span-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
                   <label class="block text-[10px] text-slate-400 mb-0.5">Tên thuốc & đơn vị</label>
                   <input id="edit-inf-drug-${inf.id}" type="text" value="${escapeHtmlAttr(inf.drug)}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
                 </div>
-                <div class="infusion-edit-rate min-w-0">
+                <div>
                   <label class="block text-[10px] text-slate-400 mb-0.5">Mức / Tốc độ</label>
                   <input id="edit-inf-rate-${inf.id}" type="number" step="0.05" value="${inf.rate}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
-                </div>
-                <div class="infusion-edit-status min-w-0">
-                  <label class="block text-[10px] text-slate-400 mb-0.5">Trạng thái</label>
-                  <select id="edit-inf-active-${inf.id}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
-                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
-                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
-                  </select>
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
                 </div>
               </div>
-              <div class="infusion-edit-dates grid grid-cols-2 gap-1.5">
-                <div class="infusion-edit-date-field min-w-0">
+              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(82px,.72fr)] gap-1.5">
+                <div class="min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Bắt đầu · ngày / giờ</label>
                   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-start-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-start-${inf.id}" type="time" value="${escapeHtmlAttr(inf.startTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
                 </div>
-                <div class="infusion-edit-date-field min-w-0">
+                <div class="min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Dừng · ngày / giờ</label>
                   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-end-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-end-${inf.id}" type="time" value="${escapeHtmlAttr(inf.endTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-[9px] text-slate-400 mb-0.5">Trạng thái</label>
+                  <select id="edit-inf-active-${inf.id}"
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
+                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
+                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
+                  </select>
                 </div>
               </div>
               <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800">
@@ -14092,80 +14092,6 @@ body.chart-quick-actions-open #chart-quick-actions {
         padding-left:4px !important; padding-right:4px !important; font-size:11px !important;
       }
     }
-  /* Màn hình ngang / máy tính: tên thuốc, trạng thái và mức/tốc độ cùng một hàng. */
-  @media screen and (min-width: 601px) {
-    #section-meds-fluids #infusion-list .infusion-edit-main {
-      grid-template-columns: minmax(0, 1.65fr) minmax(130px, .8fr) minmax(130px, .8fr) !important;
-      gap: 8px 10px !important;
-      align-items: end !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-drug {
-      grid-column: 1 !important;
-      min-width: 0 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-status {
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-      min-width: 0 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-rate {
-      grid-column: 3 !important;
-      grid-row: 1 !important;
-      min-width: 0 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-card label {
-      font-size: 10px !important;
-      line-height: 1.2 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-card input,
-    #section-meds-fluids #infusion-list .infusion-edit-card select {
-      box-sizing: border-box !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      padding: 6px 8px !important;
-      font-size: 12px !important;
-    }
-  }
-
-  /* iPhone dọc: thông tin thuốc + trạng thái cùng hàng; ngày bắt đầu/dừng tách thành hai hàng. */
-  @media screen and (max-width: 600px) and (orientation: portrait) {
-    #section-meds-fluids #infusion-list .infusion-edit-main {
-      grid-template-columns: minmax(0,1fr) minmax(88px,.42fr) !important;
-      gap: 6px 7px !important;
-      align-items: end !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-drug {
-      grid-column: 1 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-status {
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-rate {
-      grid-column: 1 / -1 !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-dates {
-      grid-template-columns: minmax(0,1fr) !important;
-      gap: 7px !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-date-field > div {
-      grid-template-columns: minmax(0,1fr) minmax(0,.72fr) !important;
-      gap: 5px !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-card label {
-      font-size: 9px !important;
-      line-height: 1.15 !important;
-      margin-bottom: 3px !important;
-    }
-    #section-meds-fluids #infusion-list .infusion-edit-card input,
-    #section-meds-fluids #infusion-list .infusion-edit-card select {
-      min-width: 0 !important;
-      min-height: 30px !important;
-      padding: 4px 5px !important;
-      font-size: 11px !important;
-      border-radius: 7px !important;
-    }
-  }
 </style>
 
 
