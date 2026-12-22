@@ -5937,7 +5937,106 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const mode = document.getElementById('print-preview-modal')?.dataset.printMode || 'color';
         const bodyClass = document.body.className;
         popup.document.open();
-        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title></head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
+        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title></head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}
+
+<style id="responsive-mobile-layout-stability-v1">
+  /* Responsive safeguards: prevent nested flex/grid content and native controls
+     from forcing cards wider than the available iPhone viewport. */
+  #app-workspace,
+  #app-workspace main,
+  #app-workspace section,
+  #app-workspace .card,
+  #app-workspace .rounded-xl {
+    min-width: 0;
+  }
+  #app-workspace .grid > *,
+  #app-workspace .flex > * {
+    min-width: 0;
+  }
+  #app-workspace input,
+  #app-workspace select,
+  #app-workspace textarea,
+  #app-workspace button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #section-meds-fluids #infusion-list,
+  #section-meds-fluids #bolus-summary-list,
+  #section-meds-fluids #fluid-in-list,
+  #section-meds-fluids #fluid-out-list {
+    min-width: 0;
+    width: 100%;
+  }
+  #section-meds-fluids #infusion-list .infusion-edit-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #section-meds-fluids #infusion-list .infusion-edit-card input,
+  #section-meds-fluids #infusion-list .infusion-edit-card select {
+    min-width: 0 !important;
+    width: 100%;
+  }
+  @media screen and (max-width: 640px) {
+    /* On narrow screens, give start/end date-time groups their own rows.
+       This prevents iOS date/time controls and labels from being clipped. */
+    #section-meds-fluids #infusion-list .infusion-edit-meta-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 9px !important;
+      width: 100% !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-meta-grid > div {
+      width: 100%;
+      min-width: 0;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-date-fields {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr) !important;
+      gap: 6px !important;
+      width: 100% !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-date-fields input {
+      min-width: 0 !important;
+      width: 100% !important;
+      min-height: 36px !important;
+      padding-left: 6px !important;
+      padding-right: 4px !important;
+      font-size: 12px !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-meta-grid label {
+      display: block;
+      margin-bottom: 4px !important;
+      font-size: 10px !important;
+      line-height: 1.3 !important;
+      white-space: normal !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card > .grid:first-child {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card > .flex:last-child {
+      flex-wrap: nowrap;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-card > .flex:last-child button {
+      min-height: 36px;
+      padding: 7px 13px !important;
+    }
+  }
+  @media screen and (max-width: 380px) {
+    #section-meds-fluids #infusion-list .infusion-edit-date-fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important;
+      gap: 4px !important;
+    }
+    #section-meds-fluids #infusion-list .infusion-edit-date-fields input {
+      font-size: 11px !important;
+      padding-left: 4px !important;
+      padding-right: 2px !important;
+    }
+  }
+</style>
+
+</body></html>`);
         popup.document.close();
       }
       function printNow() {
@@ -11031,17 +11130,17 @@ let adminDetailsCloseTimer = null;
                     class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
                 </div>
               </div>
-              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(82px,.72fr)] gap-1.5">
+              <div class="infusion-edit-meta-grid grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(82px,.72fr)] gap-1.5">
                 <div class="min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Bắt đầu · ngày / giờ</label>
-                  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
+                  <div class="infusion-edit-date-fields grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-start-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-start-${inf.id}" type="time" value="${escapeHtmlAttr(inf.startTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
                 </div>
                 <div class="min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Dừng · ngày / giờ</label>
-                  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
+                  <div class="infusion-edit-date-fields grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
                     <input id="edit-inf-end-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-end-${inf.id}" type="time" value="${escapeHtmlAttr(inf.endTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
