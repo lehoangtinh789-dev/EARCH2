@@ -1725,6 +1725,20 @@
     /* Mốc thuốc Bolus: mỗi lần thực hiện là một thẻ ngang độc lập, vuốt để xem tiếp. */
     #bolus-summary-list { min-width:0; }
     #bolus-summary-list .bolus-summary-card { min-width:0; max-width:100%; }
+    #infusion-list .infusion-summary-card { min-width:0; max-width:100%; }
+    #infusion-list .infusion-summary-heading { gap:3px 6px; }
+    #infusion-list .infusion-time-row { gap:4px; }
+    #infusion-list .infusion-time-item { flex:0 0 auto; min-width:0; }
+    #infusion-list .infusion-time-clock,
+    #infusion-list .infusion-time-actions { flex:0 0 auto; white-space:nowrap; }
+    #infusion-list .infusion-time-actions button { border:0; background:transparent; padding:0 2px; min-height:0; box-shadow:none; }
+    @media (max-width: 640px) {
+      #infusion-list .infusion-summary-card { padding:6px !important; }
+      #infusion-list .infusion-summary-heading { font-size:10px; }
+      #infusion-list .infusion-time-row { margin-top:4px !important; flex-wrap:wrap; }
+      #infusion-list .infusion-time-item { padding:4px 5px !important; gap:5px !important; }
+      #infusion-list .infusion-time-actions { gap:3px !important; }
+    }
     #bolus-summary-list .bolus-time-row {
       width:100%; max-width:100%; min-width:0; overflow-x:auto; overflow-y:hidden;
       flex-wrap:nowrap !important; -webkit-overflow-scrolling:touch; scrollbar-width:thin;
@@ -11005,27 +11019,19 @@ let adminDetailsCloseTimer = null;
         if (editingInfusionId === inf.id) {
           return `
             <div class="infusion-edit-card bg-slate-900 border border-amber-400/60 rounded-xl p-2.5 space-y-2 shadow-lg">
-              <div class="infusion-edit-main-grid grid grid-cols-1 sm:grid-cols-[minmax(0,1.5fr)_minmax(105px,.8fr)_minmax(90px,.8fr)] gap-2">
-                <div class="min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
                   <label class="block text-[10px] text-slate-400 mb-0.5">Tên thuốc & đơn vị</label>
                   <input id="edit-inf-drug-${inf.id}" type="text" value="${escapeHtmlAttr(inf.drug)}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none" />
                 </div>
-                <div class="min-w-0">
-                  <label class="block text-[10px] text-slate-400 mb-0.5">Trạng thái</label>
-                  <select id="edit-inf-active-${inf.id}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
-                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
-                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
-                  </select>
-                </div>
-                <div class="min-w-0">
+                <div>
                   <label class="block text-[10px] text-slate-400 mb-0.5">Mức / Tốc độ</label>
                   <input id="edit-inf-rate-${inf.id}" type="number" step="0.05" value="${inf.rate}"
-                    class="w-full min-w-0 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
                 </div>
               </div>
-              <div class="infusion-edit-datetime-grid grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(82px,.72fr)] gap-1.5">
                 <div class="min-w-0">
                   <label class="block text-[9px] text-slate-400 mb-0.5">Bắt đầu · ngày / giờ</label>
                   <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,.78fr)] gap-1">
@@ -11039,6 +11045,14 @@ let adminDetailsCloseTimer = null;
                     <input id="edit-inf-end-date-${inf.id}" type="date" value="${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] text-white" />
                     <input id="edit-inf-end-${inf.id}" type="time" value="${escapeHtmlAttr(inf.endTime || '')}" class="min-w-0 w-full bg-slate-800 border border-slate-600 rounded-lg px-1 py-1 text-[10px] font-mono text-white" />
                   </div>
+                </div>
+                <div class="min-w-0">
+                  <label class="block text-[9px] text-slate-400 mb-0.5">Trạng thái</label>
+                  <select id="edit-inf-active-${inf.id}"
+                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
+                    <option value="true" ${inf.active ? 'selected' : ''}>Đang chạy</option>
+                    <option value="false" ${!inf.active ? 'selected' : ''}>Đã dừng</option>
+                  </select>
                 </div>
               </div>
               <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800">
@@ -11056,27 +11070,24 @@ let adminDetailsCloseTimer = null;
         }
 
         return `
-          <div class="bg-slate-800/90 border ${inf.active ? 'border-emerald-500/50' : 'border-slate-700'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-bold text-white truncate">${escapeHtmlAttr(inf.drug)}${!inf.active && getInfusionTotal(inf)!==null ? ` <span class="text-emerald-300 font-semibold text-[10px]">Tổng: ${Number(getInfusionTotal(inf).toFixed(2))}</span>` : ''}</div>
-              <div class="text-[11px] font-mono text-slate-300 mt-0.5">
-                Mức: <strong class="text-amber-300">${inf.rate}</strong> | Bắt đầu: <button type="button" title="Ngày ${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}','${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}')" class="infusion-time-value text-sky-300 underline">${escapeHtmlAttr(inf.startTime || '--:--')}</button>
-                ${inf.endTime ? ` → Dừng: <button type="button" title="Ngày ${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}','${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}')" class="infusion-time-value text-sky-300 underline">${escapeHtmlAttr(inf.endTime)}</button>` : ''}
-              </div>
+          <div class="infusion-summary-card bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 min-w-0">
+            <div class="infusion-summary-heading flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+              <strong class="text-white min-w-0 break-words">${escapeHtmlAttr(inf.drug)}</strong>
+              <span class="px-1.5 py-0.5 rounded ${inf.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-300'} font-mono font-bold shrink-0">${inf.active ? 'ĐANG CHẠY' : 'ĐÃ DỪNG'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold shrink-0">Mức: ${inf.rate}</span>
+              ${!inf.active && getInfusionTotal(inf)!==null ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${Number(getInfusionTotal(inf).toFixed(2))}</span>` : ''}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${inf.active
-                ? `<button onclick="stopInfusion(${inf.id})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">⏹ Dừng</button>`
-                : `<span class="text-[11px] text-slate-400 font-semibold px-2 py-1 bg-slate-900 rounded-lg">Đã dừng</span>`
-              }
-              <button onclick="toggleEditInfusion(${inf.id})" title="Chỉnh sửa bơm tiêm điện"
-                class="infusion-action-btn bg-slate-700 hover:bg-amber-500/25 text-amber-300 font-bold px-2 py-1.5 rounded-lg text-[11px] transition">
-                ✎
-              </button>
-              <button onclick="deleteInfusion(${inf.id})" title="Xóa bơm tiêm điện"
-                class="infusion-action-btn bg-slate-700 hover:bg-rose-600 text-rose-300 hover:text-white font-bold px-2 py-1.5 rounded-lg text-[11px] transition">
-                <svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg>
-              </button>
+            <div class="infusion-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="infusion-time-item inline-flex flex-row items-center gap-1 bg-slate-900 px-1.5 py-1 rounded">
+                <span class="text-slate-400">Bắt đầu</span>
+                <button type="button" title="Ngày ${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}','${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}')" class="infusion-time-clock text-sky-300 underline font-bold">${escapeHtmlAttr(inf.startTime || '--:--')}</button>
+              </span>
+              ${inf.endTime ? `<span class="infusion-time-item inline-flex flex-row items-center gap-1 bg-slate-900 px-1.5 py-1 rounded"><span class="text-slate-400">Dừng</span><button type="button" title="Ngày ${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}','${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}')" class="infusion-time-clock text-sky-300 underline font-bold">${escapeHtmlAttr(inf.endTime)}</button></span>` : ''}
+              <span class="infusion-time-actions inline-flex items-center gap-1 ml-auto">
+                ${inf.active ? `<button onclick="stopInfusion(${inf.id})" title="Dừng truyền" class="text-rose-300 font-bold">⏹ Dừng</button>` : ''}
+                <button onclick="toggleEditInfusion(${inf.id})" title="Chỉnh sửa bơm tiêm điện" class="text-emerald-300 font-bold">✎</button>
+                <button onclick="deleteInfusion(${inf.id})" title="Xóa bơm tiêm điện" class="text-rose-400 font-bold" aria-label="Xóa bơm tiêm điện"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg></button>
+              </span>
             </div>
           </div>
         `;
@@ -14925,71 +14936,4 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
       }
     }
 
-
-/* Responsive consistency pass: infusion editor controls must remain fully visible on phones. */
-#infusion-list,
-#infusion-list .infusion-edit-card,
-#infusion-list .infusion-edit-card > div {
-  min-width: 0;
-}
-#infusion-list .infusion-edit-card input,
-#infusion-list .infusion-edit-card select {
-  box-sizing: border-box;
-  max-width: 100%;
-}
-#infusion-list .infusion-edit-datetime-grid > div {
-  min-width: 0;
-}
-#infusion-list .infusion-edit-datetime-grid > div > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  gap: 6px;
-  min-width: 0;
-}
-#infusion-list .infusion-edit-datetime-grid input[type="date"],
-#infusion-list .infusion-edit-datetime-grid input[type="time"] {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 38px;
-  padding-left: 6px !important;
-  padding-right: 4px !important;
-  font-size: 12px !important;
-  color-scheme: light;
-}
-@media screen and (max-width: 600px) {
-  #infusion-list .infusion-edit-card {
-    padding: 11px !important;
-  }
-  #infusion-list .infusion-edit-main-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 9px !important;
-  }
-  #infusion-list .infusion-edit-datetime-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 10px !important;
-  }
-  #infusion-list .infusion-edit-datetime-grid label {
-    display: block;
-    margin-bottom: 5px !important;
-    font-size: 10px !important;
-    line-height: 1.3 !important;
-  }
-  #infusion-list .infusion-edit-datetime-grid input[type="date"],
-  #infusion-list .infusion-edit-datetime-grid input[type="time"] {
-    min-height: 40px;
-    font-size: 13px !important;
-  }
-  #infusion-list .infusion-edit-card > .flex {
-    padding-top: 9px !important;
-  }
-}
-@media screen and (min-width: 601px) {
-  #infusion-list .infusion-edit-main-grid {
-    align-items: end;
-  }
-  #infusion-list .infusion-edit-datetime-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 </style>
