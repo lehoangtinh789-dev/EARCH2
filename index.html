@@ -3298,6 +3298,185 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-touch-fullscreen" content="yes">
+
+<style id="ios-adaptive-carousel-layer">
+  /* Adaptive iPhone portrait shell. Tablet, desktop and print retain the source layout. */
+  @media screen and (max-width: 480px) and (orientation: portrait) {
+    :root { color-scheme: light; }
+    html, body {
+      background: #F2F2F7 !important;
+      overscroll-behavior-y: contain;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+      background: #F2F2F7 !important;
+    }
+    #app-workspace { min-height: 100dvh !important; padding-bottom: 0 !important; }
+    #app-workspace > header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 60 !important;
+      background: rgba(242,242,247,.96) !important;
+      color: #1C1C1E !important;
+      border-color: #D1D1D6 !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07) !important;
+      padding-top: max(8px, env(safe-area-inset-top)) !important;
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+    }
+    #app-workspace > header .bg-slate-900,
+    #app-workspace > header .bg-slate-950,
+    #app-workspace > header .bg-slate-800 {
+      background-color: #FFFFFF !important;
+      color: #1C1C1E !important;
+      border-color: #D1D1D6 !important;
+    }
+    #app-workspace > header input,
+    #app-workspace > header select,
+    #app-workspace > header textarea {
+      background: #FFFFFF !important;
+      color: #1C1C1E !important;
+      border-color: #C7C7CC !important;
+      font-size: 16px !important;
+    }
+    #main-workspace {
+      display: block !important;
+      padding: 10px 10px 14px !important;
+      margin: 0 !important;
+      min-width: 0 !important;
+    }
+    #section-monitoring, #section-meds-fluids {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      gap: 10px !important;
+    }
+    #chart-workspace-card, #event-vent-card, #section-meds-fluids,
+    #section-meds-fluids > #tab-panel-bolus,
+    #section-meds-fluids > #tab-panel-infusion,
+    #section-meds-fluids > #tab-panel-fluids,
+    #section-meds-fluids > #tab-panel-medtimeline {
+      background: #FFFFFF !important;
+      color: #1C1C1E !important;
+      border: 1px solid #E5E5EA !important;
+      border-radius: 18px !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,.045) !important;
+    }
+    #chart-workspace-card, #event-vent-card { padding: 12px !important; }
+    #section-meds-fluids { padding: 10px !important; }
+    #section-meds-fluids .bg-slate-900,
+    #section-meds-fluids .bg-slate-950,
+    #section-meds-fluids .bg-slate-800 {
+      background-color: #F2F2F7 !important;
+      color: #1C1C1E !important;
+      border-color: #D1D1D6 !important;
+    }
+    #section-meds-fluids input, #section-meds-fluids select,
+    #section-meds-fluids textarea,
+    #section-monitoring input, #section-monitoring select,
+    #section-monitoring textarea {
+      background: #FFFFFF !important;
+      color: #1C1C1E !important;
+      border-color: #C7C7CC !important;
+      font-size: 16px !important;
+    }
+    #section-monitoring .text-slate-100, #section-monitoring .text-slate-200,
+    #section-monitoring .text-slate-300, #section-monitoring .text-slate-400,
+    #section-meds-fluids .text-slate-100, #section-meds-fluids .text-slate-200,
+    #section-meds-fluids .text-slate-300, #section-meds-fluids .text-slate-400 {
+      color: #3A3A3C !important;
+    }
+    #section-monitoring button, #section-meds-fluids button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #chart-container { height: 250px !important; border-radius: 13px !important; }
+    #vitals-canvas { touch-action: pan-y; }
+    #dose-calculator-bar {
+      background: #FFFFFF !important;
+      color: #1C1C1E !important;
+      border-color: #E5E5EA !important;
+      border-radius: 14px !important;
+      margin-top: 8px !important;
+    }
+    #ios-carousel-nav {
+      position: fixed;
+      z-index: 90;
+      left: 8px; right: 8px; bottom: max(7px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 3px;
+      padding: 6px 5px;
+      border: 1px solid rgba(60,60,67,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 5px 24px rgba(0,0,0,.13);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    #ios-carousel-nav button {
+      min-width: 0;
+      min-height: 49px;
+      border: 0;
+      border-radius: 12px;
+      padding: 5px 1px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      color: #8E8E93;
+      font: 600 9px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      white-space: normal;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #ios-carousel-nav button .ios-nav-icon { font-size: 17px; line-height: 1; }
+    #ios-carousel-nav button[aria-current="page"] {
+      color: #007AFF;
+      background: rgba(0,122,255,.10);
+    }
+    body[data-ios-view="1"] #main-workspace { display: none !important; }
+    body[data-ios-view="2"] #section-monitoring > #chart-workspace-card { display: none !important; }
+    body[data-ios-view="2"] #section-monitoring > #event-vent-card { display: flex !important; }
+    body[data-ios-view="2"] #section-meds-fluids { display: none !important; }
+    body[data-ios-view="3"] #section-monitoring > #event-vent-card { display: none !important; }
+    body[data-ios-view="3"] #section-meds-fluids { display: none !important; }
+    body[data-ios-view="3"] #section-monitoring > #chart-workspace-card { display: flex !important; }
+    body[data-ios-view="4"] #section-monitoring { display: none !important; }
+    body[data-ios-view="4"] #section-meds-fluids { display: flex !important; }
+    body[data-ios-view="4"] #tab-btn-fluids,
+    body[data-ios-view="4"] #tab-btn-medtimeline { display: none !important; }
+    body[data-ios-view="5"] #section-monitoring { display: none !important; }
+    body[data-ios-view="5"] #section-meds-fluids { display: flex !important; }
+    body[data-ios-view="5"] #tab-btn-bolus,
+    body[data-ios-view="5"] #tab-btn-infusion { display: none !important; }
+    body[data-ios-view="5"] #tab-panel-bolus,
+    body[data-ios-view="5"] #tab-panel-infusion { display: none !important; }
+    body[data-ios-view="5"] #tab-panel-fluids { display: flex !important; }
+    body[data-ios-view="5"] #tab-panel-medtimeline { display: none !important; }
+    /* Avoid Safari focus zoom while retaining native-sized touch targets. */
+    input, select, textarea { font-size: 16px !important; }
+    .modal, [role="dialog"] { max-height: calc(100dvh - env(safe-area-inset-top) - 12px) !important; }
+  }
+  @media print {
+    #ios-carousel-nav { display: none !important; }
+    #main-workspace, #section-monitoring, #section-meds-fluids,
+    #chart-workspace-card, #event-vent-card { display: revert !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -6351,7 +6530,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return new Promise(resolve => {
         pendingSaveWaiters.push(resolve);
         if (pendingSaveTimer !== null) clearTimeout(pendingSaveTimer);
-        pendingSaveTimer = setTimeout(() => flushPendingSave(), 250);
+        pendingSaveTimer = setTimeout(() => flushPendingSave(), 1000);
       });
     }
 
@@ -14872,6 +15051,107 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
   transform: translateY(1px);
 }
 </style>
+
+<script id="ios-adaptive-carousel-controller">
+(function () {
+  'use strict';
+  const mq = window.matchMedia('(max-width: 480px) and (orientation: portrait)');
+  const views = [
+    { id: 1, label: 'Hành chính', icon: '▤' },
+    { id: 2, label: 'Phương pháp', icon: '⚕' },
+    { id: 3, label: 'Biểu đồ', icon: '⌁' },
+    { id: 4, label: 'Thuốc', icon: '✚' },
+    { id: 5, label: 'Dịch & Xuất', icon: '◉' }
+  ];
+  let current = 1;
+  let nav = null;
+  let touchStartX = 0, touchStartY = 0;
+
+  function isMobile() { return mq.matches; }
+
+  function ensureNav() {
+    if (nav || !document.getElementById('app-workspace')) return;
+    nav = document.createElement('nav');
+    nav.id = 'ios-carousel-nav';
+    nav.setAttribute('aria-label', 'Điều hướng phiếu gây mê');
+    nav.innerHTML = views.map(v =>
+      `<button type="button" data-ios-view="${v.id}" aria-label="${v.label}" aria-current="false">
+        <span class="ios-nav-icon" aria-hidden="true">${v.icon}</span><span>${v.label}</span>
+      </button>`
+    ).join('');
+    document.getElementById('app-workspace').appendChild(nav);
+    nav.addEventListener('click', e => {
+      const button = e.target.closest('button[data-ios-view]');
+      if (button) setView(Number(button.dataset.iosView));
+    });
+  }
+
+  function activateRightTab(tab) {
+    if (typeof window.switchRightTab === 'function') {
+      try { window.switchRightTab(tab); } catch (_) {}
+    }
+  }
+
+  function setView(next, options) {
+    if (!Number.isFinite(next)) return;
+    current = Math.max(1, Math.min(5, next));
+    document.body.dataset.iosView = String(current);
+    ensureNav();
+    if (nav) nav.querySelectorAll('button[data-ios-view]').forEach(button => {
+      const active = Number(button.dataset.iosView) === current;
+      button.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+    if (current === 4) activateRightTab('bolus');
+    if (current === 5) activateRightTab('fluids');
+    if (!(options && options.keepScroll)) {
+      const app = document.getElementById('app-workspace');
+      if (app) app.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function syncMode() {
+    if (isMobile()) {
+      ensureNav();
+      setView(current, { keepScroll: true });
+    } else {
+      delete document.body.dataset.iosView;
+      if (nav) nav.style.display = 'none';
+    }
+  }
+
+  function bindSwipe() {
+    const workspace = document.getElementById('main-workspace');
+    if (!workspace) return;
+    workspace.addEventListener('touchstart', e => {
+      if (!isMobile() || !e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    workspace.addEventListener('touchend', e => {
+      if (!isMobile() || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        setView(current + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  }
+
+  function init() {
+    ensureNav();
+    bindSwipe();
+    syncMode();
+    if (mq.addEventListener) mq.addEventListener('change', syncMode);
+    else if (mq.addListener) mq.addListener(syncMode);
+    window.addEventListener('orientationchange', () => setTimeout(syncMode, 120), { passive: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
+
 </body>
 </html>
 
