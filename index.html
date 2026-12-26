@@ -4579,6 +4579,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <button type="button" onclick="quickInheritVent()" class="flex-1 rounded-lg bg-teal-900/70 border border-teal-500/40 px-3 py-2.5 text-xs font-bold text-teal-200"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg><span>Chép mốc trước</span></button>
           </div>
         </section>
+<section class="rounded-xl border border-amber-500/40 bg-amber-500/5 p-2">
+<button type="button" id="quick-events-open" aria-haspopup="dialog" class="w-full min-h-[44px] rounded-lg bg-amber-500/15 border border-amber-400/50 px-3 py-2.5 text-sm font-bold text-amber-200">⚑ Mốc sự kiện</button>
+</section>
       </div>
       <p class="text-[10px] text-slate-500 mt-3">Chọn thao tác ngay tại hộp thoại; mốc thời gian đang chọn sẽ được giữ nguyên.</p>
     </div>
@@ -7858,7 +7861,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       state.patient.age = document.getElementById('pt-age').value;
       state.patient.gender = document.getElementById('pt-gender').value;
       state.patient.id = document.getElementById('pt-id').value;
-      state.patient.weight = parseFloat(document.getElementById('pt-weight').value) || 0;
+      const weightInput = document.getElementById('pt-weight');
+      if (Number(weightInput.value) < 0) { weightInput.value = ''; showToast('Cân nặng không được âm', 'error'); }
+      state.patient.weight = parseFloat(weightInput.value) || 0;
       state.patient.height = parseFloat(document.getElementById('pt-height').value) || 0;
       state.patient.asa = document.getElementById('pt-asa').value;
       state.patient.mallampati = document.getElementById('pt-mallampati').value;
@@ -8241,6 +8246,9 @@ let adminDetailsCloseTimer = null;
       const ignored = new Set(['index','minuteOffset','bpRed']);
       if (Object.entries(slot).some(([key, value]) => !ignored.has(key) && value !== null && value !== undefined && value !== '' && value !== false)) return true;
       if ((state.events || []).some(ev => Number(ev.slotIndex) === index || Number(ev.minuteOffset) === Number(slot.minuteOffset))) return true;
+      const atOrAfter = (date, time) => !!time && getMinuteOffsetForDateTime(date || getDateForTimeNearSlot(time, 0), time) >= Number(slot.minuteOffset);
+      if ((state.fluidsIn || []).some(f => atOrAfter(f.date, f.time))) return true;
+      if ((state.infusions || []).some(inf => atOrAfter(inf.startDate, inf.startTime) || atOrAfter(inf.endDate, inf.endTime))) return true;
       const dateTime = getSlotDateTimeParts(index);
       if ((state.bolusLogs || []).some(log => {
         const d = log.date || getDateForTimeNearSlot(log.time, 0);
@@ -8867,6 +8875,14 @@ let adminDetailsCloseTimer = null;
       const pi = parseFloat(document.getElementById('in-slot-pi').value);
       const peep = parseFloat(document.getElementById('in-slot-peep').value);
       const fio2 = parseFloat(document.getElementById('in-slot-fio2').value);
+
+      // Chỉ cảnh báo, vẫn lưu: giá trị cực đoan có thể là số đo thật.
+      const odd = ['in-sbp','in-dbp','in-map','in-hr','in-spo2','in-etco2','in-rso2','in-cvp','in-temperature','in-bis','in-slot-vt','in-slot-rr','in-slot-pi','in-slot-peep','in-slot-fio2']
+        .map(id => document.getElementById(id))
+        .filter(el => el.value !== '' && (Number(el.value) < Number(el.min) || Number(el.value) > Number(el.max)))
+        .map(el => `${el.closest('.vital-field')?.querySelector('label, span')?.textContent.trim() || el.id}: ${el.value}`);
+      if (sbp >= 0 && dbp >= 0 && dbp >= sbp) odd.push('HA tâm trương không thấp hơn tâm thu');
+      if (odd.length) showToast(`Vui lòng kiểm tra lại (đã lưu): ${odd.join('; ')}`, 'error');
 
       state.slots[idx] = {
         ...state.slots[idx],
@@ -11370,6 +11386,9 @@ let adminDetailsCloseTimer = null;
     function stopInfusion(id) {
       const inf = state.infusions.find(i => i.id === id);
       if (inf) {
+        if (getMinuteOffsetForDateTime(getSlotDateLabel(state.activeSlotIndex), getSlotTimeLabel(state.activeSlotIndex)) < getMinuteOffsetForDateTime(inf.startDate, inf.startTime)) {
+          showToast('Không thể dừng truyền trước giờ bắt đầu', 'error'); return;
+        }
         inf.active = false;
         inf.endTime = getSlotTimeLabel(state.activeSlotIndex);
         inf.endDate = getSlotDateLabel(state.activeSlotIndex);
@@ -11406,7 +11425,12 @@ let adminDetailsCloseTimer = null;
         return;
       }
 
-      inf.drug = newDrug;
+      if (!isActive) {
+const s = getMinuteOffsetForDateTime(newStartDate || inf.startDate, newStart || inf.startTime);
+const e = getMinuteOffsetForDateTime(newEndDate || inf.endDate || getSlotDateLabel(state.activeSlotIndex), newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex));
+if (e < s) { showToast('Giờ dừng không thể trước giờ bắt đầu', 'error'); return; }
+}
+inf.drug = newDrug;
       inf.rate = newRate;
       inf.total = null;
       if (newStart) {
@@ -13721,7 +13745,7 @@ body.light-mode #fullscreen-inputs-dropdown > summary {
 body.light-mode #fullscreen-inputs-dropdown .vital-field,
 body.light-mode #fullscreen-inputs-dropdown > div > .grid > div:has(#in-mac),
 body.light-mode #additional-vitals-fields > div {
-  background:linear-gradient(135deg,#eef6ff 0%,#effaf8 100%) !important;
+  background:linear-gradient(135deg,#c7dcff 0%,#f3f0ff 100%) !important;
   border:2px solid #fff !important;
   box-shadow:0 2px 8px rgba(51,65,85,.055),inset 0 1px 0 rgba(255,255,255,.88) !important;
 }
@@ -13938,34 +13962,34 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number inp
   box-shadow:none !important;text-shadow:none !important;
 }
 #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input::placeholder { color:#94a3b8 !important;opacity:1; }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range {
-  display:block;width:100%;height:22px;margin:4px 0 0;padding:0;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range {
+  display:block;width:100%;height:5px;margin:7px 0 1px;padding:0;
   border:0;border-radius:999px;appearance:none;-webkit-appearance:none;
   background:transparent;cursor:pointer;touch-action:pan-y;
   -webkit-tap-highlight-color:transparent;
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-runnable-track {
-  height:7px;border-radius:999px;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
+  height:5px;border-radius:999px;
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),#dbe3e9 var(--range-progress,0%),#dbe3e9 100%);
   box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-track {
-  height:7px;border-radius:999px;background:#dbe3e9;box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track {
+  height:5px;border-radius:999px;background:#dbe3e9;box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-progress {
-  height:7px;border-radius:999px;background:var(--range-accent,#159b89);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-progress {
+  height:5px;border-radius:999px;background:var(--range-accent,#159b89);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-thumb {
-  appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:-7.5px;
-  border-radius:50%;background:var(--range-accent,#159b89);border:4px solid #fff;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:17px;height:17px;margin-top:-6px;
+  border-radius:50%;background:var(--range-accent,#159b89);border:3px solid #fff;
   box-shadow:0 2px 8px rgba(15,23,42,.24),0 0 0 1px rgba(255,255,255,.65);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-thumb {
-  width:15px;height:15px;border-radius:50%;background:var(--range-accent,#159b89);
-  border:4px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.24);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-thumb {
+  width:12px;height:12px;border-radius:50%;background:var(--range-accent,#159b89);
+  border:3px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.24);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:focus-visible { outline:0; }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:focus-visible::-webkit-slider-thumb {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:focus-visible { outline:0; }
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:focus-visible::-webkit-slider-thumb {
   box-shadow:0 0 0 4px color-mix(in srgb,var(--range-accent,#159b89) 22%,transparent),0 2px 8px rgba(15,23,42,.24);
 }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
@@ -13979,13 +14003,13 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vit
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field > span { color:#cbd5e1 !important; }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input[type="number"] { color:#f8fafc !important; }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input::placeholder { color:#64748b !important; }
-body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-runnable-track {
+body:not(.light-mode) #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),#475569 var(--range-progress,0%),#475569 100%);
 }
-body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-track { background:#475569; }
+body:not(.light-mode) #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track { background:#475569; }
 @media (prefers-reduced-motion:no-preference) {
-  #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-thumb { transition:box-shadow .15s ease,transform .15s ease; }
-  #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:active::-webkit-slider-thumb { transform:scale(1.06); }
+  #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-thumb { transition:box-shadow .15s ease,transform .15s ease; }
+  #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:active::-webkit-slider-thumb { transform:scale(1.06); }
 }
 </style>
 
@@ -14023,15 +14047,15 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vit
 #active-slot-toolbar .clinical-vent-panel .vent-heading {
   color:#8a5a08 !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-webkit-slider-runnable-track {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),
     color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) var(--range-progress,0%),
     color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) 100%) !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-moz-range-track {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track {
   background:color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-moz-range-progress {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-progress {
   background:var(--range-accent,#159b89) !important;
 }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel {
@@ -15180,6 +15204,161 @@ html body:not(#_):not(#__) .vital-quick-select[open] > summary svg { transform:r
 
 <!-- Input Focus Sheet: chỉ áp dụng cho 7 trường được chỉ định trên phone/tablet -->
 
+<style id="copy-previous-button-color-sync">
+/* Hai nút "Chép mốc trước" dùng chung màu của nút Sinh hiệu. */
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"] {
+  background:linear-gradient(135deg,#047857,#0f766e) !important;
+  color:#fff !important;
+  border-color:transparent !important;
+}
+</style>
+<style id="vent-field-color-sync">
+/* Ô thông số máy thở dùng cùng nền và viền với ô sinh hiệu (chế độ sáng). */
+html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
+  background:linear-gradient(135deg,#c7dcff 0%,#f3f0ff 100%) !important;
+  border:2px solid #fff !important;
+  box-shadow:0 2px 8px rgba(51,65,85,.055),inset 0 1px 0 rgba(255,255,255,.88) !important;
+}
+</style>
+
+<style id="phone-module-tabs">
+@media screen and (max-width:767px), screen and (max-width:1023px) and (max-height:500px), screen and (orientation:portrait) and (max-width:1023px), screen and (orientation:portrait) and (pointer:coarse) and (max-width:1366px){
+  body[data-mtab="monitor"] #event-vent-card,
+  body[data-mtab="monitor"] #section-meds-fluids,
+  body[data-mtab="events"] #chart-workspace-card,
+  body[data-mtab="events"] #section-meds-fluids,
+  body[data-mtab="bolus"] #section-monitoring,
+  body[data-mtab="infusion"] #section-monitoring,
+  body[data-mtab="fluids"] #section-monitoring{display:none!important}
+  /* Thanh tab bên trong chỉ còn dùng cho Thuốc: Bolus và Tiến trình */
+  body[data-mtab="infusion"] #section-meds-fluids>div:first-child,
+  body[data-mtab="fluids"] #section-meds-fluids>div:first-child{display:none!important}
+  body[data-mtab="bolus"] #section-meds-fluids>div:first-child{grid-template-columns:1fr 1fr}
+  #tab-btn-infusion,#tab-btn-fluids{display:none!important}
+  #app-workspace>nav[data-module-nav]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important}
+  #app-workspace>nav[data-module-nav] button{min-width:0;min-height:52px;padding:4px 2px!important;justify-content:center}
+  #app-workspace>nav[data-module-nav] button span:last-child{white-space:nowrap}
+  nav[data-module-nav] button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-2px}
+  #main-workspace{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  #main-workspace>section{grid-column:1/-1!important}
+}
+@media screen and (min-width:768px) and (min-height:501px) and (orientation:landscape), screen and (min-width:1024px) and (pointer:fine), screen and (min-width:1367px){
+  [data-mnav="events"]{display:none!important}
+}
+</style>
+<script id="phone-module-tabs-js">
+(() => {
+  const nav = document.querySelector('nav.fixed.bottom-0');
+  if (!nav) return;
+  const phone = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px), (orientation: portrait) and (max-width: 1023px), (orientation: portrait) and (pointer: coarse) and (max-width: 1366px)');
+  const btns = [...nav.querySelectorAll('button')];
+  ['monitor','bolus','infusion','fluids'].forEach((k, i) => btns[i].dataset.mnav = k);
+  const ev = btns[0].cloneNode(true);
+  ev.dataset.mnav = 'events';
+  ev.querySelector('span:last-child').textContent = 'Sự kiện';
+  ev.querySelector('span').textContent = '⚑';
+  ev.removeAttribute('onclick');
+  btns[0].after(ev);
+  nav.dataset.moduleNav = '';
+
+  const oldJump = window.mobileJumpTo;
+  const oldSwitch = window.switchRightTab;
+  function mark(tab) {
+    document.body.dataset.mtab = tab;
+    nav.querySelectorAll('button').forEach(b => {
+      if (b.dataset.mnav === tab) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function show(tab) {
+    mark(tab);
+    if (['bolus','infusion','fluids'].includes(tab)) oldSwitch(tab);
+    window.scrollTo(0, 0);
+    // Vẽ lại biểu đồ sau khi khối được hiện trở lại
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+  window.mobileJumpTo = target => {
+    if (!phone.matches) return oldJump(target);
+    show(target === 'monitoring' ? 'monitor' : target);
+  };
+  window.switchRightTab = name => {
+    oldSwitch(name);
+    const cur = document.body.dataset.mtab;
+    if (['bolus','infusion','fluids'].includes(cur)) mark(name === 'medtimeline' ? 'bolus' : name);
+  };
+  ev.addEventListener('click', () => show('events'));
+  mark('monitor');
+  phone.addEventListener('change', () => show(document.body.dataset.mtab));
+})();
+</script>
+<style id="quick-action-events-style">
+#quick-events-box{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#quick-action-events button{min-height:48px}
+#chart-quick-actions #quick-events-box #quick-events-back{width:auto!important;min-width:max-content!important;max-width:none!important;height:auto!important;min-height:40px!important;padding:8px 14px!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;line-height:1.3!important}
+#quick-events-box h3{min-width:0;margin-right:8px}
+</style>
+<script id="quick-action-events-js">
+(() => {
+  const modal = document.getElementById('chart-quick-actions');
+  const main = modal.firstElementChild;
+  const box = document.createElement('div');
+  box.id = 'quick-events-box';
+  box.className = 'w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-2xl p-4 shadow-2xl';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Mốc sự kiện');
+  box.style.display = 'none';
+  box.innerHTML = '<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-white">Mốc sự kiện lúc <span id="quick-events-time" class="text-amber-300 font-mono"></span></h3><button type="button" id="quick-events-back" class="min-h-[40px] px-3 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Quay lại</button></div><div id="quick-action-events" class="grid grid-cols-2 gap-2"></div>';
+  modal.append(box);
+  const list = box.querySelector('#quick-action-events');
+  const openBtn = document.getElementById('quick-events-open');
+  // Nút sự kiện đang có trên giao diện: dùng làm mẫu màu
+  const originals = [...document.querySelectorAll('#event-vent-card button[onclick^="stampEvent("]')]
+    .map(el => { const m = el.getAttribute('onclick').match(/stampEvent\('([^']*)',\s*'([^']*)'/); return { el, label: m[1], icon: m[2] }; });
+
+  function paint(b, label, icon) {
+    const theme = getEventColorTheme({ label, icon });
+    const src = originals.find(o => o.label === label) || originals.find(o => getEventColorTheme(o) === theme);
+    const base = 'rounded-xl border px-2 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 ';
+    if (!src) { b.className = base + theme.chipClass; return; }
+    b.className = src.el.className.replace(/\b\S*col-span-\S+/g, '');
+    const css = getComputedStyle(src.el);
+    ['background-color', 'background-image', 'border-color', 'color'].forEach(k => b.style.setProperty(k, css.getPropertyValue(k), 'important'));
+  }
+  function add(label, icon, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    paint(b, label, icon);
+    if (icon) b.innerHTML = renderEventIcon(icon, label);
+    b.append(label);
+    b.addEventListener('click', onClick);
+    list.append(b);
+  }
+  function render() {
+    list.textContent = '';
+    const all = new Map(originals.map(o => [o.label, o.icon]));
+    PRESET_OTHER_EVENTS.forEach(e => { if (!all.has(e.label)) all.set(e.label, e.icon); });
+    all.forEach((icon, label) => add(label, icon, () => { closeChartQuickActions(); stampEvent(label, icon); }));
+    add('Sự kiện khác…', '', async () => {
+      closeChartQuickActions(false);
+      if (isChartFullscreenActive()) await toggleChartFullscreen();
+      openCustomEventModal();
+    });
+  }
+  function view(events) {
+    main.style.display = events ? 'none' : '';
+    box.style.display = events ? '' : 'none';
+  }
+  openBtn.addEventListener('click', () => {
+    render();
+    box.querySelector('#quick-events-time').textContent = document.getElementById('quick-action-time').textContent;
+    view(true);
+    box.querySelector('#quick-events-back').focus();
+  });
+  box.querySelector('#quick-events-back').addEventListener('click', () => { view(false); openBtn.focus(); });
+  const open = window.openChartQuickActions;
+  window.openChartQuickActions = slot => { view(false); open(slot); };
+})();
+</script>
 </body>
 </html>
 
