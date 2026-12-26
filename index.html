@@ -15271,8 +15271,13 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
     });
   }
   function show(tab) {
+    const changed = document.body.dataset.mtab !== tab;
     mark(tab);
     if (['bolus','infusion','fluids'].includes(tab)) oldSwitch(tab);
+    if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const page = document.getElementById(tab === 'monitor' || tab === 'events' ? 'section-monitoring' : 'section-meds-fluids');
+      page?.animate?.([{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
+    }
     window.scrollTo(0, 0);
     // Vẽ lại biểu đồ sau khi khối được hiện trở lại
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
@@ -15357,6 +15362,25 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   box.querySelector('#quick-events-back').addEventListener('click', () => { view(false); openBtn.focus(); });
   const open = window.openChartQuickActions;
   window.openChartQuickActions = slot => { view(false); open(slot); };
+})();
+</script>
+<script id="tab-transition-js">
+(() => {
+  const order = ['monitor','events','bolus','infusion','fluids'];
+  const target = { monitor:'chart-workspace-card', events:'event-vent-card', bolus:'section-meds-fluids', infusion:'section-meds-fluids', fluids:'section-meds-fluids' };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let running;
+  new MutationObserver(records => {
+    const from = records[0].oldValue, to = document.body.dataset.mtab;
+    const el = document.getElementById(target[to]);
+    if (!from || from === to || !el || !el.animate || reduce.matches) return;
+    const x = order.indexOf(to) > order.indexOf(from) ? 14 : -14;
+    running?.cancel();
+    running = el.animate(
+      [{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+      { duration: 180, easing: 'ease-out' }
+    );
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-mtab'], attributeOldValue: true });
 })();
 </script>
 </body>
