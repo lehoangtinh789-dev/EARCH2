@@ -15279,8 +15279,19 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
       page?.animate?.([{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}], {duration:220, easing:'ease-out'});
     }
     window.scrollTo(0, 0);
-    // Vẽ lại biểu đồ sau khi khối được hiện trở lại
-    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    // Chỉ vẽ lại biểu đồ khi quay về tab Theo dõi, tránh tính toán thừa ở các tab khác
+    if (tab === 'monitor') requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const med = ['bolus','infusion','fluids'].includes(tab);
+      // Ba tab thuốc/dịch: chỉ làm mờ dần phần nội dung, không dịch chuyển cả khối lớn
+      const page = med
+        ? document.querySelector('#section-meds-fluids [id^="tab-panel-"]:not(.hidden)')
+        : document.getElementById('section-monitoring');
+      page?.animate?.(
+        med ? [{opacity:0}, {opacity:1}]
+            : [{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}],
+        {duration: med ? 160 : 220, easing:'ease-out'});
+    }
   }
   window.mobileJumpTo = target => {
     if (!phone.matches) return oldJump(target);
