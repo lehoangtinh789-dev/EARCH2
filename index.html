@@ -15399,6 +15399,16 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   #app-workspace #active-slot-step-controls button{width:45px!important;min-width:0!important;padding-left:0!important;padding-right:0!important;font-size:12px!important;line-height:1.2!important;white-space:normal!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important}
 }
 </style>
+<style id="phone-infusion-datetime">
+@media screen and (max-width:767px), screen and (max-height:500px) and (max-width:1023px){
+  #app-workspace div.grid:has(> div > div > input[id^="edit-inf-start-date-"]){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 58px!important;column-gap:4px!important}
+  #app-workspace select[id^="edit-inf-active-"]{min-width:0!important;width:100%!important;padding:3px 0!important;font-size:9px!important;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+  #app-workspace div.grid:has(> input[id^="edit-inf-start-date-"]),
+  #app-workspace div.grid:has(> input[id^="edit-inf-end-date-"]){grid-template-columns:minmax(0,57fr) minmax(0,43fr)!important;gap:2px!important}
+  #app-workspace input[id^="edit-inf-start-date-"],#app-workspace input[id^="edit-inf-end-date-"]{min-width:0!important;width:100%!important;padding:3px 0!important;font-size:8px!important;text-align:center}
+  #app-workspace input[id^="edit-inf-start-"][type="time"],#app-workspace input[id^="edit-inf-end-"][type="time"]{min-width:0!important;width:100%!important;padding:3px 0!important;font-size:13px!important;font-weight:700;text-align:center}
+}
+</style>
 </body>
 </html>
 
