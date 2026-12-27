@@ -3893,7 +3893,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               </button>
             </div>
             <!-- Chú giải ký hiệu chuẩn gây mê -->
-            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+            <div data-legend="vitals" class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
               <span class="inline-flex items-center gap-1 text-rose-400">
                 <svg aria-hidden="true" width="22" height="12" viewBox="0 0 22 12" style="display:inline-block;flex:none;vertical-align:middle">
                   <path d="M1 2 L5 6 L1 10 M5 6 H17 M21 2 L17 6 L21 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -3906,7 +3906,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 <span>NIBP</span>
               </span>
               <span class="flex items-center gap-1 text-rose-400">~ HATB</span>
-              <span class="flex items-center gap-1 text-emerald-400"><strong class="text-sm">●</strong> Mạch (HR)</span>
+              <span class="flex items-center gap-1 text-emerald-400"><strong class="text-sm">●</strong> Mạch</span>
               <span class="flex items-center gap-1 text-cyan-400"><strong>■</strong> SpO₂</span>
               <span class="flex items-center gap-1 text-purple-400"><strong>×</strong> EtCO₂</span>
             </div>
@@ -15382,6 +15382,21 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   }).observe(document.body, { attributes: true, attributeFilter: ['data-mtab'], attributeOldValue: true });
 })();
 </script>
+<style id="phone-portrait-legend-time">
+@media screen and (max-width:767px) and (orientation:portrait){
+  #app-workspace [data-legend="vitals"]{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;column-gap:4px!important;width:100%!important;font-size:11px!important}
+  #app-workspace [data-legend="vitals"] span{white-space:nowrap;column-gap:2px!important;margin-left:0;margin-right:0}
+  #app-workspace [data-legend="vitals"] svg{margin-left:0!important}
+  #app-workspace #active-slot-navigation{flex-wrap:nowrap!important;gap:3px!important}
+  #app-workspace #active-slot-navigation>div:first-child{display:flex!important;flex:1 1 auto;min-width:0;gap:3px!important}
+  #app-workspace #active-slot-navigation #active-slot-label{width:56px!important;min-width:0!important;flex:0 0 56px!important;padding-left:2px!important;padding-right:2px!important;font-size:10px!important}
+  #app-workspace #active-slot-navigation #active-slot-date{width:auto!important;min-width:0!important;max-width:none!important;flex:1 1 0!important;padding-left:2px!important;padding-right:2px!important;font-size:13px!important}
+  #app-workspace #active-slot-navigation>button{flex:0 0 24px!important;width:24px!important;min-width:0!important;padding-left:0!important;padding-right:0!important;font-size:13px!important}
+  #app-workspace #active-slot-step-controls{display:inline-flex!important;align-items:stretch;flex:0 0 auto!important}
+  #app-workspace #active-slot-step-controls #time-step-select{width:46px!important;min-width:0!important;padding-left:3px!important;padding-right:0!important;font-size:12px!important}
+  #app-workspace #active-slot-step-controls button{width:45px!important;min-width:0!important;padding-left:0!important;padding-right:0!important;font-size:12px!important;line-height:1.2!important;white-space:normal!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important}
+}
+</style>
 </body>
 </html>
 
