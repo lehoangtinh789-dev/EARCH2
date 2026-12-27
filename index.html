@@ -15409,6 +15409,48 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   #app-workspace input[id^="edit-inf-start-"][type="time"],#app-workspace input[id^="edit-inf-end-"][type="time"]{min-width:0!important;width:100%!important;padding:3px 0!important;font-size:13px!important;font-weight:700;text-align:center}
 }
 </style>
+<style id="phone-vitals-and-event-modal">
+#custom-event-modal{z-index:1000!important}
+@media screen and (max-width:767px) and (orientation:portrait){
+  #app-workspace #additional-vitals-fields>div{min-width:0!important;padding-left:2px!important;padding-right:2px!important}
+  #app-workspace #additional-vitals-fields label{font-size:var(--vl-size,10px)!important;line-height:var(--vl-line,14px)!important;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;padding:0!important;margin-left:0!important;margin-right:0!important;text-align:var(--vl-align,center)!important}
+  #app-workspace #additional-vitals-fields input[type="number"]{font-size:var(--vi-size,17px)!important;line-height:var(--vi-line,1.25)!important;height:var(--vi-height,28px)!important;min-width:0!important;padding:0!important}
+  #custom-event-modal{padding:calc(12px + env(safe-area-inset-top,0px)) 10px calc(12px + env(safe-area-inset-bottom,0px))!important}
+  #custom-event-modal>div{max-height:100%;overflow-y:auto}
+  #custom-event-modal .custom-event-time-row{grid-template-columns:minmax(0,1fr) 72px 128px!important;gap:5px!important}
+  #custom-event-modal .custom-event-time-row label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #custom-event-modal #custom-event-time,#custom-event-modal #custom-event-date{-webkit-appearance:none;appearance:none;display:block;width:100%!important;max-width:100%!important;min-width:0!important;height:38px;box-sizing:border-box;padding:0 2px!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-align:center}
+  #custom-event-modal input::-webkit-date-and-time-value{margin:0;text-align:center;white-space:nowrap}
+}
+</style>
+<script id="phone-vitals-sync">
+(() => {
+  // Lấy đúng cỡ chữ của ô sinh hiệu (Mạch) áp cho các ô chỉ số bổ sung
+  const box = document.getElementById('additional-vitals-fields');
+  const input = document.getElementById('in-hr');
+  const label = input?.closest('.vital-field')?.querySelector('label');
+  if (!box || !label) return;
+  function sync() {
+    const l = getComputedStyle(label), i = getComputedStyle(input);
+    const set = (k, v) => box.style.setProperty(k, v);
+    set('--vl-size', l.fontSize); set('--vl-line', l.lineHeight); set('--vl-align', l.textAlign);
+    set('--vi-size', i.fontSize); set('--vi-line', i.lineHeight);
+    if (input.offsetHeight) set('--vi-height', input.offsetHeight + 'px');
+    // Mũi tên đặt cùng vị trí như ở ô Mạch
+    const ref = input.parentElement.querySelector('.vital-quick-select');
+    const arrow = box.querySelector('.vital-quick-select');
+    if (!ref || !arrow || !input.offsetHeight) return;
+    const phone = window.matchMedia('(max-width:767px) and (orientation:portrait)').matches;
+    const d = getComputedStyle(ref);
+    const pos = { left: d.left, right: 'auto', top: d.top, bottom: 'auto', transform: d.transform };
+    Object.entries(pos).forEach(([k, v]) => phone ? arrow.style.setProperty(k, v, 'important') : arrow.style.removeProperty(k));
+  }
+  window.addEventListener('load', sync);
+  window.addEventListener('resize', sync);
+  document.addEventListener('click', () => requestAnimationFrame(sync));
+  sync();
+})();
+</script>
 </body>
 </html>
 
