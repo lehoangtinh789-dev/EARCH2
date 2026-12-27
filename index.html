@@ -15442,7 +15442,7 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
     if (!ref || !arrow || !input.offsetHeight) return;
     const phone = window.matchMedia('(max-width:767px) and (orientation:portrait)').matches;
     const d = getComputedStyle(ref);
-    const pos = { left: d.left, right: 'auto', top: d.top, bottom: 'auto', transform: d.transform };
+    const pos = { top: d.top, bottom: 'auto', transform: d.transform };
     Object.entries(pos).forEach(([k, v]) => phone ? arrow.style.setProperty(k, v, 'important') : arrow.style.removeProperty(k));
   }
   window.addEventListener('load', sync);
@@ -15451,6 +15451,9 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   sync();
 })();
 </script>
+<style id="quick-select-right">
+html body:not(#_):not(#__):not(#___) .vital-quick-select{left:auto!important;right:2px!important}
+</style>
 </body>
 </html>
 
