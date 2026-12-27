@@ -4486,11 +4486,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2 text-[10px] text-slate-500">
-        <span class="med-legend-pill" style="--m3a:#fde047;--m3b:#facc15;--m3on:#1f1700">Thuốc mê</span>
-        <span class="med-legend-pill" style="--m3a:#0369a1;--m3b:#1d4ed8;--m3on:#ffffff">Opioid</span>
-        <span class="med-legend-pill" style="--m3a:#e11d48;--m3b:#be123c;--m3on:#ffffff">Giãn cơ</span>
-        <span class="med-legend-pill" style="--m3a:#e2e8f0;--m3b:#cbd5e1;--m3on:#111827">Thuốc khác</span>
-        <span class="inline-flex items-center gap-1"><i class="med-legend-bar"></i> Truyền liên tục</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#facc15;background:linear-gradient(135deg,#fde047,#facc15);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Thuốc mê</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#1d4ed8;background:linear-gradient(135deg,#0369a1,#1d4ed8);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Opioid</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#be123c;background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Giãn cơ</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#cbd5e1;background:linear-gradient(135deg,#e2e8f0,#cbd5e1);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Thuốc khác</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-bar" style="background:linear-gradient(135deg,#0f766e,#115e59);border-color:#115e59;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i> Truyền liên tục</span>
       </div>
       <div id="medication-timeline-empty" class="hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-6 text-center text-xs text-slate-500">
         Chưa có thuốc được ghi nhận. Dữ liệu sẽ tự xuất hiện tại đây khi ghi Bolus hoặc khởi chạy truyền liên tục.
@@ -11161,7 +11161,7 @@ let adminDetailsCloseTimer = null;
           return `<div class="med-timeline-infusion" style="left:${left}%;width:${width}%;${group.style}" title="${escapeHtmlAttr(group.name)} · ${fmtTime(a)}–${inf.endTime ? fmtTime(b) : 'Đang truyền'}"><span class="med-timeline-infusion-label">${label}</span>${inf.active ? '<span class="med-timeline-status">LIVE</span>' : ''}</div>`;
         }).join('');
         return `<div class="med-timeline-row">
-          <div class="med-timeline-drug" ${group.style ? `style="${group.style}"` : ''}><i class="med-timeline-swatch" style="${group.style}"></i><span>${escapeHtmlAttr(group.name)}</span></div>
+          <div class="med-timeline-drug"><i class="med-timeline-swatch" style="${group.style}"></i><span>${escapeHtmlAttr(group.name)}</span></div>
           <div class="med-timeline-track">${bars}${markers}</div>
         </div>`;
       }).join('');
@@ -15519,25 +15519,12 @@ html body:not(#_):not(#__):not(#___) .vital-quick-select{left:auto!important;rig
 </script>
 
 <style id="medtimeline-drug-labels-and-tab-fx">
-/* Med timeline: cùng màu, dạng và hiệu ứng với nhãn thuốc */
-html body #tab-panel-medtimeline .med-timeline-drug span:last-child,
-html body #tab-panel-medtimeline .med-timeline-bolus-dot,
-html body #tab-panel-medtimeline .med-timeline-track .med-timeline-infusion{
-  background:linear-gradient(135deg,var(--m3a),var(--m3b))!important;border-color:transparent!important;
-  transition:transform .15s ease,filter .15s ease,border-radius .15s ease;
-}
-html body #tab-panel-medtimeline .med-timeline-drug span:last-child{color:var(--m3on)!important;border-radius:20px;padding:5px 10px;box-shadow:0 3px 8px rgba(15,23,42,.18)}
-html body #tab-panel-medtimeline .med-timeline-swatch{display:none}
-html body #tab-panel-medtimeline .med-timeline-infusion{border-radius:999px;box-shadow:0 2px 6px rgba(15,23,42,.18)}
-html body #tab-panel-medtimeline .med-timeline-infusion .med-timeline-infusion-label{color:var(--m3on)!important;font-weight:800;padding-left:8px}
-html body #tab-panel-medtimeline .med-timeline-infusion .med-timeline-status{color:var(--m3on)}
-@media (hover:hover){
-  #tab-panel-medtimeline :is(.med-timeline-drug span:last-child,.med-timeline-bolus-dot,.med-timeline-infusion):hover{filter:brightness(1.08)}
-}
-html body #tab-panel-medtimeline :is(.med-timeline-drug span:last-child,.med-timeline-infusion):active{transform:scale(.96);border-radius:8px}
-#tab-panel-medtimeline :is(.med-timeline-drug span,.med-timeline-bolus-dot,.med-timeline-infusion,.med-legend-dot),.med-legend-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-
-.med-legend-pill{display:inline-block;padding:3px 10px;border-radius:20px;background:linear-gradient(135deg,var(--m3a),var(--m3b));color:var(--m3on);font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Med timeline: chỉ đổi màu các phần có màu, theo nhãn thuốc */
+html body #tab-panel-medtimeline :is(.med-timeline-swatch,.med-timeline-bolus-dot){background:linear-gradient(135deg,var(--m3a),var(--m3b))!important;border-color:var(--m3b)!important}
+html body #tab-panel-medtimeline .med-timeline-swatch{box-shadow:0 0 0 1px rgba(100,116,139,.35)}
+html body #tab-panel-medtimeline .med-timeline-track .med-timeline-infusion{background:linear-gradient(135deg,var(--m3a),var(--m3b))!important}
+html body #tab-panel-medtimeline .med-timeline-infusion :is(.med-timeline-infusion-label,.med-timeline-status){color:var(--m3on)!important}
+#tab-panel-medtimeline :is(.med-timeline-swatch,.med-timeline-bolus-dot,.med-timeline-infusion),.med-legend-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 /* Tab trên phone, tablet: cùng hiệu ứng với nút thuốc */
 @media screen and (max-width:1023px), screen and (pointer:coarse){
@@ -15548,7 +15535,7 @@ html body #tab-panel-medtimeline :is(.med-timeline-drug span:last-child,.med-tim
   html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button):hover{filter:brightness(1.08)}
 }
 @media (prefers-reduced-motion:reduce){
-  html body :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button,#tab-panel-medtimeline *){transition:none!important}
+  html body :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button){transition:none!important}
 }
 </style>
 <script>
