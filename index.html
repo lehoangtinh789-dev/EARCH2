@@ -4486,11 +4486,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2 text-[10px] text-slate-500">
-        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#facc15;background:linear-gradient(135deg,#fde047,#facc15);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Thuốc mê</span>
-        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#1d4ed8;background:linear-gradient(135deg,#0369a1,#1d4ed8);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Opioid</span>
-        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#be123c;background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Giãn cơ</span>
-        <span class="inline-flex items-center gap-1"><i class="med-legend-dot" style="--med-color:#cbd5e1;background:linear-gradient(135deg,#e2e8f0,#cbd5e1);box-shadow:0 0 0 1px rgba(100,116,139,.45)"></i> Thuốc khác</span>
-        <span class="inline-flex items-center gap-1"><i class="med-legend-bar" style="background:linear-gradient(135deg,#0f766e,#115e59);border-color:#115e59;-webkit-print-color-adjust:exact;print-color-adjust:exact"></i> Truyền liên tục</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot med-c-yellow"></i> Thuốc mê</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot med-c-sky"></i> Opioid</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot med-c-rose"></i> Giãn cơ</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-dot med-c-purple"></i> Thuốc khác</span>
+        <span class="inline-flex items-center gap-1"><i class="med-legend-bar"></i> Truyền liên tục</span>
       </div>
       <div id="medication-timeline-empty" class="hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-6 text-center text-xs text-slate-500">
         Chưa có thuốc được ghi nhận. Dữ liệu sẽ tự xuất hiện tại đây khi ghi Bolus hoặc khởi chạy truyền liên tục.
@@ -11038,44 +11038,34 @@ let adminDetailsCloseTimer = null;
     }
 
 
+    // Trả về mã màu trùng với màu nhãn thuốc trong danh mục (class med-c-*).
     function medicationTimelineColor(name) {
-      const n = String(name || '').toLowerCase();
-      if (/propofol|ketamine|etomidate|thiopental|sevo|desflurane|isoflurane/.test(n)) return '#d6ad3e';
-      if (/fentanyl|remifentanil|sufentanil|morphine|alfentanil/.test(n)) return '#4d91c7';
-      if (/rocuronium|vecuronium|atracurium|cisatracurium|succinylcholine/.test(n)) return '#d66e73';
-      if (/ephedrine|atropine|adrenaline|epinephrine|noradrenaline|norepinephrine|phenylephrine/.test(n)) return '#9871c7';
-      return '#159b89';
+      const norm = v => String(v || '').trim().toLowerCase();
+      const n = norm(name);
+      const base = n.replace(/\s+(tci|truyền)$/, '');
+      const catalog = [...getAllBolusDrugs(), ...getAllInfusionDrugs()];
+      const labelKey = d => {
+        const m = String(d.colorClass || '').match(/bg-(yellow|sky|rose|purple|emerald|orange|teal|slate)-(\d+)/);
+        if (m) return m[1] === 'slate' ? (m[2] === '700' ? 'white' : 'gray') : m[1];
+        const g = String(d.group || '');
+        const found = [['Vàng','yellow'],['Xanh dương','sky'],['Đỏ','rose'],['Tím','purple'],['Cam','orange'],['Xanh lá','emerald'],['Ngọc','teal'],['Xám','gray']].find(x => g.includes(x[0]));
+        return found ? found[1] : '';
+      };
+      for (const target of [n, base]) {
+        for (const d of catalog) {
+          if ((norm(d.name) === target || norm(d.id) === target) && labelKey(d)) return labelKey(d);
+        }
+      }
+      if (/propofol|ketamine|etomidate|thiopental|sevo|desflurane|isoflurane/.test(n)) return 'yellow';
+      if (/fentanyl|morphine/.test(n)) return 'sky';
+      if (/curonium|curium|succinylcholine/.test(n)) return 'rose';
+      if (/ephedrine|adrenaline|epinephrine|phrine|dobutamine|dopamine/.test(n)) return 'purple';
+      if (/midazolam|dexmedetomidine/.test(n)) return 'orange';
+      if (/atropine/.test(n)) return 'emerald';
+      return 'white';
     }
 
 /* AC · MEDICATION TIMELINE AND SUMMARIES */
-
-    // Cùng bảng màu với nhãn thuốc trong #drug-grid: [màu đầu, màu cuối, màu chữ]
-    function medicationTimelineStyle(name) {
-      const palette = {
-        'yellow-400':['#fde047','#facc15','#1f1700'], 'sky-400':['#0369a1','#1d4ed8','#ffffff'],
-        'rose-500':['#e11d48','#be123c','#ffffff'], 'purple-400':['#d8b4fe','#c084fc','#24093f'],
-        'emerald-400':['#047857','#065f46','#ffffff'], 'orange-400':['#fdba74','#fb923c','#2c1000'],
-        'teal-400':['#0f766e','#115e59','#ffffff'], 'slate-400':['#e2e8f0','#cbd5e1','#111827'],
-        'slate-600':['#e2e8f0','#cbd5e1','#111827'], 'slate-700':['#f8fafc','#e2e8f0','#111827']
-      };
-      const norm = v => String(v || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
-      const n = norm(name);
-      const catalog = [...getAllBolusDrugs(), ...getAllInfusionDrugs()].filter(d => d.colorClass && norm(d.name));
-      const match = catalog.find(d => norm(d.name) === n)
-        || catalog.filter(d => (' ' + n + ' ').includes(' ' + norm(d.name).split(' ')[0] + ' '))[0];
-      let key = match && (match.colorClass.match(/bg-([a-z]+-\d+)/) || [])[1];
-      if (!palette[key]) {
-        key = /propofol|ketamine|etomidate|thiopental|sevo|desflurane|isoflurane/.test(n) ? 'yellow-400'
-          : /fentanyl|fentanil|morphine/.test(n) ? 'sky-400'
-          : /curonium|curium|succinylcholine/.test(n) ? 'rose-500'
-          : /ephedrine|adrenaline|epinephrine|phenylephrine|dopamine|dobutamine/.test(n) ? 'purple-400'
-          : /atropine|glycopyrrolate/.test(n) ? 'emerald-400'
-          : /midazolam|diazepam/.test(n) ? 'orange-400'
-          : /sugammadex|neostigmine/.test(n) ? 'teal-400' : 'slate-400';
-      }
-      const [a, b, on] = palette[key];
-      return `--med-color:${b};--m3a:${a};--m3b:${b};--m3on:${on}`;
-    }
 
     function renderMedicationTimeline() {
       const content = document.getElementById('medication-timeline-content');
@@ -11117,12 +11107,12 @@ let adminDetailsCloseTimer = null;
       const groups = new Map();
       bolus.forEach(log => {
         const key = `med:${String(log.name || log.drugId || 'Thuốc').trim().toLowerCase()}`;
-        if (!groups.has(key)) groups.set(key,{name:log.name || 'Thuốc',style:medicationTimelineStyle(log.name),bolus:[],infusions:[]});
+        if (!groups.has(key)) groups.set(key,{name:log.name || 'Thuốc',color:medicationTimelineColor(log.name),bolus:[],infusions:[]});
         groups.get(key).bolus.push(log);
       });
       infusions.forEach(inf => {
         const key = `med:${String(inf.drug || 'Truyền thuốc').trim().toLowerCase()}`;
-        if (!groups.has(key)) groups.set(key,{name:inf.drug || 'Truyền thuốc',style:medicationTimelineStyle(inf.drug),bolus:[],infusions:[]});
+        if (!groups.has(key)) groups.set(key,{name:inf.drug || 'Truyền thuốc',color:medicationTimelineColor(inf.drug),bolus:[],infusions:[]});
         groups.get(key).infusions.push(inf);
       });
 
@@ -11149,7 +11139,7 @@ let adminDetailsCloseTimer = null;
           const displayTotal = item.count > 1 ? String(totalDose) : String(item.raw[0] ?? '');
           const amount = `${escapeHtmlAttr(displayTotal)} ${escapeHtmlAttr(item.unit)}`.trim();
           const detail = item.count > 1 ? ` · Tổng ${amount} (${item.count} liều)` : amount;
-          return `<div class="med-timeline-bolus" style="left:${x}%;${group.style}" title="${escapeHtmlAttr(group.name)}${detail} · ${fmtTime(item.time)}">
+          return `<div class="med-timeline-bolus med-c-${group.color}" style="left:${x}%;" title="${escapeHtmlAttr(group.name)}${detail} · ${fmtTime(item.time)}">
             <span class="med-timeline-bolus-dot"></span><span class="med-timeline-bolus-label">${amount}<span class="med-timeline-bolus-time">${fmtTime(item.time)}</span></span>
           </div>`;
         }).join('');
@@ -11158,10 +11148,10 @@ let adminDetailsCloseTimer = null;
           const b = inf.endTime ? getMedicationRecordTimestamp(inf,'endTime','endDate') : end;
           const left = pct(a), width = Math.max(1.2, pct(Math.max(a,b))-left);
           const label = `${escapeHtmlAttr(String(inf.rate ?? ''))} · ${escapeHtmlAttr(String(inf.drug || ''))}`;
-          return `<div class="med-timeline-infusion" style="left:${left}%;width:${width}%;${group.style}" title="${escapeHtmlAttr(group.name)} · ${fmtTime(a)}–${inf.endTime ? fmtTime(b) : 'Đang truyền'}"><span class="med-timeline-infusion-label">${label}</span>${inf.active ? '<span class="med-timeline-status">LIVE</span>' : ''}</div>`;
+          return `<div class="med-timeline-infusion med-c-${group.color}" style="left:${left}%;width:${width}%;" title="${escapeHtmlAttr(group.name)} · ${fmtTime(a)}–${inf.endTime ? fmtTime(b) : 'Đang truyền'}"><span class="med-timeline-infusion-label">${label}</span>${inf.active ? '<span class="med-timeline-status">LIVE</span>' : ''}</div>`;
         }).join('');
         return `<div class="med-timeline-row">
-          <div class="med-timeline-drug"><i class="med-timeline-swatch" style="${group.style}"></i><span>${escapeHtmlAttr(group.name)}</span></div>
+          <div class="med-timeline-drug"><i class="med-timeline-swatch med-c-${group.color}"></i><span>${escapeHtmlAttr(group.name)}</span></div>
           <div class="med-timeline-track">${bars}${markers}</div>
         </div>`;
       }).join('');
@@ -15517,31 +15507,6 @@ html body:not(#_):not(#__):not(#___) .vital-quick-select{left:auto!important;rig
   sync();
 })();
 </script>
-
-<style id="medtimeline-drug-labels-and-tab-fx">
-/* Med timeline: chỉ đổi màu các phần có màu, theo nhãn thuốc */
-html body #tab-panel-medtimeline :is(.med-timeline-swatch,.med-timeline-bolus-dot){background:linear-gradient(135deg,var(--m3a),var(--m3b))!important;border-color:var(--m3b)!important}
-html body #tab-panel-medtimeline .med-timeline-swatch{box-shadow:0 0 0 1px rgba(100,116,139,.35)}
-html body #tab-panel-medtimeline .med-timeline-track .med-timeline-infusion{background:linear-gradient(135deg,var(--m3a),var(--m3b))!important}
-html body #tab-panel-medtimeline .med-timeline-infusion :is(.med-timeline-infusion-label,.med-timeline-status){color:var(--m3on)!important}
-#tab-panel-medtimeline :is(.med-timeline-swatch,.med-timeline-bolus-dot,.med-timeline-infusion),.med-legend-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-
-/* Tab trên phone, tablet: cùng hiệu ứng với nút thuốc */
-@media screen and (max-width:1023px), screen and (pointer:coarse){
-  html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button){transition:transform .15s ease,filter .15s ease,border-radius .15s ease;-webkit-tap-highlight-color:transparent}
-  html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button):active{transform:scale(.96);border-radius:8px!important}
-}
-@media screen and (hover:hover) and (max-width:1366px){
-  html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button):hover{filter:brightness(1.08)}
-}
-@media (prefers-reduced-motion:reduce){
-  html body :is(nav[data-module-nav] button,#section-meds-fluids>.grid.grid-cols-4>button){transition:none!important}
-}
-</style>
-<script>
-/* iOS Safari chỉ áp dụng :active khi trang có lắng nghe touchstart */
-document.addEventListener('touchstart', () => {}, { passive: true });
-</script>
 </body>
 </html>
 
@@ -16026,4 +15991,19 @@ html body:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7
 html body:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13) button[onclick="closePrintPreview()"]{background:linear-gradient(135deg,#6d28d9,#5b21b6)!important;color:#fff!important;border-color:transparent!important}
 html body:not(#y0):not(#y1):not(#y2):not(#y3):not(#y4):not(#y5):not(#y6):not(#y7):not(#y8):not(#y9):not(#y10):not(#y11):not(#y12):not(#y13) button[onclick="closePrintPreview()"] *{color:#fff!important;background:transparent!important}
 }
+/* Med timeline: chỉ báo màu giống nhãn thuốc, không viền. */
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-yellow { --med-bg:linear-gradient(135deg,#fde047,#facc15); --med-on:#1f1700; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-sky { --med-bg:linear-gradient(135deg,#0369a1,#1d4ed8); --med-on:#fff; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-rose { --med-bg:linear-gradient(135deg,#e11d48,#be123c); --med-on:#fff; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-purple { --med-bg:linear-gradient(135deg,#d8b4fe,#c084fc); --med-on:#24093f; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-emerald { --med-bg:linear-gradient(135deg,#047857,#065f46); --med-on:#fff; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-orange { --med-bg:linear-gradient(135deg,#fdba74,#fb923c); --med-on:#2c1000; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-teal { --med-bg:linear-gradient(135deg,#0f766e,#115e59); --med-on:#fff; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-gray { --med-bg:linear-gradient(135deg,#e2e8f0,#cbd5e1); --med-on:#111827; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-c-white { --med-bg:linear-gradient(135deg,#f8fafc,#e2e8f0); --med-on:#111827; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline :is(.med-timeline-swatch,.med-legend-dot,.med-timeline-infusion,.med-legend-bar), html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-timeline-bolus-dot { border:0 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline :is(.med-timeline-swatch,.med-legend-dot,.med-timeline-infusion), html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-timeline-bolus-dot { background:var(--med-bg) !important; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-legend-bar { background:#b8d8d1 !important; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-timeline-bolus-dot { box-shadow:0 1px 3px #0004 !important; }
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f) #tab-panel-medtimeline .med-timeline-infusion :is(.med-timeline-infusion-label,.med-timeline-status) { color:var(--med-on) !important; }
 </style>
