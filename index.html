@@ -15464,6 +15464,31 @@ html body:not(#_):not(#__):not(#___) .vital-quick-select{left:auto!important;rig
   #app-workspace #active-slot-quick-controls .quick-clone-btn{flex:0 1 auto!important;margin-left:auto;min-width:0!important;padding-left:8px!important;padding-right:8px!important;font-size:11px!important}
 }
 </style>
+<style id="vitals-title-spacing">
+#app-workspace #active-slot-quick-controls{justify-content:space-between!important}
+#app-workspace #active-slot-quick-controls .quick-clone-btn{flex:0 1 auto!important;margin-left:0!important}
+</style>
+<script id="heading-size-sync">
+(() => {
+  // Lấy cỡ chữ của tiêu đề mẫu để áp cho tiêu đề cần đồng bộ
+  const pairs = [
+    ['#active-slot-quick-controls .vitals-row-title', '.clinical-vent-panel .vent-heading'],
+    ['#fullscreen-inputs-dropdown > summary > span', '#airway-notes-dropdown > summary > span > span']
+  ];
+  function sync() {
+    pairs.forEach(([to, from]) => {
+      const t = document.querySelector(to), f = document.querySelector(from);
+      if (!t || !f) return;
+      const c = getComputedStyle(f);
+      t.style.setProperty('font-size', c.fontSize, 'important');
+      t.style.setProperty('font-weight', c.fontWeight, 'important');
+    });
+  }
+  window.addEventListener('load', sync);
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
 </body>
 </html>
 
