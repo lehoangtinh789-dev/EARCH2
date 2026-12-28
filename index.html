@@ -10243,6 +10243,10 @@ let adminDetailsCloseTimer = null;
       selectSlot(idx);
       // selectSlot tự cập nhật Inspector nếu đang mở; render bổ sung chỉ cần cho lần mở đầu.
       if(!wasOpen){
+        // Mỗi lần mở mới, Inspector mặc định ở dạng thu gọn.
+        panel.classList.add('ci-collapsed');
+        const head=panel.querySelector('.ci-head');
+        head.setAttribute('aria-expanded','false');head.setAttribute('aria-label','Mở rộng Inspector');
         panel.classList.remove('hidden');renderChartInspector();
         // Chỉ chạy entrance animation một lần trong vòng đời panel.
         if(!panel.dataset.ciEntrancePlayed){
