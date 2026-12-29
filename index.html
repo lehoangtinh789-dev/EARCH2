@@ -4616,7 +4616,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
         <div>
           <label class="block text-slate-400 font-semibold mb-1">2. Tên mốc sự kiện *</label>
-          <input id="custom-event-label" type="text" placeholder="VD: Kẹp động mạch chủ, Khởi mê, Truyền máu..."
+          <input id="custom-event-label" type="text" maxlength="200" placeholder="VD: Kẹp động mạch chủ, Khởi mê, Truyền máu..."
             class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:border-amber-400 focus:outline-none" />
         </div>
 
@@ -5453,6 +5453,30 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       dialog.showModal();
     }
 
+    function showDraftErrorDialog(error, draft) {
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText = 'max-width:420px;padding:20px;border-radius:14px;border:2px solid #e11d48;background:#0f172a;color:#fff;line-height:1.5';
+      const title = document.createElement('h2'); title.textContent = 'Không đọc được phiếu đã lưu';
+      const text = document.createElement('p'); text.textContent = `Đã khoá tự lưu để giữ nguyên dữ liệu cũ. ${error?.message || ''}`;
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:14px;flex-wrap:wrap';
+      const button = (label, action) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+        b.style.cssText = 'padding:8px 14px;border-radius:8px;background:#334155';
+        b.addEventListener('click', action); row.appendChild(b);
+      };
+      button('Thử lại', () => location.reload());
+      if (draft) button('Tải bản nháp (JSON)', () => downloadJsonFile(draft, 'ban-nhap-loi.json'));
+      button('Mở ca mới', () => {
+        const url = new URL(location.href);
+        url.searchParams.set('newCase', `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+        location.assign(url.toString());
+      });
+      dialog.append(title, text, row);
+      dialog.addEventListener('cancel', e => e.preventDefault());
+      document.body.appendChild(dialog);
+      dialog.showModal();
+    }
+
     const PATIENT_ARCHIVE_KEY = 'or_patient_archive_v1';
     const PATIENT_ARCHIVE_MIGRATION_KEY = 'or_patient_archive_idb_migrated_v1';
 
@@ -5964,6 +5988,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         activeSlotIndex: 0,
         slots: Array.from({ length: 19 }, (_, idx) => ({
           index: idx,
+          minuteOffset: idx * 5,
           bpRed: false,
           sbp: null,
           dbp: null,
@@ -6817,7 +6842,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (!(await openUniversalConfirm(`Mở hồ sơ ${item.patientCode || 'chưa có Mã BN'}? Dữ liệu hiện tại đã được tự lưu.`))) return;
         saveState();
         if (!(await flushPendingSave())) return;
-        state = { ...getInitialState(), ...item.state, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
+        const checked = normalizeImportedState(item.state, { lenient: true });
+        state = { ...getInitialState(), ...checked, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
         activeArchiveId = String(item.recordId);
         state.recordId = activeArchiveId;
         state.patient = { ...getInitialState().patient, ...(item.state.patient || {}) };
@@ -6972,7 +6998,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return { records: target, drafts };
     }
 
-    function normalizeImportedState(imported) {
+    function normalizeImportedState(imported, { lenient = false, warnings = [] } = {}) {
+      // lenient: dữ liệu của chính máy này. Lỗi khung giờ / độ dài chỉ cảnh báo để mở được và sửa; lỗi cấu trúc vẫn chặn.
+      const reject = message => { if (!lenient) throw new Error(message); warnings.push(message); };
       const isPlainObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
       if (!isPlainObject(imported)) throw new Error('Cấu trúc hồ sơ phải là một đối tượng JSON.');
       const initial = getInitialState();
@@ -7013,8 +7041,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         });
       }
       if (Array.isArray(incoming.events)) incoming.events.forEach((ev, index) => {
-        if (String(ev.label ?? '').length > 200 ||
-            (ev.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(ev.time))) ||
+        if (String(ev.label ?? '').length > 200) reject(`Sự kiện thứ ${index + 1} có tên quá 200 ký tự.`);
+        if ((ev.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(ev.time))) ||
             (ev.date && !/^\d{4}-\d{2}-\d{2}$/.test(String(ev.date))) ||
             (ev.date && ev.time && !getLocalDateTime(String(ev.date), String(ev.time)))) {
           throw new Error(`Sự kiện thứ ${index + 1} có tên, ngày hoặc giờ không hợp lệ.`);
@@ -7025,7 +7053,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           : (hasOffset ? Number(ev.minuteOffset) : NaN);
         if (hasDateTime || hasOffset) {
           if (!Number.isFinite(eventOffset) || !Number.isInteger(eventOffset) || eventOffset < 0 || eventOffset > MAX_TIMELINE_MINUTES) {
-            throw new Error(`Sự kiện thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
+            reject(`Sự kiện thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
           }
         }
       });
@@ -7037,7 +7065,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (!date) return; // Dữ liệu cũ chỉ có HH:mm được giữ tương thích.
         const offset = getImportedOffset(date, time);
         if (!Number.isFinite(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) {
-          throw new Error(`${label} thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
+          reject(`${label} thứ ${index + 1} nằm ngoài khoảng thời gian 3 ngày của biểu đồ.`);
         }
       };
       (incoming.bolusLogs || []).forEach((item, index) => validateImportedMedicationTime(item, 'time', 'date', 'Thuốc tiêm', index));
@@ -7101,6 +7129,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       merged.signaturePaths = Array.isArray(incoming.signaturePaths)
         ? incoming.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVvZzAa0-9.,\s-]+$/.test(d)) : [];
       merged.startDateTime = importedStartDateTime;
+      merged.startTime = importStartTime;
       return merged;
     }
 
@@ -7306,6 +7335,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     const MAX_TIMELINE_MINUTES = 3 * 24 * 60;
     const MAX_TIMELINE_SLOTS = 5000;
+    function timeRangeError(date, time) {
+      const offset = getMinuteOffsetForDateTime(date, time);
+      if (!Number.isFinite(offset)) return 'Ngày hoặc giờ không hợp lệ';
+      if (offset < 0) return 'Thời điểm không thể trước giờ bắt đầu biểu đồ';
+      return offset > MAX_TIMELINE_MINUTES ? 'Thời điểm vượt quá 3 ngày tính từ giờ bắt đầu' : '';
+    }
     function canExpandTimelineToOffset(offset, step = Math.max(1, parseInt(state.timeStep, 10) || 5)) {
       if (!Number.isFinite(offset) || offset < 0 || offset > MAX_TIMELINE_MINUTES) return false;
       const existing = new Set((state.slots || []).map((slot, index) =>
@@ -7375,6 +7410,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     function changeTimeStep(newStep) {
       const step = Math.min(20, Math.max(1, parseInt(newStep, 10) || 5));
+      // Cố định mốc phút của các cột trước khi đổi bước, để dữ liệu đã ghi không đổi giờ.
+      const oldStep = parseInt(state.timeStep, 10) || 5;
+      state.slots.forEach((slot, i) => { slot.minuteOffset ??= i * oldStep; });
       state.timeStep = step;
       updateTimeStepButtonsLabel(step);
       state.events.forEach(ev => {
@@ -7421,7 +7459,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (!motion) { box.hidden = true; return; }
         const out = box.animate([shown, away], { duration: 160, easing: 'ease-in', fill: 'forwards' });
         out.onfinish = () => { box.hidden = true; out.cancel(); };
-      }, 1000);
+      }, isError ? 5000 : 1000);
     }
 
     // =========================================================================
@@ -7911,6 +7949,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       state.patient.id = document.getElementById('pt-id').value;
       const weightInput = document.getElementById('pt-weight');
       if (Number(weightInput.value) < 0) { weightInput.value = ''; showToast('Cân nặng không được âm', 'error'); }
+      if (Number(weightInput.value) > 300) { weightInput.value = ''; showToast('Cân nặng tối đa 300 kg', 'error'); }
       state.patient.weight = parseFloat(weightInput.value) || 0;
       state.patient.height = parseFloat(document.getElementById('pt-height').value) || 0;
       state.patient.asa = document.getElementById('pt-asa').value;
@@ -8088,13 +8127,25 @@ let adminDetailsCloseTimer = null;
       const h = state.patient.height;
       const isMale = state.patient.gender === 'M';
 
+      // Tuổi nhập dạng "45t", "5 tuổi", "18th", "6 tháng", "20 ngày"
+      const ageText = String(state.patient.age || '').trim().toLowerCase().replace(',', '.');
+      const ageNum = parseFloat(ageText);
+      const ageYears = !Number.isFinite(ageNum) ? null
+        : /^[\d.]+\s*(th|m)/.test(ageText) ? ageNum / 12
+        : /^[\d.]+\s*(ng|d)/.test(ageText) ? ageNum / 365 : ageNum;
+      const isChild = ageYears !== null && ageYears < 18;
+      const needAge = ageYears === null && h > 0 && h < 140;
+
       let ibw = 0;
-      if (h > 100) {
+      if (isChild) {
+        // Nhi 1–17 tuổi, cao trên 74 cm: Traub-Kichen IBW = 2.396 × e^(0.01863 × cm)
+        if (ageYears >= 1 && h > 74) ibw = Math.round(2.396 * Math.exp(0.01863 * h) * 10) / 10;
+      } else if (!needAge && h > 100) {
         ibw = (isMale ? 50 : 45.5) + 0.91 * (h - 152.4);
         ibw = Math.max(10, Math.round(ibw * 10) / 10);
       }
 
-      document.getElementById('calc-ibw').textContent = ibw > 0 ? `IBW: ${ibw} kg` : 'IBW: -- kg';
+      document.getElementById('calc-ibw').textContent = ibw > 0 ? `IBW${isChild ? ' (nhi)' : ''}: ${ibw} kg` : needAge ? 'IBW: nhập tuổi' : 'IBW: -- kg';
 
       if (w > 0) {
         const propLow = Math.round(w * 2);
@@ -8215,7 +8266,8 @@ let adminDetailsCloseTimer = null;
           }
         });
         // Bảo đảm có đầy đủ các mốc từ đầu biểu đồ đến mốc đích.
-        for (let minuteOffset = 0; minuteOffset <= offset; minuteOffset += step) {
+        const lastOffset = Math.max(0, ...slotsByOffset.keys());
+        for (let minuteOffset = lastOffset + step; minuteOffset <= offset; minuteOffset += step) {
           if (!slotsByOffset.has(minuteOffset)) {
             slotsByOffset.set(minuteOffset, blankSlot(minuteOffset));
           }
@@ -9055,6 +9107,14 @@ let adminDetailsCloseTimer = null;
           }
         });
       }
+      if (ventSource && !next.ventMode && ventSource.slot.ventMode) {
+        next.ventMode = ventSource.slot.ventMode;
+        copiedVent = true;
+      }
+      if (next.ventMode === 'S' || next.ventMode === 'M') {
+        next.vt = next.pi = next.peep = null;
+        copiedVent = ['ventMode','rr','fio2'].some(key => next[key] !== current[key] && hasSlotValue(next[key]));
+      }
       if (!copiedVitals && !copiedVent) {
         showToast('Mốc hiện tại đã có đầy đủ dữ liệu, không ghi đè', 'error');
         return;
@@ -9879,7 +9939,7 @@ let adminDetailsCloseTimer = null;
       if (!state.slots[idx]) return;
       if (!(await openUniversalConfirm(`Xóa toàn bộ thông số máy thở tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
       state.slots[idx] = {
-        ...state.slots[idx], vt: null, rr: null, pi: null, peep: null, fio2: null
+        ...state.slots[idx], ventMode: '', vt: null, rr: null, pi: null, peep: null, fio2: null
       };
       updateActiveSlotUI();
       drawVitalsChart();
@@ -10543,6 +10603,7 @@ let adminDetailsCloseTimer = null;
       const timeStr = customTimeStr || activeParts.time;
       const dateStr = customDateStr || (customTimeStr ? getDateForTimeNearSlot(timeStr, state.activeSlotIndex) : activeParts.date);
       const minuteOffset = getMinuteOffsetForDateTime(dateStr, timeStr);
+      if (String(label).length > 200) { showToast('Tên mốc sự kiện tối đa 200 ký tự', 'error'); return; }
       if (!getLocalDateTime(dateStr, timeStr)) {
         showToast('Ngày hoặc giờ sự kiện không hợp lệ', 'error'); return;
       }
@@ -10637,7 +10698,9 @@ let adminDetailsCloseTimer = null;
       if (!ev) return;
 
       const eventDate = ev.date || getDateForTimeNearSlot(ev.time, ev.slotIndex || 0);
-      setActiveSlotDateTime(eventDate, ev.time);
+      const slotIndex = findClosestSlotIndexForDateTime(eventDate, ev.time, false);
+      if (slotIndex >= 0) selectSlot(slotIndex);
+      else setActiveSlotDateTime(eventDate, ev.time);
 
       const target = document.getElementById('active-slot-label');
       if (target) {
@@ -11064,6 +11127,7 @@ let adminDetailsCloseTimer = null;
     function startMedicationReminderMonitor(){if(reminderAlarmInterval)return;checkMedicationReminders();reminderAlarmInterval=setInterval(checkMedicationReminders,1000);}
     function completeMedicationReminder(){
       const r=(state.medicationReminders||[]).find(x=>x.id===activeMedicationReminderId);
+      if(r){const now=new Date();const rangeError=timeRangeError(now.toLocaleDateString('en-CA'),`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);if(rangeError){showToast(`Chưa ghi thuốc: ${rangeError}`,'error');return;}}
       if(r){state.bolusLogs.push({id: newRecordId(),drugId:r.drugId,name:r.name,unit:r.unit,amount:r.amount,time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false}),date:new Date().toLocaleDateString('en-CA'),scheduledAt:r.dueAt});state.medicationReminders=state.medicationReminders.filter(x=>x.id!==r.id);renderBolusSummary();saveState();showToast(`Đã ghi nhận ${r.name} ${r.amount}${r.unit} lúc ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false})}`);}
       dismissMedicationReminderAlert();
     }
@@ -11097,11 +11161,13 @@ let adminDetailsCloseTimer = null;
       const result=await openUniversalModal({title:'Sửa ngày và giờ tiêm',fields:[{name:'date',label:'Ngày tiêm',type:'date',value:log.date || getDateForTimeNearSlot(log.time,0)},{name:'time',label:'Giờ tiêm',type:'time',value:log.time||''}]});
       if(result===null)return;const time=result.time.trim();
       if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
+      const rangeError=timeRangeError(result.date,time);if(rangeError){showToast(rangeError,'error');return;}
       log.time=time;log.date=result.date;renderBolusSummary();saveState();jumpToMedicationTime(log.time,log.date);
     }
 
 
-    function removeBolusLog(id) {
+    async function removeBolusLog(id) {
+      if (!(await openUniversalConfirm('Xóa lần tiêm thuốc này?', { title: 'Xác nhận xóa', confirmText: 'Xóa', danger: true }))) return;
       state.bolusLogs = state.bolusLogs.filter(item => item.id !== id);
       renderBolusSummary();
       saveState();
@@ -11618,6 +11684,10 @@ let adminDetailsCloseTimer = null;
         if (getMinuteOffsetForDateTime(getSlotDateLabel(state.activeSlotIndex), getSlotTimeLabel(state.activeSlotIndex)) < getMinuteOffsetForDateTime(inf.startDate, inf.startTime)) {
           showToast('Không thể dừng truyền trước giờ bắt đầu', 'error'); return;
         }
+        const stopAt = `${getSlotDateLabel(state.activeSlotIndex)}T${getSlotTimeLabel(state.activeSlotIndex)}`;
+        if (getRateChanges(inf).some(c => `${c.date}T${c.time}` >= stopAt)) {
+          showToast('Không thể dừng trước lần đổi tốc độ đã ghi. Hãy xóa lần đổi đó hoặc chọn giờ muộn hơn.', 'error'); return;
+        }
         inf.active = false;
         inf.endTime = getSlotTimeLabel(state.activeSlotIndex);
         inf.endDate = getSlotDateLabel(state.activeSlotIndex);
@@ -11659,13 +11729,21 @@ const s = getMinuteOffsetForDateTime(newStartDate || inf.startDate, newStart || 
 const e = getMinuteOffsetForDateTime(newEndDate || inf.endDate || getSlotDateLabel(state.activeSlotIndex), newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex));
 if (e < s) { showToast('Giờ dừng không thể trước giờ bắt đầu', 'error'); return; }
 }
-inf.drug = newDrug;
-      inf.rate = newRate;
-      inf.total = null;
+const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
+      const endAt = isActive ? '' : `${newEndDate || inf.endDate || getSlotDateLabel(state.activeSlotIndex)}T${newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex)}`;
+      if (getRateChanges(inf).some(c => `${c.date}T${c.time}` <= startAt || (endAt && `${c.date}T${c.time}` >= endAt))) {
+        showToast('Không thể lưu: có lần đổi tốc độ nằm ngoài đợt truyền.', 'error'); return;
+      }
+      const rangeError = timeRangeError(newStartDate || inf.startDate, newStart || inf.startTime)
+        || (isActive ? '' : timeRangeError(endAt.slice(0, 10), endAt.slice(11)));
+      if (rangeError) { showToast(rangeError, 'error'); return; }
       if (newStart) {
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(newStart) || !/^\d{4}-\d{2}-\d{2}$/.test(newStartDate)) { showToast('Ngày/giờ bắt đầu không hợp lệ', 'error'); return; }
         inf.startTime = newStart; inf.startDate = newStartDate;
       }
+      inf.drug = newDrug;
+      inf.rate = newRate;
+      inf.total = null;
       inf.active = isActive;
       if (isActive) { inf.endTime = null; inf.endDate = null; }
       else {
@@ -11681,7 +11759,8 @@ inf.drug = newDrug;
       showToast(`✓ Đã cập nhật bơm tiêm điện "${inf.drug}"`);
     }
 
-    function deleteInfusion(id) {
+    async function deleteInfusion(id) {
+      if (!(await openUniversalConfirm('Xóa bơm tiêm điện này cùng lịch sử tốc độ?', { title: 'Xác nhận xóa', confirmText: 'Xóa', danger: true }))) return;
       const target = state.infusions.find(i => i.id === id);
       state.infusions = state.infusions.filter(i => i.id !== id);
       if (editingInfusionId === id) editingInfusionId = null;
@@ -11903,10 +11982,12 @@ inf.drug = newDrug;
       if(result===null)return;const value=Number(result.volume),time=String(result.time||'').trim(),date=String(result.date||'').trim();
       if(!Number.isFinite(value)||value<=0){showToast('Thể tích nhập không hợp lệ','error');return;}
       if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{4}-\d{2}-\d{2}$/.test(date)){showToast('Ngày hoặc giờ ghi nhận không hợp lệ','error');return;}
+      const rangeError=timeRangeError(date,time);if(rangeError){showToast(rangeError,'error');return;}
       item.volume=value;item.date=date;item.time=time;renderFluids();renderMedicationTimeline();saveState();jumpToMedicationTime(item.time,item.date);showToast('Đã cập nhật dịch và thời điểm ghi nhận');
     }
 
-    function removeFluidIn(id) {
+    async function removeFluidIn(id) {
+      if (!(await openUniversalConfirm('Xóa mục dịch vào này?', { title: 'Xác nhận xóa', confirmText: 'Xóa', danger: true }))) return;
       state.fluidsIn = state.fluidsIn.filter(f => f.id !== id);
       renderFluids();
       saveState();
@@ -12007,10 +12088,10 @@ inf.drug = newDrug;
     function renderFluids() {
       renderFluidOutGrid();
 
-      const totalIn = state.fluidsIn.reduce((sum, f) => sum + f.volume, 0);
+      const totalIn = Math.round(state.fluidsIn.reduce((sum, f) => sum + f.volume, 0) * 10) / 10;
       const customOutSum = Object.values(state.outputs.custom || {}).reduce((sum, v) => sum + (v || 0), 0);
-      const totalOut = (state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum;
-      const balance = totalIn - totalOut;
+      const totalOut = Math.round(((state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum) * 10) / 10;
+      const balance = Math.round((totalIn - totalOut) * 10) / 10;
 
       document.getElementById('fluid-total-in').textContent = `${totalIn} mL`;
       document.getElementById('fluid-total-out').textContent = `${totalOut} mL`;
@@ -12497,10 +12578,10 @@ inf.drug = newDrug;
         groupedFluids[f.name].total += f.volume;
         groupedFluids[f.name].entries.push({time:f.time,date:getMedicationRecordDate(f),label:`+${f.volume}mL`,sortAt:getMedicationRecordTimestamp(f)});
       });
-      const totalIn = state.fluidsIn.reduce((s, f) => s + f.volume, 0);
+      const totalIn = Math.round(state.fluidsIn.reduce((s, f) => s + f.volume, 0) * 10) / 10;
       const customOutSum = Object.values(state.outputs.custom || {}).reduce((s, v) => s + (v || 0), 0);
-      const totalOut = (state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum;
-      const bal = totalIn - totalOut;
+      const totalOut = Math.round(((state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum) * 10) / 10;
+      const bal = Math.round((totalIn - totalOut) * 10) / 10;
 
       let fluidsHtml = Object.entries(groupedFluids)
         .sort((a,b) => Math.min(...a[1].entries.map(x=>x.sortAt)) - Math.min(...b[1].entries.map(x=>x.sortAt)))
@@ -13028,15 +13109,26 @@ inf.drug = newDrug;
       if (!ownsDraft) { window.__revealApp?.(); showDraftLockedDialog(); return; }
       try {
         await PatientDB.migrateLegacyArchive();
-        const savedDraft = await PatientDB.getDraft(STORAGE_KEY);
-        if (savedDraft?.state) {
-          state = normalizeImportedState(savedDraft.state);
-          activeArchiveId = String(state.recordId || '').trim();
-          if (!activeArchiveId && caseHasData(state)) saveState();
-        }
       } catch (migrationError) {
         console.error('Không thể chuyển dữ liệu lưu trữ sang IndexedDB:', migrationError);
         showToast('Chưa thể chuyển dữ liệu cũ. Dữ liệu localStorage vẫn được giữ nguyên.', 'error');
+      }
+      let savedDraft = null;
+      try {
+        savedDraft = await PatientDB.getDraft(STORAGE_KEY);
+        if (savedDraft?.state) {
+          const warnings = [];
+          state = normalizeImportedState(savedDraft.state, { lenient: true, warnings });
+          activeArchiveId = String(state.recordId || '').trim();
+          if (!activeArchiveId && caseHasData(state)) saveState();
+          if (warnings.length) openUniversalConfirm(`Phiếu đã mở nhưng có mục cần sửa: ${warnings.join(' ')}`, { title: 'Kiểm tra lại dữ liệu', confirmText: 'Đã hiểu' });
+        }
+      } catch (loadError) {
+        console.error('Không đọc được bản nháp:', loadError);
+        ownsDraft = false; // Khoá lưu để phiếu trắng không ghi đè bản nháp.
+        window.__revealApp?.();
+        showDraftErrorDialog(loadError, savedDraft);
+        return;
       }
       applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
       const sheetField = document.getElementById('shared-sheet-url');
