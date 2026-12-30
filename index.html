@@ -3515,6 +3515,13 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <textarea id="regional-details" rows="4" oninput="saveAnesthesiaDetails()" placeholder="Vị trí, kỹ thuật, thuốc tê, liều lượng, bên thực hiện..." class="w-full rounded-lg bg-slate-800 border border-slate-600 p-2 text-sm text-white"></textarea>
       </div>
     </div>
+    <div id="ui-style-picker" role="group" aria-label="Kiểu giao diện" class="mt-4 pt-3 border-t border-slate-600">
+      <div class="text-xs font-bold text-slate-400 mb-2">Kiểu giao diện</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-ui-style="2d" onclick="setUiStyle('2d')" class="rounded-lg py-2 text-sm font-bold">2D</button>
+        <button type="button" data-ui-style="3d" onclick="setUiStyle('3d')" class="rounded-lg py-2 text-sm font-bold">3D</button>
+      </div>
+    </div>
   </aside>
   <div id="app-workspace" class="no-print flex flex-col min-h-dvh pb-20 lg:pb-0">
 
@@ -15844,6 +15851,28 @@ html body:not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7
 html body:not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8) #app-workspace>nav[data-module-nav] button:nth-of-type(2)>span:first-child:not(:has(svg)){display:grid;place-items:center;width:30px;height:30px;border-radius:11px;color:#fff!important;background:linear-gradient(145deg,#f472b6,#c2410c);box-shadow:inset 0 2px 1px rgba(255,255,255,.5),0 4px 8px rgba(80,90,150,.35)}
 }
 </style>
+<style id="ui-style-picker-css">
+@media screen{#clinical-drawer{display:flex;flex-direction:column}#clinical-drawer>*{flex-shrink:0}#clinical-drawer>#ui-style-picker{margin-top:auto;padding-bottom:env(safe-area-inset-bottom)}}
+#ui-style-picker button[aria-pressed="false"]{opacity:.6}
+#ui-style-picker button[aria-pressed="true"]{outline:3px solid #8b5cf6!important;outline-offset:2px}
+</style>
+<script id="ui-style-picker-js">
+(function(){
+  var KEY='or_anesthesia_ui_style_v1';
+  window.setUiStyle=function(mode){
+    mode=mode==='2d'?'2d':'3d';
+    document.getElementById('clay-3d-theme').media=mode==='3d'?'all':'not all';
+    document.querySelectorAll('[data-ui-style]').forEach(function(b){
+      var on=b.dataset.uiStyle===mode;
+      b.setAttribute('aria-pressed',String(on));
+      b.textContent=(on?'✓ ':'')+b.dataset.uiStyle.toUpperCase();
+    });
+    try{localStorage.setItem(KEY,mode)}catch(_){}
+  };
+  var saved;try{saved=localStorage.getItem(KEY)}catch(_){}
+  window.setUiStyle(saved||'3d');
+})();
+</script>
 </html>
 
 
