@@ -15871,6 +15871,126 @@ html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7
   html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9) .event-stamp-grid>button{white-space:nowrap!important;min-width:0;padding-left:4px!important;padding-right:4px!important;gap:4px!important}
 }
 </style>
+<style id="unified-modal-backdrop">
+/* Nền chung cho mọi modal, lấy theo #chart-quick-actions */
+@media screen {
+  html body :is(#chart-quick-actions,#quick-other-drugs-modal,#custom-event-modal,#dose-modal,#medication-reminder-modal,#medication-reminder-alert,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,#archive-modal,#reset-modal,#signature-pad-modal,#account-modal,#ephemeral-print-modal,#print-preview-modal,#universal-input-modal,#event-table-modal):is(#chart-quick-actions,#quick-other-drugs-modal,#custom-event-modal,#dose-modal,#medication-reminder-modal,#medication-reminder-alert,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,#archive-modal,#reset-modal,#signature-pad-modal,#account-modal,#ephemeral-print-modal,#print-preview-modal,#universal-input-modal,#event-table-modal) {
+    background: rgba(0,0,0,.75) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+  dialog::backdrop {
+    background: rgba(0,0,0,.75);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+}
+</style>
+<style id="unified-modal-panel-shadow">
+/* Bỏ quầng sáng trắng quanh hộp, dùng bóng nhẹ như #chart-quick-actions */
+@media screen {
+  html body:not(#b0):not(#b1):not(#b2):not(#b3):not(#b4):not(#b5):not(#b6):not(#b7):not(#b8):not(#b9):not(#b10):not(#b11):not(#b12):not(#b13):not(#b14):not(#b15):not(#b16):not(#b17):not(#b18):not(#b19):not(#b20):not(#b21):not(#b22):not(#b23):not(#b24):not(#b25):not(#b26):not(#b27):not(#b28):not(#b29):not(#b30):not(#b31) :is(#quick-other-drugs-modal,#custom-event-modal,#dose-modal,#medication-reminder-modal,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,#archive-modal,#reset-modal,#signature-pad-modal,#account-modal,#ephemeral-print-modal,#universal-input-modal,#event-table-modal) > div { box-shadow: 0 2px 10px rgba(15,23,42,.1) !important; }
+  html body:not(.light-mode):not(#b0):not(#b1):not(#b2):not(#b3):not(#b4):not(#b5):not(#b6):not(#b7):not(#b8):not(#b9):not(#b10):not(#b11):not(#b12):not(#b13):not(#b14):not(#b15):not(#b16):not(#b17):not(#b18):not(#b19):not(#b20):not(#b21):not(#b22):not(#b23):not(#b24):not(#b25):not(#b26):not(#b27):not(#b28):not(#b29):not(#b30):not(#b31) :is(#quick-other-drugs-modal,#custom-event-modal,#dose-modal,#medication-reminder-modal,#add-drug-modal,#add-fluid-modal,#fluid-volume-modal,#archive-modal,#reset-modal,#signature-pad-modal,#account-modal,#ephemeral-print-modal,#universal-input-modal,#event-table-modal) > div { box-shadow: 0 2px 8px rgba(0,0,0,.28) !important; }
+}
+</style>
+<style id="focus-ripple-style">
+.focus-ripple,.focus-ring{position:fixed;left:0;top:0;margin:0;padding:0;border:0;box-sizing:border-box;pointer-events:none;z-index:2147483647}
+/* Viền focus: gradient màu nhạt pha trắng */
+.focus-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--w);
+  background:linear-gradient(135deg,var(--c) 0%,#fff 50%,var(--c) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+@media print{.focus-ripple,.focus-ring{display:none!important}}
+</style>
+<script id="focus-ripple-script">
+/* Viền focus gradient + ripple một lần khi phần tử vừa được focus */
+(function(){
+  var SEL='input:not([type=hidden]):not([type=range]):not([type=file]),select,textarea,button,summary,[tabindex]:not([tabindex="-1"])';
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var ring=null,wave=null,frame=0,restore=[],lastEl=null,lastAt=0;
+  function lighten(c){
+    var m=c.match(/[\d.]+/g); if(!m||c.indexOf('rgb')!==0)return '#bae6fd';
+    return 'rgb('+m.slice(0,3).map(function(v){return Math.round(+v+(255-v)*.45);}).join(',')+')';
+  }
+  function override(el,prop,val){
+    var old=el.style.getPropertyValue(prop),pri=el.style.getPropertyPriority(prop);
+    el.style.setProperty(prop,val,'important');
+    var undo=function(){if(old)el.style.setProperty(prop,old,pri);else el.style.removeProperty(prop);};
+    restore.push(undo); return undo;
+  }
+  function stop(){
+    cancelAnimationFrame(frame);
+    restore.splice(0).reverse().forEach(function(u){u();});
+    if(ring){ring.remove();ring=null;}
+    if(wave){wave.remove();wave=null;}
+  }
+  function make(cls,host){
+    var n=document.createElement('div');n.className=cls;n.setAttribute('aria-hidden','true');
+    host.appendChild(n);return n;
+  }
+  function place(n,r,out,radius){
+    n.style.transform='none';
+    var o=n.getBoundingClientRect();
+    n.style.width=(r.width+2*out)+'px';n.style.height=(r.height+2*out)+'px';
+    n.style.borderRadius=radius>0?(radius+out)+'px':'0';
+    n.style.transform='translate('+(r.left-out-o.left)+'px,'+(r.top-out-o.top)+'px)';
+  }
+  document.addEventListener('focusin',function(e){
+    var t=e.target;
+    stop();
+    if(!t.matches||!t.matches(SEL))return;
+    var el=t.closest('.vital-field,.vent-number')||t;
+    var host=el.closest('dialog[open]')||document.body;
+    function info(n){
+      override(n,'transition','none');
+      var cs=getComputedStyle(n);
+      return {cs:cs,radius:parseFloat(cs.borderTopLeftRadius)||0};
+    }
+    var own=info(t),box=el===t?own:info(el);
+    var radius=box.radius,color='',ringEl=null,width=0,out=0,ringRadius=0;
+    function add(n,w,o,c,r){
+      ringEl=n;width=w;out=o;ringRadius=r;color=lighten(c);
+      ring=make('focus-ring',host);
+      ring.style.setProperty('--w',w+'px');ring.style.setProperty('--c',color);
+    }
+    var cs=own.cs,shadow=el!==t&&box.cs.boxShadow.match(/rgb\(56, 189, 248\)/);
+    if(shadow){
+      add(el,2,2,shadow[0],box.radius);override(el,'box-shadow','none');
+    }
+    if(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0&&!/, 0\)$|transparent/.test(cs.outlineColor)){
+      if(!ring)add(t,parseFloat(cs.outlineWidth),parseFloat(cs.outlineWidth)+parseFloat(cs.outlineOffset),cs.outlineColor,own.radius);
+      override(t,'outline-color','transparent');
+    }
+    /* Khi có focus ring: ẩn viền và bóng đổ của chính ô đang focus */
+    if(ring){
+      (el===t?[t]:[t,el]).forEach(function(n){
+        override(n,'border-color','transparent');
+        override(n,'box-shadow','none');
+      });
+    }
+    var now=Date.now();
+    if(!reduce.matches&&Element.prototype.animate&&!(el===lastEl&&now-lastAt<400)){
+      lastEl=el;lastAt=now;
+      var w=wave=make('focus-ripple',host);
+      var c=color||'#bae6fd';
+      w.animate([{boxShadow:'0 0 0 0px '+c,opacity:.85},{boxShadow:'0 0 0 14px '+c,opacity:0}],
+        {duration:650,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'})
+        .onfinish=function(){w.remove();if(wave===w)wave=null;};
+    }
+    function follow(){
+      if(!el.isConnected){stop();return;}
+      var r=el.getBoundingClientRect();
+      var hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      var show=!hit||el.contains(hit)||hit.contains(el)?'':'hidden';
+      if(ring){ring.style.visibility=show;place(ring,ringEl.getBoundingClientRect(),out,ringRadius);}
+      if(wave){wave.style.visibility=show;place(wave,r,0,radius);}
+      frame=requestAnimationFrame(follow);
+    }
+    follow();
+  },true);
+  document.addEventListener('focusout',stop,true);
+})();
+</script>
 </body>
 
 <style id="clay-3d-theme">
@@ -15943,6 +16063,21 @@ html body:not(#u0):not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7
 html body:not(#u0):not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19):not(#u20):not(#u21):not(#u22):not(#u23).light-mode #clinical-drawer input[type=checkbox]:focus-visible{outline:3px solid #8b5cf6!important;outline-offset:2px}
 }
 @media screen{html body:not(#u0):not(#u1):not(#u2):not(#u3):not(#u4):not(#u5):not(#u6):not(#u7):not(#u8):not(#u9):not(#u10):not(#u11):not(#u12):not(#u13):not(#u14):not(#u15):not(#u16):not(#u17):not(#u18):not(#u19):not(#u20):not(#u21):not(#u22):not(#u23):not(#u24):not(#u25) :is(#pt-gender,#pt-asa,#pt-mallampati,#pt-blood-group){padding-left:4px!important;padding-right:13px!important;background-position:right 3px center,0 0!important;background-size:8px 8px,auto!important;font-size:11px!important;letter-spacing:-.2px}}
+
+/* Khung theo kiểu thẻ nổi mềm; hộp chọn theo kiểu nút phồng; ô tick theo kiểu ô nhập lõm */
+@media screen{
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(.light-mode) :is(#header-collapsible-body>div,#clinical-drawer #sedation-fields,#clinical-drawer #regional-fields,#clinical-drawer [id^="airway-"][id$="-fields"]),html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(.light-mode) [id$="-modal"]:not(#print-preview-modal):not(#phone-vitals-and-event-modal)>div{background:#1e2231!important;border:1px solid #2b3044!important;border-radius:26px!important;box-shadow:8px 10px 24px rgba(0,0,0,.45),-6px -6px 16px rgba(255,255,255,.04)!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29).light-mode :is(#header-collapsible-body>div,#clinical-drawer #sedation-fields,#clinical-drawer #regional-fields,#clinical-drawer [id^="airway-"][id$="-fields"]),html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29).light-mode [id$="-modal"]:not(#print-preview-modal):not(#phone-vitals-and-event-modal)>div{background:#eef0f6!important;border:1px solid #fff!important;border-radius:26px!important;box-shadow:8px 10px 24px rgba(120,130,170,.22),-8px -8px 20px #fff,inset 0 1px 0 #fff!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29) :is(#pt-gender,#pt-asa,#pt-mallampati,#pt-blood-group,#pt-position,#pt-stomach-status,#pt-surgery-urgency,#pt-hospital,#pt-performing-department,#pt-treatment-department,#clinical-drawer select){border-radius:18px!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.42),inset 0 -4px 7px rgba(20,20,60,.16),0 5px 12px rgba(80,90,150,.24)!important;transition:transform .15s,box-shadow .15s,filter .15s}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29) :is(#pt-gender,#pt-asa,#pt-mallampati,#pt-blood-group,#pt-position,#pt-stomach-status,#pt-surgery-urgency,#pt-hospital,#pt-performing-department,#pt-treatment-department,#clinical-drawer select):active{transform:translateY(1px) scale(.98)!important;box-shadow:inset 3px 4px 9px rgba(20,20,60,.25),inset -2px -2px 6px rgba(255,255,255,.3)!important}
+@media (hover:hover){html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29) :is(#pt-gender,#pt-asa,#pt-mallampati,#pt-blood-group,#pt-position,#pt-stomach-status,#pt-surgery-urgency,#pt-hospital,#pt-performing-department,#pt-treatment-department,#clinical-drawer select):hover{filter:brightness(1.06) saturate(1.08)}}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29) :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;width:20px!important;height:20px!important;flex:0 0 20px;cursor:pointer;border-radius:6px!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(.light-mode) :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]{background:#0d1626!important;border:1px solid #3a4d6b!important;box-shadow:inset 3px 4px 8px rgba(0,0,0,.75),inset -1px -2px 3px rgba(255,255,255,.10),0 1px 0 rgba(255,255,255,.14)!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29):not(.light-mode) :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center/14px 14px no-repeat,#0d1626!important;border-color:#8b5cf6!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29).light-mode :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]{background:#e9ecf6!important;border:1px solid #c3cbe0!important;box-shadow:inset 3px 4px 8px rgba(80,95,140,.38),inset -2px -2px 5px #fff,0 1px 0 #fff!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29).light-mode :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d28d9' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center/14px 14px no-repeat,#e9ecf6!important;border-color:#8b5cf6!important}
+html body:not(#v0):not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8):not(#v9):not(#v10):not(#v11):not(#v12):not(#v13):not(#v14):not(#v15):not(#v16):not(#v17):not(#v18):not(#v19):not(#v20):not(#v21):not(#v22):not(#v23):not(#v24):not(#v25):not(#v26):not(#v27):not(#v28):not(#v29) :is(#clinical-drawer,#airway-notes-dropdown) input[type=checkbox]:focus-visible{outline:3px solid #8b5cf6!important;outline-offset:2px}
+}
 </style>
 <style id="ui-style-picker-css">
 @media screen{#clinical-drawer{display:flex;flex-direction:column}#clinical-drawer>*{flex-shrink:0}#clinical-drawer>#ui-style-picker{margin-top:auto;padding-bottom:env(safe-area-inset-bottom)}}
