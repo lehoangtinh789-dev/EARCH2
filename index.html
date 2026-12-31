@@ -3446,6 +3446,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 #print-preview-modal #printable-sheet :is(h1,h2,h3,h4,h5) { color:#000 !important; -webkit-text-fill-color:#000 !important; }
 </style>
+<style>@media (min-width:1280px){ #section-monitoring .grid.sm\:grid-cols-7, .grid.grid-cols-3.sm\:grid-cols-7:has(#in-resp){grid-template-columns:repeat(8,minmax(0,1fr))} #in-mac{font-size:14px !important} }</style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
   <script>if (document.documentElement.classList.contains('light')) document.body.classList.add('light-mode');</script>
@@ -3520,6 +3521,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <label class="block text-[11px] text-slate-400">Thuốc tiền mê an thần</label>
         <select id="sedation-drug" onchange="toggleSedationOther();saveAnesthesiaDetails()" class="w-full rounded-lg bg-slate-800 border border-slate-600 p-2 text-sm text-white"><option value="Midazolam">Midazolam</option><option value="Khác">Tên thuốc khác</option></select>
         <input id="sedation-other" type="text" oninput="saveAnesthesiaDetails()" placeholder="Nhập tên thuốc" class="hidden w-full rounded-lg bg-slate-800 border border-slate-600 p-2 text-sm text-white"/>
+        <label for="sedation-effect" class="block text-[11px] text-slate-400">Tác dụng tiền mê</label>
+        <select id="sedation-effect" onchange="saveAnesthesiaDetails()" class="w-full rounded-lg bg-slate-800 border border-slate-600 p-2 text-sm text-white"><option value="">-- Chưa đánh giá --</option><option>Tốt</option><option>Trung bình</option><option>Xấu</option></select>
       </div>
       <div id="regional-fields" class="hidden rounded-xl border border-sky-500/30 p-2">
         <label class="block text-[11px] text-slate-400 mb-1">Chi tiết kỹ thuật gây tê vùng</label>
@@ -3584,6 +3587,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <div id="header-collapsible-body" class="hidden mt-2 space-y-2">
         <!-- Thông tin đơn vị: đặt trước thông tin bệnh nhân -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2 rounded-xl border border-slate-800 bg-slate-900/80">
+            <div class="sm:col-span-3">
+              <label for="pt-governing" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Cơ quan chủ quản / Sở Y tế</label>
+              <input id="pt-governing" type="text" placeholder="VD: SỞ Y TẾ ..." oninput="updatePatientInfo()"
+                class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+            </div>
             <div>
               <label for="pt-hospital" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Bệnh viện</label>
               <select id="pt-hospital" onchange="handleInstitutionFieldChange('hospital')"
@@ -3644,7 +3652,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Giới</label>
             <select id="pt-gender" onchange="updatePatientInfo()"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-              <option value="M">Nam</option>
+              <option value="">-- Chọn --</option><option value="M">Nam</option>
               <option value="F">Nữ</option>
             </select>
           </div>
@@ -3671,8 +3679,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">ASA</label>
             <select id="pt-asa" onchange="updatePatientInfo()"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-semibold text-emerald-300 focus:border-sky-400 focus:outline-none">
-              <option value="I">ASA I</option>
-              <option value="II" selected>ASA II</option>
+              <option value="">-- Chọn --</option><option value="I">ASA I</option>
+              <option value="II">ASA II</option>
               <option value="III">ASA III</option>
               <option value="IV">ASA IV</option>
               <option value="IE">ASA IE</option>
@@ -4072,6 +4080,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 </details>
               </div>
 
+              <div class="vital-field relative bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+                <label class="block text-[10px] text-teal-300 font-bold text-center">Nhịp thở (l/p)</label>
+                <input id="in-resp" type="number" inputmode="numeric" min="4" max="60" placeholder="16" onchange="saveCurrentSlotVitals()"
+                  class="w-full bg-transparent text-center font-mono text-base sm:text-lg font-bold text-teal-200 focus:outline-none" />
+              </div>
+
               <div class="bg-slate-800/80 p-1.5 rounded-xl border border-slate-700 flex flex-col justify-between">
                 <label class="block text-[10px] text-amber-400 font-bold text-center">Khí mê / MAC</label>
                 <div class="grid grid-cols-2 gap-1 my-0.5">
@@ -4246,7 +4260,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Máy gây mê</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
-                <option value="Draeger">Draeger</option>
+                <option value="">-- Chọn máy --</option><option value="Draeger">Draeger</option>
                 <option value="GE HealthCare">GE HealthCare</option>
                 <option value="Mindray">Mindray</option>
                 <option value="Penlon">Penlon</option>
@@ -4340,6 +4354,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               </div>
             </div>
           </details>
+              <label for="case-conclusion" class="block text-[10px] font-semibold text-teal-300 mt-2 mb-1">Nhận xét và kết luận</label>
+              <textarea id="case-conclusion" rows="3" oninput="state.conclusion=this.value;saveState()" placeholder="Nhận xét, kết luận của BS gây mê..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white"></textarea>
         </div>
       </section>
 
@@ -5029,7 +5045,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <p class="mb-3 text-xs text-amber-300">Chỉ xuất hiện trên bản in lần này. Không lưu vào hồ sơ, bộ nhớ trình duyệt hoặc file sao lưu.</p>
       <label class="block text-xs mb-2">Họ tên tạm<input id="ephemeral-name" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <label class="block text-xs mb-2">Mã tạm<input id="ephemeral-code" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
-      <label class="block text-xs mb-3">Buồng / phòng<input id="ephemeral-room" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-2">Buồng / phòng<input id="ephemeral-room" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-2">Giường<input id="ephemeral-bed" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-3">Số vào viện<input id="ephemeral-admission" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <div class="flex gap-2"><button type="button" onclick="EphemeralPrint.cancel()" class="flex-1 rounded-xl bg-slate-800 px-3 py-3 text-sm">Hủy</button><button type="button" onclick="EphemeralPrint.printNow()" class="flex-1 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-bold">In bản ẩn danh</button></div>
     </div>
   </div>
@@ -5074,18 +5092,21 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <path d="M18 37h12"/>
           </svg>
           <div>
+            <p id="print-governing" class="text-[11px] uppercase"></p>
             <p id="print-hospital" class="font-bold uppercase text-sm">---</p>
             <p id="print-performing-department" class="text-[11px] text-slate-700">---</p>
           </div>
         </div>
         <div class="text-center">
-          <h1 class="text-lg font-extrabold uppercase tracking-wide">PHIẾU THEO DÕI GÂY MÊ</h1>
+          <h1 class="text-lg font-extrabold uppercase tracking-wide">PHIẾU GÂY MÊ HỒI SỨC</h1>
           <p id="print-date" class="text-[11px]"></p>
         </div>
         <div class="text-right font-mono text-[11px]">
+          <p>MS: <strong>05/BV2</strong></p>
+          <p id="print-ephemeral-admission">Số vào viện: <strong>..........</strong></p>
           <p>Mã BN: <strong id="print-pt-id">---</strong></p>
           <p id="print-ephemeral-room" class="hidden">Buồng: <strong></strong></p>
-          <p>Phân loại: <strong id="print-pt-asa">ASA II</strong></p>
+          <p>Phân loại: <strong id="print-pt-asa">---</strong></p>
           <p>Mallampati: <strong id="print-pt-mallampati">---</strong></p>
         </div>
       </div>
@@ -5133,6 +5154,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <div class="flex justify-between items-start gap-4 mt-4 pt-2 text-[11px]">
         <div id="print-clinical-notes" class="w-1/2 space-y-1 text-left"></div>
         <div class="w-1/2 text-center">
+          <p id="print-signed-at" class="italic"></p>
           <p class="font-bold">BÁC SĨ GÂY MÊ HỒI SỨC</p>
           <div id="print-anes1-signature-svg" class="mx-auto mt-1 h-[76px] w-full max-w-[300px] flex items-center justify-center"></div>
           <p class="italic text-slate-600 mt-1">(Ký và ghi rõ họ tên)</p>
@@ -5966,11 +5988,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         patient: {
           name: '',
           age: '',
-          gender: 'M',
+          gender: '',
           id: '',
           weight: '',
           height: '',
-          asa: 'II',
+          asa: '',
           mallampati: '',
           bloodGroup: '',
           position: '',
@@ -5981,7 +6003,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           surgery: '',
           performingDepartment: '',
           hospital: '',
-          treatmentDepartment: ''
+          treatmentDepartment: '',
+          governingBody: ''
         },
         clinicalNotes: { allergy: '', relatedFindings: '', relatedHistory: '' },
         team: {
@@ -5998,7 +6021,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
-        ventilatorMachine: 'Draeger',
+        ventilatorMachine: '',
+        conclusion: '',
+        signedAt: '',
         ventilatorMachineOther: '',
         ventilatorMode: '',
         timeStep: 5,
@@ -6013,7 +6038,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           hatb: null,
           hr: null,
           spo2: null,
-          etco2: null,
+          etco2: null, resp: null,
           rso2: null,
           cvp: null,
           temperature: null,
@@ -6167,7 +6192,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       function clear() {
         volatileData = null; printing = false;
         if (cleanupTimer) clearTimeout(cleanupTimer); cleanupTimer = null;
-        ['ephemeral-name','ephemeral-code','ephemeral-room'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        ['ephemeral-name','ephemeral-code','ephemeral-room','ephemeral-bed','ephemeral-admission'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = '..........';
         const room = document.getElementById('print-ephemeral-room'); if (room) { room.classList.add('hidden'); room.querySelector('strong').textContent = ''; }
         const name = document.getElementById('print-pt-name'); if (name) name.textContent = state?.patient?.name || '---';
         const code = document.getElementById('print-pt-id'); if (code) code.textContent = state?.patient?.id || '---';
@@ -6178,7 +6204,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       function apply() {
         const name = String(document.getElementById('ephemeral-name')?.value || '').trim();
         const code = String(document.getElementById('ephemeral-code')?.value || '').trim();
-        const room = String(document.getElementById('ephemeral-room')?.value || '').trim();
+        const val = id => String(document.getElementById(id)?.value || '').trim();
+        const room = [val('ephemeral-room'), val('ephemeral-bed') && 'Giường ' + val('ephemeral-bed')].filter(Boolean).join(' · ');
+        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = val('ephemeral-admission') || '..........';
         volatileData = { name, code, room };
         const nameEl = document.getElementById('print-pt-name'); if (nameEl) nameEl.textContent = name || 'ẨN DANH';
         const codeEl = document.getElementById('print-pt-id'); if (codeEl) codeEl.textContent = code || 'ẨN DANH';
@@ -6574,12 +6602,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         : (v && typeof v === 'object') ? Object.values(v).some(filled)
         : typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v.trim() !== '' : v === true;
       const p = s.patient || {};
-      const patientKeys = ['name','id','age','weight','height','mallampati','bloodGroup','position','stomachStatus','surgeryUrgency','diagnosis','procedure'];
-      const vitalKeys = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis','mac','vt','rr','pi','peep','fio2'];
+      const patientKeys = ['governingBody','name','id','age','weight','height','mallampati','bloodGroup','position','stomachStatus','surgeryUrgency','diagnosis','procedure'];
+      const vitalKeys = ['sbp','dbp','hatb','hr','spo2','etco2','resp','rso2','cvp','temperature','bis','mac','vt','rr','pi','peep','fio2'];
       return patientKeys.some(k => filled(p[k]))
         || (s.slots || []).some(slot => vitalKeys.some(k => slot?.[k] !== null && slot?.[k] !== undefined && slot[k] !== ''))
         || [s.events, s.bolusLogs, s.infusions, s.fluidsIn, s.medicationReminders, s.signaturePaths].some(list => (list || []).length > 0)
-        || filled(s.outputs) || filled(s.clinicalNotes) || filled(s.team) || filled(s.ventilator) || filled(s.airwayNotes) || filled(s.airwayAccessNotes);
+        || filled(s.outputs) || filled(s.clinicalNotes) || filled(s.team) || filled(s.ventilator) || filled(s.airwayNotes) || filled(s.conclusion) || filled(s.airwayAccessNotes);
     }
 
     function flushPendingSave() {
@@ -7388,7 +7416,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         for (let i = 1; i <= needed; i++) {
           const offset = lastOffset + step * i;
           state.slots.push({ index: state.slots.length, minuteOffset: offset,
-            bpRed:false, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
+            bpRed:false, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, resp: null,
             rso2:null, cvp:null, temperature:null, bis:null, mac:'', vt:null, rr:null, pi:null, peep:null, fio2:null });
         }
       } else if (diffMins > lastOffset + step / 2) {
@@ -7962,6 +7990,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     function updatePatientInfo() {
       state.patient.name = document.getElementById('pt-name').value;
+      state.patient.governingBody = document.getElementById('pt-governing').value;
       state.patient.age = document.getElementById('pt-age').value;
       state.patient.gender = document.getElementById('pt-gender').value;
       state.patient.id = document.getElementById('pt-id').value;
@@ -8158,7 +8187,7 @@ let adminDetailsCloseTimer = null;
       if (isChild) {
         // Nhi 1–17 tuổi, cao trên 74 cm: Traub-Kichen IBW = 2.396 × e^(0.01863 × cm)
         if (ageYears >= 1 && h > 74) ibw = Math.round(2.396 * Math.exp(0.01863 * h) * 10) / 10;
-      } else if (!needAge && h > 100) {
+      } else if (!needAge && h > 100 && state.patient.gender) {
         ibw = (isMale ? 50 : 45.5) + 0.91 * (h - 152.4);
         ibw = Math.max(10, Math.round(ibw * 10) / 10);
       }
@@ -8271,7 +8300,7 @@ let adminDetailsCloseTimer = null;
         // bước nhảy hiện hành để biểu đồ, dải chỉ số và thao tác chọn cột đồng bộ.
         const blankSlot = (minuteOffset) => ({
           index: 0, minuteOffset, bpRed: false,
-          sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null,
+          sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, resp: null,
           rso2:null, cvp:null, temperature:null, bis:null, mac:'',
           vt:null, rr:null, pi:null, peep:null, fio2:null
         });
@@ -8344,7 +8373,7 @@ let adminDetailsCloseTimer = null;
         hatb: null,
         hr: null,
         spo2: null,
-        etco2: null,
+        etco2: null, resp: null,
         rso2: null,
         cvp: null,
         temperature: null,
@@ -8575,6 +8604,7 @@ let adminDetailsCloseTimer = null;
         sedationEnabled: sedation,
         sedationDrug: document.getElementById('sedation-drug').value,
         sedationOther: document.getElementById('sedation-other').value,
+        sedationEffect: document.getElementById('sedation-effect').value,
         regionalEnabled: document.getElementById('regional-toggle').checked,
         regionalDetails: document.getElementById('regional-details').value
       };
@@ -8602,6 +8632,7 @@ let adminDetailsCloseTimer = null;
       document.getElementById('lma-size').value = a.lmaSize || '';
       document.getElementById('sedation-drug').value = a.sedationDrug || 'Midazolam';
       document.getElementById('sedation-other').value = a.sedationOther || '';
+      document.getElementById('sedation-effect').value = a.sedationEffect || '';
       document.getElementById('regional-toggle').checked = !!a.regionalEnabled;
       document.getElementById('regional-details').value = a.regionalDetails || '';
       document.getElementById('regional-fields').classList.toggle('hidden', !a.regionalEnabled);
@@ -8625,7 +8656,7 @@ let adminDetailsCloseTimer = null;
       root.dataset.slidersReady = 'true';
       const accents = {
         'in-sbp':'#e56b78','in-dbp':'#e56b78','in-map':'#d99a35',
-        'in-hr':'#159b89','in-spo2':'#319bc4','in-etco2':'#8064c8',
+        'in-hr':'#159b89','in-spo2':'#319bc4','in-etco2':'#8064c8','in-resp':'#159b89',
         'in-rso2':'#7564c8','in-cvp':'#159b89','in-temperature':'#e87532','in-bis':'#8b5cf6',
         'in-slot-vt':'#159b89','in-slot-rr':'#159b89','in-slot-pi':'#8064c8',
         'in-slot-peep':'#159b89','in-slot-fio2':'#e87532'
@@ -8847,6 +8878,7 @@ let adminDetailsCloseTimer = null;
       document.getElementById('in-hr').value = slot.hr ?? '';
       document.getElementById('in-spo2').value = slot.spo2 ?? '';
       document.getElementById('in-etco2').value = slot.etco2 ?? '';
+      document.getElementById('in-resp').value = slot.resp ?? '';
       document.getElementById('in-rso2').value = slot.rso2 ?? '';
       document.getElementById('in-cvp').value = slot.cvp ?? '';
       document.getElementById('in-temperature').value = slot.temperature ?? '';
@@ -8964,7 +8996,7 @@ let adminDetailsCloseTimer = null;
     document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleVentModeMenu(false); });
 
     // Cảnh báo lưu dấu: tính lại từ số đã ghi nên còn nguyên sau khi tải lại, và tự mất khi sửa đúng.
-    const VITAL_WARNING_FIELDS = { sbp:'in-sbp', dbp:'in-dbp', hatb:'in-map', hr:'in-hr', spo2:'in-spo2', etco2:'in-etco2', rso2:'in-rso2', cvp:'in-cvp', temperature:'in-temperature', bis:'in-bis', vt:'in-slot-vt', rr:'in-slot-rr', pi:'in-slot-pi', peep:'in-slot-peep', fio2:'in-slot-fio2' };
+    const VITAL_WARNING_FIELDS = { sbp:'in-sbp', dbp:'in-dbp', hatb:'in-map', hr:'in-hr', spo2:'in-spo2', etco2:'in-etco2', resp:'in-resp', rso2:'in-rso2', cvp:'in-cvp', temperature:'in-temperature', bis:'in-bis', vt:'in-slot-vt', rr:'in-slot-rr', pi:'in-slot-pi', peep:'in-slot-peep', fio2:'in-slot-fio2' };
     function getSlotWarnings(slot) {
       const list = [];
       Object.entries(VITAL_WARNING_FIELDS).forEach(([key, id]) => {
@@ -9000,6 +9032,7 @@ let adminDetailsCloseTimer = null;
       const hr = parseFloat(document.getElementById('in-hr').value);
       const spo2 = parseFloat(document.getElementById('in-spo2').value);
       const etco2 = parseFloat(document.getElementById('in-etco2').value);
+      const resp = parseFloat(document.getElementById('in-resp').value);
       const rso2 = parseFloat(document.getElementById('in-rso2').value);
       const cvp = parseFloat(document.getElementById('in-cvp').value);
       const temperature = parseFloat(document.getElementById('in-temperature').value);
@@ -9012,7 +9045,7 @@ let adminDetailsCloseTimer = null;
       const fio2 = parseFloat(document.getElementById('in-slot-fio2').value);
 
       // Chỉ cảnh báo, vẫn lưu: giá trị cực đoan có thể là số đo thật.
-      const odd = ['in-sbp','in-dbp','in-map','in-hr','in-spo2','in-etco2','in-rso2','in-cvp','in-temperature','in-bis','in-slot-vt','in-slot-rr','in-slot-pi','in-slot-peep','in-slot-fio2']
+      const odd = ['in-sbp','in-dbp','in-map','in-hr','in-spo2','in-etco2','in-resp','in-rso2','in-cvp','in-temperature','in-bis','in-slot-vt','in-slot-rr','in-slot-pi','in-slot-peep','in-slot-fio2']
         .map(id => document.getElementById(id))
         .filter(el => el.value !== '' && (Number(el.value) < Number(el.min) || Number(el.value) > Number(el.max)))
         .map(el => `${el.closest('.vital-field')?.querySelector('label, span')?.textContent.trim() || el.id}: ${el.value}`);
@@ -9027,6 +9060,7 @@ let adminDetailsCloseTimer = null;
         hr: isNaN(hr) ? null : hr,
         spo2: isNaN(spo2) ? null : spo2,
         etco2: isNaN(etco2) ? null : etco2,
+        resp: isNaN(resp) ? null : resp,
         rso2: isNaN(rso2) ? null : rso2,
         cvp: isNaN(cvp) ? null : cvp,
         temperature: isNaN(temperature) ? null : temperature,
@@ -9094,7 +9128,7 @@ let adminDetailsCloseTimer = null;
       const idx = state.activeSlotIndex;
       const current = state.slots[idx];
       if (!current) return;
-      const vitalKeys = ['sbp', 'dbp', 'hatb', 'hr', 'spo2', 'etco2', 'rso2', 'cvp', 'temperature', 'bis', 'mac'];
+      const vitalKeys = ['sbp', 'dbp', 'hatb', 'hr', 'spo2', 'etco2', 'resp', 'rso2', 'cvp', 'temperature', 'bis', 'mac'];
       const ventKeys = ['vt', 'rr', 'pi', 'peep', 'fio2'];
       const vitalSource = findNearestPreviousSlotWithData(idx, vitalKeys);
       const ventSource = findNearestPreviousSlotWithData(idx, ventKeys);
@@ -9943,7 +9977,7 @@ let adminDetailsCloseTimer = null;
       if (!(await openUniversalConfirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
       state.slots[idx] = {
         ...state.slots[idx],
-        sbp: null, dbp: null, hatb: null, hr: null, spo2: null, etco2: null,
+        sbp: null, dbp: null, hatb: null, hr: null, spo2: null, etco2: null, resp: null,
         rso2: null, cvp: null, temperature: null, bis: null
       };
       updateActiveSlotUI();
@@ -9969,13 +10003,13 @@ let adminDetailsCloseTimer = null;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
-      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','resp','rso2','cvp','temperature','bis'].some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
       if (!hasVitals) {
         showToast('Mốc này không có dấu hiệu sinh tồn để xóa', 'error');
         return false;
       }
       if (askConfirmation && !(await openUniversalConfirm(`Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return false;
-      state.slots[idx] = { ...slot, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, rso2:null, cvp:null, temperature:null, bis:null };
+      state.slots[idx] = { ...slot, sbp:null, dbp:null, hatb:null, hr:null, spo2:null, etco2:null, resp: null, rso2:null, cvp:null, temperature:null, bis:null };
       if (state.activeSlotIndex === idx) updateActiveSlotUI();
       drawVitalsChart();
       saveState();
@@ -9987,7 +10021,7 @@ let adminDetailsCloseTimer = null;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
-      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis']
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','resp','rso2','cvp','temperature','bis']
         .some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
       let targetEvent = eventId !== null
         ? state.events.find(item => String(item.id) === String(eventId))
@@ -10063,7 +10097,7 @@ let adminDetailsCloseTimer = null;
     // Menu thao tác nhanh theo cột dữ liệu trên biểu đồ.
     let chartContextSlotIndex = null;
     let chartContextClipboard = null;
-    const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis','bpRed'];
+    const CHART_VITAL_KEYS = ['sbp','dbp','hatb','hr','spo2','etco2','resp','rso2','cvp','temperature','bis','bpRed'];
     const CHART_VENT_KEYS = ['ventMode','vt','rr','pi','peep','fio2'];
 
 /* V · CHART CONTEXT MENU AND INSPECTOR */
@@ -10188,7 +10222,7 @@ let adminDetailsCloseTimer = null;
     const CHART_INSPECTOR_FIELDS = [
       {group:'SINH HIỆU',items:[
         ['sbp','HA tâm thu','mmHg',0,250,1],['dbp','HA tâm trương','mmHg',0,180,1],['hatb','HATB','mmHg',0,220,1],
-        ['hr','Mạch','lần/phút',0,250,1],['spo2','SpO₂','%',0,100,1],['etco2','EtCO₂','mmHg',0,100,1]
+        ['hr','Mạch','lần/phút',0,250,1],['spo2','SpO₂','%',0,100,1],['etco2','EtCO₂','mmHg',0,100,1],['resp','Nhịp thở','lần/phút',0,60,1]
       ]},
       {group:'CHỈ SỐ BỔ SUNG',items:[
         ['rso2','rSO₂','%',0,100,1],['cvp','CVP','mmHg',-10,40,1],['temperature','Nhiệt độ','°C',25,45,.1],['bis','BIS','',0,100,1]
@@ -10870,7 +10904,7 @@ let adminDetailsCloseTimer = null;
         central: document.getElementById('airway-note-central').value,
         arterial: document.getElementById('airway-note-arterial').value
       };
-      state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Draeger';
+      state.ventilatorMachine = document.getElementById('vent-machine')?.value || '';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
       state.ventilatorMode = document.getElementById('vent-mode-select')?.value || '';
       updateVentilatorModeFields();
@@ -12274,6 +12308,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
       document.getElementById('print-date').textContent = 'Ngày lập phiếu: ' + printDateObj.toLocaleDateString('vi-VN');
       document.getElementById('print-performing-department').textContent = p.performingDepartment || '---';
       document.getElementById('print-hospital').textContent = p.hospital || '---';
+      document.getElementById('print-governing').textContent = p.governingBody || '';
       document.getElementById('print-treatment-department').textContent = p.treatmentDepartment || '---';
       const notes = state.clinicalNotes || {};
       const allergyText = String(notes.allergy || '').trim();
@@ -12289,12 +12324,13 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
       const clinicalRows = [];
       if (String(notes.relatedFindings || '').trim()) clinicalRows.push(`<div><strong>Bất thường lâm sàng/cận lâm sàng liên quan GMHS:</strong> ${escapeHtmlAttr(notes.relatedFindings).replace(/\n/g, '<br>')}</div>`);
       if (String(notes.relatedHistory || '').trim()) clinicalRows.push(`<div><strong>Tiền sử/thuốc liên quan đến GMHS:</strong> ${escapeHtmlAttr(notes.relatedHistory).replace(/\n/g, '<br>')}</div>`);
+      if (String(state.conclusion || '').trim()) clinicalRows.push(`<div><strong>Nhận xét và kết luận:</strong> ${escapeHtmlAttr(state.conclusion).replace(/\n/g, '<br>')}</div>`);
       document.getElementById('print-clinical-notes').innerHTML = clinicalRows.join('');
       document.getElementById('print-pt-id').textContent = p.id || '---';
-      document.getElementById('print-pt-asa').textContent = 'ASA ' + (p.asa || 'II');
+      document.getElementById('print-pt-asa').textContent = p.asa ? 'ASA ' + p.asa : 'Chưa đánh giá';
       document.getElementById('print-pt-mallampati').textContent = p.mallampati ? 'Độ ' + p.mallampati : 'Chưa đánh giá';
       document.getElementById('print-pt-name').textContent = p.name || '---';
-      document.getElementById('print-pt-age-sex').textContent = `${p.age || '--'} / ${p.gender === 'M' ? 'Nam' : 'Nữ'}`;
+      document.getElementById('print-pt-age-sex').textContent = `${p.age || '--'} / ${p.gender === 'M' ? 'Nam' : p.gender === 'F' ? 'Nữ' : '--'}`;
       document.getElementById('print-pt-anthropo').textContent = `${p.weight || '--'} kg / ${p.height || '--'} cm`;
       document.getElementById('print-pt-ibw').textContent = document.getElementById('calc-ibw').textContent.replace('IBW: ', '');
       document.getElementById('print-pt-blood-group').textContent = p.bloodGroup || '---';
@@ -12326,6 +12362,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
       if (methods.some(x => x.toLowerCase().includes('tĩnh mạch') || x.toLowerCase().includes('tiva') || x.toLowerCase().includes('tci'))) airwayParts.push('Gây mê tĩnh mạch (TIVA / TCI)');
       if (an.sedationEnabled || methods.includes('Tiền mê an thần')) airwayParts.push(`Tiền mê an thần (${an.sedationDrug === 'Khác' ? (an.sedationOther || 'Chưa nhập tên thuốc') : (an.sedationDrug || 'Midazolam')})`);
       if (an.regionalEnabled) airwayParts.push(`Gây tê vùng${an.regionalDetails ? ': ' + an.regionalDetails : ''}`);
+      if (an.sedationEffect && (an.sedationEnabled || methods.includes('Tiền mê an thần'))) airwayParts.push(`Tác dụng tiền mê: ${an.sedationEffect}`);
       document.getElementById('print-anesthesia-summary').innerHTML = `<strong>Phương pháp vô cảm:</strong> ${escapeHtmlAttr(airwayParts.join(' • ') || 'Chưa chọn')}`;
 
 
@@ -12397,7 +12434,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
 
         const pageSlots = state.slots.slice(effectiveStartIdx, range.endIdx + 1);
         const hasVitals = pageSlots.some(slot =>
-          ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'mac',
+          ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'resp', 'mac',
            'rso2', 'cvp', 'temperature', 'bis',
            'vt', 'rr', 'pi', 'peep', 'fio2']
             .some(key => hasRecordedValue(slot[key]))
@@ -12444,6 +12481,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
           const globalIdx = range.startIdx + localIdx;
           const timeLbl = getSlotTimeLabel(globalIdx);
           const rows = [
+            hasSlotValue(s.resp) ? `NT:${s.resp}` : '',
             s.vt ? `Vt:${s.vt}` : '',
             s.rr ? `f:${s.rr}` : '',
             s.pi ? `Pi:${s.pi}` : '',
@@ -12530,7 +12568,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
         const pageBreakClass = pageIdx > 0 ? 'print-chart-page-break' : '';
         const miniHeaderHtml = pageIdx > 0 ? `
           <div class="flex justify-between items-center border-b border-black pb-1 mb-2 text-[11px]">
-            <span><strong>PHIẾU THEO DÕI GÂY MÊ (Tiếp theo)</strong> — BN: <strong class="uppercase">${escapeHtmlAttr(p.name || '---')}</strong> (Mã BN: <strong>${escapeHtmlAttr(p.id || '---')}</strong>)</span>
+            <span><strong>PHIẾU GÂY MÊ HỒI SỨC (Tiếp theo)</strong> — BN: <strong class="uppercase">${escapeHtmlAttr(p.name || '---')}</strong> (Mã BN: <strong>${escapeHtmlAttr(p.id || '---')}</strong>)</span>
             <span class="font-mono font-bold">Trang theo dõi ${pageIdx + 1}/${nonEmptyPageRanges.length} (${startLabel} – ${endLabel})</span>
           </div>
         ` : '';
@@ -12924,10 +12962,13 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
         showToast('Có nét chữ ký không hợp lệ; chữ ký cũ được giữ nguyên.', 'error');
         return;
       }
+      const previousSignedAt = state.signedAt || '';
       state.signaturePaths = nextPaths;
+      state.signedAt = nextPaths.length ? new Date().toISOString() : '';
       const saved = await saveState();
       if (!saved) {
         state.signaturePaths = previousPaths;
+        state.signedAt = previousSignedAt;
         renderPrintedSignature();
         // Không đóng hộp thoại: người dùng còn bản vẽ đang hiển thị để thử lưu lại.
         return;
@@ -12938,6 +12979,11 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
     }
 
     function renderPrintedSignature() {
+      const when = document.getElementById('print-signed-at');
+      if (when) {
+        const d = state.signedAt ? new Date(state.signedAt) : null, two = n => String(n).padStart(2, '0');
+        when.textContent = d ? `${two(d.getHours())}:${two(d.getMinutes())}, ngày ${two(d.getDate())} tháng ${two(d.getMonth() + 1)} năm ${d.getFullYear()}` : 'Ngày ...... tháng ...... năm ..........';
+      }
       const host = document.getElementById('print-anes1-signature-svg');
       if (!host) return;
       const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
@@ -13050,12 +13096,13 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
       syncInstitutionField('hospital', p.hospital, '');
       syncInstitutionField('treatmentDepartment', p.treatmentDepartment, '');
       document.getElementById('pt-name').value = p.name || '';
+      document.getElementById('pt-governing').value = p.governingBody || '';
       document.getElementById('pt-age').value = p.age || '';
-      document.getElementById('pt-gender').value = p.gender || 'M';
+      document.getElementById('pt-gender').value = p.gender || '';
       document.getElementById('pt-id').value = p.id || '';
       document.getElementById('pt-weight').value = p.weight || '';
       document.getElementById('pt-height').value = p.height || '';
-      document.getElementById('pt-asa').value = p.asa || 'II';
+      document.getElementById('pt-asa').value = p.asa || '';
       document.getElementById('pt-mallampati').value = p.mallampati || '';
       document.getElementById('pt-blood-group').value = p.bloodGroup || '';
       document.getElementById('pt-position').value = p.position || '';
@@ -13090,14 +13137,15 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
       document.getElementById('vent-peep').value = v.peep || '';
       document.getElementById('vent-fio2').value = v.fio2 || '';
       const machineSelect = document.getElementById('vent-machine');
-      if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || 'Draeger');
+      if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || '');
       const machineOther = document.getElementById('vent-machine-other');
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
       const ventilatorModeSelect = document.getElementById('vent-mode-select');
       if (ventilatorModeSelect) ventilatorModeSelect.value = ['PVC','VCV'].includes(state.ventilatorMode) ? state.ventilatorMode : '';
       updateVentilatorModeFields();
-      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Draeger') !== 'Khác');
+      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', state.ventilatorMachine !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
+      document.getElementById('case-conclusion').value = state.conclusion || '';
       const airwayChecks = state.airwayNoteChecks || {};
       document.getElementById('airway-check-peripheral').checked = !!airwayChecks.peripheral;
       document.getElementById('airway-check-central').checked = !!airwayChecks.central;
@@ -13818,6 +13866,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
           hasValue(slot.mac) ? `MAC: ${slot.mac}` : ''
         ].filter(Boolean).join('\n');
         const vent = [
+          hasValue(slot.resp) ? `Nhịp thở ${slot.resp}` : '',
           hasValue(slot.vt) ? `Vt ${slot.vt}` : '',
           hasValue(slot.rr) ? `f ${slot.rr}` : '',
           hasValue(slot.pi) ? `Pi ${slot.pi}` : '',
@@ -13827,7 +13876,7 @@ const startAt = `${newStartDate || inf.startDate}T${newStart || inf.startTime}`;
         const bp = (hasValue(slot.sbp) || hasValue(slot.dbp))
           ? `${hasValue(slot.sbp)?slot.sbp:'—'}/${hasValue(slot.dbp)?slot.dbp:'—'}${hasValue(slot.hatb)?' / '+slot.hatb:''}`
           : (hasValue(slot.hatb) ? `HATB ${slot.hatb}` : '');
-        const meaningful = [slot.hr,slot.spo2,slot.etco2,slot.sbp,slot.dbp,slot.hatb,slot.rso2,slot.cvp,
+        const meaningful = [slot.hr,slot.spo2,slot.etco2,slot.resp,slot.sbp,slot.dbp,slot.hatb,slot.rso2,slot.cvp,
           slot.temperature,slot.bis,slot.mac,slot.vt,slot.rr,slot.pi,slot.peep,slot.fio2].some(hasValue) ||
           bySlot[index].meds.length || bySlot[index].events.length;
         if (!meaningful) return;
