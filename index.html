@@ -5045,7 +5045,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <p class="mb-3 text-xs text-amber-300">Chỉ xuất hiện trên bản in lần này. Không lưu vào hồ sơ, bộ nhớ trình duyệt hoặc file sao lưu.</p>
       <label class="block text-xs mb-2">Họ tên tạm<input id="ephemeral-name" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <label class="block text-xs mb-2">Mã tạm<input id="ephemeral-code" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
-      <label class="block text-xs mb-2">Buồng / phòng<input id="ephemeral-room" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
+      <label class="block text-xs mb-2">Phòng<input id="ephemeral-room" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <label class="block text-xs mb-2">Giường<input id="ephemeral-bed" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <label class="block text-xs mb-3">Số vào viện<input id="ephemeral-admission" data-ephemeral="true" autocomplete="off" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm"></label>
       <div class="flex gap-2"><button type="button" onclick="EphemeralPrint.cancel()" class="flex-1 rounded-xl bg-slate-800 px-3 py-3 text-sm">Hủy</button><button type="button" onclick="EphemeralPrint.printNow()" class="flex-1 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-bold">In bản ẩn danh</button></div>
@@ -5103,9 +5103,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         </div>
         <div class="text-right font-mono text-[11px]">
           <p>MS: <strong>05/BV2</strong></p>
-          <p id="print-ephemeral-admission">Số vào viện: <strong>..........</strong></p>
+          <p id="print-ephemeral-admission">Số vào viện: <strong>——</strong></p>
           <p>Mã BN: <strong id="print-pt-id">---</strong></p>
-          <p id="print-ephemeral-room" class="hidden">Buồng: <strong></strong></p>
+          <p id="print-ephemeral-room" class="hidden">Phòng: <strong></strong></p>
           <p>Phân loại: <strong id="print-pt-asa">---</strong></p>
           <p>Mallampati: <strong id="print-pt-mallampati">---</strong></p>
         </div>
@@ -6193,7 +6193,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         volatileData = null; printing = false;
         if (cleanupTimer) clearTimeout(cleanupTimer); cleanupTimer = null;
         ['ephemeral-name','ephemeral-code','ephemeral-room','ephemeral-bed','ephemeral-admission'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = '..........';
+        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = '——';
         const room = document.getElementById('print-ephemeral-room'); if (room) { room.classList.add('hidden'); room.querySelector('strong').textContent = ''; }
         const name = document.getElementById('print-pt-name'); if (name) name.textContent = state?.patient?.name || '---';
         const code = document.getElementById('print-pt-id'); if (code) code.textContent = state?.patient?.id || '---';
@@ -6206,7 +6206,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const code = String(document.getElementById('ephemeral-code')?.value || '').trim();
         const val = id => String(document.getElementById(id)?.value || '').trim();
         const room = [val('ephemeral-room'), val('ephemeral-bed') && 'Giường ' + val('ephemeral-bed')].filter(Boolean).join(' · ');
-        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = val('ephemeral-admission') || '..........';
+        const adm = document.querySelector('#print-ephemeral-admission strong'); if (adm) adm.textContent = val('ephemeral-admission') || '——';
         volatileData = { name, code, room };
         const nameEl = document.getElementById('print-pt-name'); if (nameEl) nameEl.textContent = name || 'ẨN DANH';
         const codeEl = document.getElementById('print-pt-id'); if (codeEl) codeEl.textContent = code || 'ẨN DANH';
